@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiapCS Coding Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE everyday study: calm and clear, a little playful, like a good revision notebook
+   IDEA a kertas kajang exam pad: white lined paper, red margin line, answers in blue pen, the teacher's red-pen notes
+   PICTURE home: the ten-module route drawn in blue pen across a lined sheet, each stop filling as lessons are done
+   COLOUR white paper, ballpoint blue leads, margin red marks what matters, faint rule blue; night: dark paper, same pens
+   TYPE Plus Jakarta Sans 800 titles and 400-700 text, JetBrains Mono for code, Caveat for red-pen numbers and notes
+   LAYOUT header with tabs; title band, then the full-width route sheet; lessons in a 760px column with numbers in the margin; phone: one column, tabs at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141a2e,#e8ecf7);--mut:light-dark(#4b5570,#a9b2ca);--pen:light-dark(#1f45c4,#8ea9ff);--pen2:light-dark(#eaf0fd,#1a2442);--red:light-dark(#d42f2f,#ff7a7a);--rule:light-dark(#d6e3f6,#1b2540);--line:light-dark(#dce2ee,#283252);--soft:light-dark(#f6f8fc,#131a2b);--ok:light-dark(#11793a,#5ee08f);--hand:"Caveat","Segoe Print",cursive;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--pen)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0 0 .45em;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,46px);font-weight:800}
+h2{font-size:24px;font-weight:800}
+h3{font-size:16.5px;font-weight:800;color:var(--pen);margin-top:1.6em;letter-spacing:0}
+code{font-family:var(--mono);font-size:14px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 .3em;overflow-wrap:anywhere}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.lede{color:var(--mut);max-width:64ch;margin:0}
+.small{font-size:14px;color:var(--mut)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker></defs></svg>
+
+<style>
+.top{background:var(--bg);border-bottom:1px solid var(--line);z-index:30}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto;letter-spacing:-.02em}
+.brand svg{flex:none}
+.tabs{display:flex;gap:4px}
+.tabs a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;border-radius:10px;color:var(--mut);font-weight:600;text-decoration:none}
+.tabs a:hover{color:var(--ink);background:var(--soft)}
+.tabs a[aria-current=page]{color:var(--pen);background:var(--pen2)}
+.tabs svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;background:var(--bg)}
+.seg button{min-height:40px;min-width:44px;padding:0 11px;border:0;border-radius:9px;background:none;font-weight:700;color:var(--mut);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--pen);color:var(--bg)}
+@media(min-width:861px){.top{position:sticky;top:0}}
+@media(max-width:860px){.tabs{position:fixed;inset:auto 0 0 0;z-index:40;background:var(--bg);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:2px}.tabs a{flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:4px 2px;font-size:13px}body{padding-bottom:84px}html{scroll-padding-top:16px}}
+@media(max-width:380px){.brand span{display:none}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home" aria-label="SiapCS home">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="5" fill="var(--bg)" stroke="var(--pen)" stroke-width="2"/><path d="M5 11h20M5 17h20M5 23h20" stroke="var(--rule)" stroke-width="1.6"/><path d="M10 3v24" stroke="var(--red)" stroke-width="2"/><path d="M13 16l3.5 3.5L24 11" fill="none" stroke="var(--pen)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>SiapCS</span>
+  </a>
+  <nav class="tabs" aria-label="Main">
+    <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</a>
+    <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M3 5c3-1.6 6-1.6 9 0v15c-3-1.6-6-1.6-9 0zM21 5c-3-1.6-6-1.6-9 0v15c3-1.6 6-1.6 9 0z"/></svg>Learn</a>
+    <a href="#practice" data-tab="practice"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg>Practice</a>
+    <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>Tools</a>
+    <a href="#syllabus" data-tab="syllabus"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Syllabus</a>
+  </nav>
+  <div class="seg" role="group" aria-label="Code language">
+    <button data-lang="cpp" aria-pressed="true">C++</button><button data-lang="java" aria-pressed="false">Java</button><button data-lang="py" aria-pressed="false">Python</button>
+  </div>
+</div></header>
+
+<main>
+<style>
+.hero{padding-block:clamp(24px,4vw,52px) 22px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero h1{max-width:15em}
+.hero .lede{margin-top:14px}
+.resume{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.resume .top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat b{display:block;font-size:24px;font-weight:800;line-height:1.1;white-space:nowrap}
+.stat span{font-size:14px;color:var(--mut)}
+.bar{height:8px;border-radius:8px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--pen);border-radius:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:12px;border:1.5px solid var(--pen);background:var(--pen);color:var(--bg);font-weight:700;text-decoration:none;cursor:pointer;text-align:center}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--bg);color:var(--pen)}
+.btn.wide{width:100%}
+.sheet{position:relative;background:repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px),var(--bg);border-block:1px solid var(--line);padding-bottom:20px}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:max(calc(5vw - 14px),7px);width:2px;background:var(--red);opacity:.8}
+.routebar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-top:18px}
+.routebar .lbl{font-weight:800;background:var(--bg);padding:2px 6px;border-radius:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;color:var(--mut);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.chip:hover{color:var(--ink);border-color:var(--mut)}
+.chip[aria-pressed=true]{border-color:var(--pen);color:var(--pen);background:var(--pen2)}
+.rnote{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;background:var(--bg);padding:4px 10px 4px 0;border-radius:8px;min-height:44px}
+.rnote .hand{font-family:var(--hand);font-size:24px;color:var(--red);line-height:1}
+.linkbtn{background:none;border:0;padding:8px 4px;color:var(--pen);font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px}
+.route{position:relative;margin-top:8px;height:340px}
+.route>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.route .path{fill:none;stroke:var(--pen);stroke-width:3;stroke-linecap:round;opacity:.9}
+.route .ring{fill:var(--bg);stroke:var(--line);stroke-width:4}
+.route .arc{fill:none;stroke:var(--pen);stroke-width:4;stroke-linecap:round}
+.route .full{fill:var(--pen);stroke:var(--pen);stroke-width:4}
+.route .num{font:700 14px "Plus Jakarta Sans",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.route .chk{fill:none;stroke:var(--bg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.route .circ{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:5 4}
+.stop{position:absolute;display:block;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;transition:border-color .15s}
+.stop:hover{border-color:var(--pen)}
+.stop small{display:block;font-size:14px;color:var(--mut);line-height:1.3}
+.stop b{display:block;font-size:16.5px;line-height:1.25;margin-top:2px}
+.stop.up{transform:translateY(-100%)}
+.dim{opacity:.62}
+.legend{margin:6px 0 0;font-size:14px;color:var(--mut);background:var(--bg);display:inline-block;padding:2px 8px 2px 0;border-radius:6px}
+.band2{padding-block:clamp(28px,4vw,56px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.picks{display:grid;gap:10px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
+.pick:hover{border-color:var(--pen)}
+.pick b{font-size:16.5px}
+.pick span{font-size:14px;color:var(--mut)}
+.lvl{font-size:14px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;color:var(--mut)}
+.lvl.Easy{color:var(--ok);border-color:currentColor}
+.lvl.Medium{color:var(--pen);border-color:currentColor}
+.lvl.Hard{color:var(--red);border-color:currentColor}
+.tlinks{display:grid;gap:10px}
+.tlink{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
+.tlink:hover{border-color:var(--pen)}
+.tlink b{display:block}
+.tlink span{font-size:14px;color:var(--mut)}
+.more{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.band2{grid-template-columns:1fr}}
+</style>
+<section id="v-home" class="view" aria-labelledby="h-home">
+  <div class="wrap hero">
+    <div>
+      <h1 id="h-home" tabindex="-1">Learn to code before your first Computer Science semester</h1>
+      <p class="lede">Lessons, exam-style practice and tools for post-SPM students heading to Matriculation, Foundation, Diploma or a degree at IPTA and IPTS, including UiTM, UTM, UM and UniKL. Every example is written in C++, Java and Python.</p>
+    </div>
+    <div class="resume" id="resume"></div>
+  </div>
+  <div class="sheet">
+    <div class="wrap">
+      <div class="routebar"><span class="lbl">Your route</span><div class="chips" id="routes" role="group" aria-label="Your route"></div></div>
+      <div id="rnote"></div>
+      <div class="route" id="route"></div>
+      <p class="legend">A ring fills as you finish a module's lessons. Red circles mark the core modules for your route.</p>
+    </div>
+  </div>
+  <div class="wrap band2">
+    <div>
+      <h2>Exam-style practice</h2>
+      <div class="picks" id="picks"></div>
+      <a class="more" href="#practice">All 14 problems →</a>
+    </div>
+    <div>
+      <h2>Tools</h2>
+      <div class="tlinks">
+        <a class="tlink" href="#tool-convert"><b>Number base converter</b><span>Binary, octal, decimal and hex, with the working shown</span></a>
+        <a class="tlink" href="#tool-gates"><b>Logic gate lab</b><span>Switch inputs and watch AND, OR, XOR and the rest</span></a>
+        <a class="tlink" href="#tool-python"><b>Python runner</b><span>Run Python in your browser, input included</span></a>
+        <a class="tlink" href="#tool-terms"><b>English–Malay terms</b><span>Pemboleh ubah, gelung, tatasusunan… in English</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.pagehead{padding-block:clamp(24px,4vw,48px) 12px}
+.pagehead .lede{margin-top:4px}
+.mods{display:grid;padding-bottom:48px}
+.mod{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 18px;border-top:1px solid var(--line);padding-block:22px}
+.mod .no{font-family:var(--hand);font-size:44px;color:var(--red);line-height:.9;text-align:right}
+.mod p{margin:0;color:var(--mut);max-width:70ch}
+.mod.flash{animation:flash 1.6s ease-out}
+@keyframes flash{from{background:var(--pen2)}to{background:transparent}}
+.refs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.ref{font-size:14px;line-height:1.5;padding:1px 8px;border-radius:6px;background:var(--soft);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.ref.core{color:var(--red);border-color:currentColor;background:var(--bg)}
+.lessons{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}
+.lessons a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;color:var(--ink);text-decoration:none;border-bottom:1px dashed var(--line)}
+.lessons a:hover span:nth-child(2){color:var(--pen)}
+.lessons small{font-size:14px;color:var(--mut);white-space:nowrap}
+.tick{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:800;color:transparent}
+.tick.on{background:var(--pen);border-color:var(--pen);color:var(--bg)}
+.lessons a[aria-current] span:nth-child(2){color:var(--pen);font-weight:700}
+</style>
+<section id="v-learn" class="view" hidden aria-labelledby="h-learn">
+  <div class="wrap pagehead">
+    <h1 id="h-learn" tabindex="-1">Lessons</h1>
+    <p class="lede">Ten modules in the order most first-year syllabuses teach them. Every lesson has code in your chosen language and a quick check; every module ends with a five-question quiz.</p>
+  </div>
+  <div class="wrap mods" id="mods"></div>
+</section>
+
+<style>
+.lesson{display:grid;grid-template-columns:minmax(0,800px) minmax(0,300px);gap:clamp(24px,4vw,56px);justify-content:space-between;padding-block:clamp(20px,3vw,40px) 56px}
+.paper{position:relative;padding-left:76px}
+.paper::before{content:"";position:absolute;left:58px;top:0;bottom:0;width:2px;background:var(--red);opacity:.75}
+.lhead{position:relative}
+.qno{position:absolute;left:-76px;width:50px;text-align:right;font-family:var(--hand);font-size:36px;color:var(--red);line-height:1.15}
+.crumb{font-size:14px;color:var(--mut);margin:0 0 10px}
+.crumb a{color:var(--mut)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:var(--mut);margin:0 0 18px}
+.paper>p,.paper li{max-width:70ch}
+.paper ul,.paper ol{padding-left:1.3em}
+.paper li{margin:.3em 0}
+.tw{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:700;white-space:nowrap}
+td code{white-space:nowrap}
+.work{font:14px/1.65 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0;overflow-x:auto;white-space:pre}
+.tip{border:1.5px dashed var(--red);border-radius:14px;padding:12px 16px 14px;margin:22px 0}
+.tip .lab{display:block;font-family:var(--hand);font-size:26px;color:var(--red);line-height:1;margin-bottom:4px}
+.tip.rem{border-color:var(--pen)}
+.tip.rem .lab{color:var(--pen)}
+.lnav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.side{position:sticky;top:88px;align-self:start;border:1px solid var(--line);border-radius:16px;padding:16px}
+.side h2{font-size:16.5px;margin-bottom:6px}
+.side .lessons{grid-template-columns:1fr}
+@media(max-width:960px){.lesson{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:600px){.paper{padding-left:16px}.paper::before{left:0}.qno{position:static;display:block;text-align:left;width:auto;font-size:32px}table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;color:var(--mut)}.stack td code{white-space:normal}}
+</style>
+<section id="v-lesson" class="view" hidden></section>
+<section id="v-quiz" class="view" hidden></section>
+
+<style>
+.cb{border:1px solid var(--line);border-radius:14px;margin:18px 0;overflow:hidden;background:var(--soft)}
+.cbh{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px;border-bottom:1px solid var(--line)}
+.lt{min-height:40px;padding:0 12px;border:0;border-radius:9px;background:none;font-weight:700;color:var(--mut);cursor:pointer}
+.lt[aria-pressed=true],.lt.on{background:var(--bg);color:var(--pen);box-shadow:0 0 0 1px var(--line)}
+.cbh .sp{flex:1}
+.mini{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-weight:700;color:var(--ink);cursor:pointer}
+.mini:hover{border-color:var(--pen);color:var(--pen)}
+.mini:disabled{opacity:.6;cursor:wait}
+pre.code{margin:0;padding:12px 0;overflow-x:auto;font:14px/1.6 var(--mono);counter-reset:ln;background:var(--bg);tab-size:4}
+pre.code .ln{display:block;padding-right:16px;white-space:pre}
+pre.code .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:3em;padding-right:1em;text-align:right;color:var(--mut);opacity:.55;user-select:none}
+.k{color:var(--pen);font-weight:600}.t,.p{color:light-dark(#0b6e80,#6fd6e6)}.f{color:light-dark(#7a3fb0,#d3a8ff)}.s{color:light-dark(#2b7a0b,#9be37a)}.n{color:light-dark(#b4380e,#ffa070)}.c{color:var(--mut);font-style:italic}
+.con{margin:0;padding:12px 16px;border-top:1px solid var(--line);font:14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft)}
+.con .lab{display:block;font:700 14px "Plus Jakarta Sans",sans-serif;color:var(--mut);margin-bottom:4px;white-space:normal}
+.con .in{color:var(--pen);font-weight:700;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.con .err{color:var(--red);font-weight:600}
+.con.solo{border:1px solid var(--line);border-radius:12px;margin:14px 0}
+.fig{margin:18px 0}
+.flow,.mini3 svg,.sym svg{display:block}
+.flow{width:100%;max-width:340px;height:auto;margin:0 auto}
+.fc .sh{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+.fc .ln2{fill:none;stroke:var(--ink);stroke-width:1.6}
+.fc text{font:14px "Plus Jakarta Sans",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.fc .yn{font-weight:700;fill:var(--red)}
+.ahp{fill:var(--ink)}
+.figcap{font-size:14px;color:var(--mut);text-align:center;margin:8px 0 0}
+.mini3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mini3 figure{margin:0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}
+.mini3 svg{width:100%;max-width:200px;height:auto;margin:0 auto}
+.mini3 figcaption{text-align:center;font-weight:700;margin-top:4px}
+.syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.sym{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.sym b{display:block}
+.sym span{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.mini3{grid-template-columns:minmax(0,1fr)}}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);margin:18px 0}
+.check .qcard{border-style:dashed;border-color:var(--pen)}
+.qlab{display:block;font-family:var(--hand);font-size:26px;color:var(--red);line-height:1}
+.qq{font-weight:700;margin:6px 0 8px}
+.qc{font:14px/1.6 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;overflow-x:auto}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;min-height:48px;padding:8px 14px 8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);text-align:left;cursor:pointer;font-weight:500}
+.opt::before{content:attr(data-k);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);font-size:14px;font-weight:700;color:var(--mut)}
+.opt.mono span{font-family:var(--mono);font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--pen)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+.opt.right::before{content:"✓";background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.opt.wrong::before{content:"✗";background:var(--red);border-color:var(--red);color:var(--bg)}
+.why{margin:10px 0 0}
+.why b{color:var(--ok)}
+.why b.no{color:var(--red)}
+.score{border:1.5px solid var(--pen);border-radius:16px;padding:18px;margin-top:24px}
+.score .big{font-family:var(--hand);font-size:46px;color:var(--red);line-height:1}
+.score .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+</style>
+
+<style>
+.pfilter{margin-bottom:16px}
+.plist{display:grid;gap:18px;padding-bottom:56px;max-width:900px}
+.prob{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,24px);background:var(--bg)}
+.prob header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:6px}
+.prob h2{margin:0;flex:1 1 220px}
+.prob p{margin:6px 0}
+.prob details{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.prob summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--pen);cursor:pointer}
+.solved{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;font-weight:600;cursor:pointer}
+.solved input{width:22px;height:22px;accent-color:var(--pen)}
+.prob.done{border-color:var(--pen)}
+</style>
+<section id="v-practice" class="view" hidden aria-labelledby="h-practice">
+  <div class="wrap pagehead">
+    <h1 id="h-practice" tabindex="-1">Exam-style practice</h1>
+    <p class="lede">Fourteen problems of the kind set in first-semester labs and finals. Write your own answer first, check it against the sample run, then open the solution.</p>
+  </div>
+  <div class="wrap">
+    <div class="chips pfilter" id="pfilter" role="group" aria-label="Filter by topic"></div>
+    <div class="plist" id="plist"></div>
+  </div>
+</section>
+
+<style>
+.jump{margin-top:16px}
+.tool{border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);margin-bottom:20px;background:var(--bg)}
+.tool>p{margin-top:0;color:var(--mut);max-width:70ch}
+label.f{display:block;font-weight:700;margin:12px 0 6px}
+input[type=text],input[type=search],textarea{width:100%;font:16px var(--mono);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+input[type=search]{font-family:"Plus Jakarta Sans",sans-serif}
+input:focus,textarea:focus{border-color:var(--pen);outline:none;box-shadow:0 0 0 3px var(--pen2)}
+textarea{resize:vertical;line-height:1.55;tab-size:4}
+.err{color:var(--red);font-weight:600;min-height:1.6em;margin:6px 0 0}
+.conv{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:start}
+.res{display:grid}
+.res div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.res span{font-weight:700}
+.res small{display:block;font-weight:500;color:var(--mut);font-size:14px}
+.res output{font:600 24px/1.25 var(--mono);overflow-wrap:anywhere}
+.res .from output{color:var(--pen)}
+.gl .gbody{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:center;margin-top:14px}
+.gsvg svg{width:100%;max-width:440px;height:auto;display:block}
+.gsvg .body{fill:var(--bg);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.gsvg .w0{stroke:var(--mut);stroke-width:2.5;fill:none}
+.gsvg .w1{stroke:var(--pen);stroke-width:4;fill:none}
+.gsvg text{font:700 15px "Plus Jakarta Sans",sans-serif;fill:var(--ink);dominant-baseline:central}
+.gsvg .lamp0{fill:var(--bg);stroke:var(--mut);stroke-width:2.5}
+.gsvg .lamp1{fill:var(--pen);stroke:var(--pen);stroke-width:2.5}
+.gins{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.sw{min-height:48px;min-width:96px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font:700 16px var(--mono);cursor:pointer}
+.sw[aria-pressed=true]{border-color:var(--pen);background:var(--pen);color:var(--bg)}
+.gout{font:700 24px var(--mono);margin-left:auto}
+.tt table{font-family:var(--mono);font-size:14px;max-width:420px}
+.tt th,.tt td{text-align:center}
+.tt tr.cur td{background:var(--pen2);font-weight:700}
+.tt td.x{color:var(--pen);font-weight:700}
+.mint{font:14px var(--mono);color:var(--mut);margin:10px 0 0;overflow-wrap:anywhere}
+.pyr .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+#py-status{font-size:14px;color:var(--mut)}
+.pyr .con{border:1px solid var(--line);border-radius:12px;margin-top:12px;min-height:90px}
+.web{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.web .pv{border:1.5px solid var(--line);border-radius:12px;min-height:220px;overflow:auto;background:#fff}
+.web .pvl{font-weight:700;margin:12px 0 6px}
+.terms td:first-child{font-weight:700}
+.terms td:nth-child(2){color:var(--pen);font-weight:600}
+@media(max-width:760px){.conv,.gl .gbody,.web{grid-template-columns:minmax(0,1fr)}.res output{font-size:20px}}
+</style>
+<section id="v-tools" class="view" hidden aria-labelledby="h-tools">
+  <div class="wrap pagehead">
+    <h1 id="h-tools" tabindex="-1">Tools</h1>
+    <p class="lede">Check your working, test small programs and look up terms while you revise.</p>
+    <nav class="chips jump" aria-label="Jump to a tool">
+      <a class="chip" href="#tool-convert">Base converter</a><a class="chip" href="#tool-gates">Logic gates</a><a class="chip" href="#tool-truth">Truth tables</a><a class="chip" href="#tool-python">Python runner</a><a class="chip" href="#tool-web">HTML &amp; CSS</a><a class="chip" href="#tool-terms">English–Malay terms</a>
+    </nav>
+  </div>
+  <div class="wrap" style="padding-bottom:56px">
+    <section class="tool" id="tool-convert"><h2>Number base converter</h2><p>Type a whole number and pick the base it is written in. Every base updates together, with the working you would write in an exam.</p><div class="fig" data-fig="converter"></div></section>
+    <section class="tool" id="tool-gates"><h2>Logic gate lab</h2><p>Pick a gate and switch the inputs. The current row of the truth table is highlighted.</p><div class="fig" data-fig="gates"></div></section>
+    <section class="tool" id="tool-truth"><h2>Truth table generator</h2><p>Write a Boolean expression with up to five variables using <code>.</code> or AND, <code>+</code> or OR, <code>'</code> or NOT, and XOR.</p><div class="fig" data-fig="truth"></div></section>
+    <section class="tool pyr" id="tool-python">
+      <h2>Python runner</h2>
+      <p>Runs Python 3 in your browser. Put what the program should read, one line per <code>input()</code>, in the Input box. The first run downloads Python (about 10 MB), so it takes a few seconds.</p>
+      <label class="f" for="py-code">Code</label>
+      <textarea id="py-code" rows="11" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <label class="f" for="py-in">Input</label>
+      <textarea id="py-in" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="row"><button class="btn" id="py-run">Run</button><button class="btn ghost" id="py-reset">Reset example</button><span id="py-status" role="status"></span></div>
+      <div class="con" id="py-out"><span class="lab">Output</span>Press Run to see the output here.</div>
+    </section>
+    <section class="tool" id="tool-web"><h2>HTML &amp; CSS preview</h2><p>Edit either box and the page on the right redraws as you type. Scripts and images from the web don't run here.</p><div class="fig" data-fig="web"></div></section>
+    <section class="tool" id="tool-terms">
+      <h2>English–Malay terms</h2>
+      <p>SPM Sains Komputer was in Malay; your lectures will be in English. Search in either language.</p>
+      <label class="f" for="term-q">Search</label>
+      <input type="search" id="term-q" placeholder="e.g. gelung or loop" autocomplete="off">
+      <div class="tw"><table class="terms stack"><thead><tr><th>English</th><th>Bahasa Melayu</th><th>Meaning</th></tr></thead><tbody id="terms"></tbody></table></div>
+      <p class="small" id="term-n" role="status"></p>
+    </section>
+  </div>
+</section>
+
+<style>
+.routes4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:8px 0 36px}
+.rcard{border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.rcard h2{margin:0}
+.rcard p{margin:0}
+.rcard .use{margin-top:auto;padding-top:8px}
+.rcard dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:4px 0;font-size:14px}
+.rcard dt{color:var(--mut)}
+.rcard dd{margin:0;font-weight:700}
+.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-bottom:40px}
+.course{border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--bg)}
+.course .inst{font-size:14px;color:var(--mut);margin:0 0 4px}
+.course h3{margin:0 0 8px;color:var(--ink);font-size:16.5px}
+.course ul{margin:8px 0;padding-left:1.2em;font-size:14px}
+.course p{margin:8px 0;font-size:14px}
+.course .gap{color:var(--red)}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mchip{font-size:14px;font-weight:700;padding:4px 10px;border-radius:8px;border:1px solid var(--pen);color:var(--pen);text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.mchip:hover{background:var(--pen2)}
+.srcs{font-size:14px;padding-left:1.2em;max-width:80ch}
+.srcs li{margin:6px 0;overflow-wrap:anywhere}
+</style>
+<section id="v-syllabus" class="view" hidden aria-labelledby="h-syl">
+  <div class="wrap pagehead">
+    <h1 id="h-syl" tabindex="-1">Which syllabus are you heading into?</h1>
+    <p class="lede">Where you study decides which programming language you meet first. Choose your route to highlight its core modules, then check the course cards below. Topics come from published course outlines and programme pages.</p>
+  </div>
+  <div class="wrap" style="padding-bottom:56px">
+    <div class="routes4">
+      <article class="rcard"><h2>Matriculation</h2><p>Usually one year with KPM. Computer Science is a science-stream subject: SC015 in semester 1 and SC025 in semester 2.</p><dl><dt>Language</dt><dd>Java</dd><dt>Core modules</dt><dd>1–7 and 9</dd></dl><div class="use"><button class="btn ghost wide" data-route="mat" data-go="1">Use this route</button></div></article>
+      <article class="rcard"><h2>Foundation / Asasi</h2><p>About one year at an IPTA or IPTS. Expect computing basics, Introduction to Programming and web development.</p><dl><dt>Language</dt><dd>Often Python</dd><dt>Core modules</dt><dd>1–7 and 10</dd></dl><div class="use"><button class="btn ghost wide" data-route="fdn" data-go="1">Use this route</button></div></article>
+      <article class="rcard"><h2>Diploma</h2><p>About three years. UiTM's CSC128 teaches problem solving in C++; UniKL's Diploma in IT moves on to Java and PHP.</p><dl><dt>Language</dt><dd>C++ or Java</dd><dt>Core modules</dt><dd>1–8 and 10</dd></dl><div class="use"><button class="btn ghost wide" data-route="dip" data-go="1">Use this route</button></div></article>
+      <article class="rcard"><h2>Degree, year 1</h2><p>IPTA and IPTS degrees open with a programming course in C++ (UTM) or Java (UM), then object-oriented programming and data structures.</p><dl><dt>Language</dt><dd>C++ or Java</dd><dt>Core modules</dt><dd>1–9</dd></dl><div class="use"><button class="btn ghost wide" data-route="deg" data-go="1">Use this route</button></div></article>
+    </div>
+    <h2>Course by course</h2>
+    <div class="courses" id="courses"></div>
+    <h2>Sources</h2>
+    <ul class="srcs" id="srcs"></ul>
+    <p class="small">Course codes, topics and languages change between intakes. Always check the course outline you receive when you register.</p>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);background:var(--soft)}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px 40px;padding-block:28px;font-size:14px;color:var(--mut)}
+.foot b{color:var(--ink);font-size:16.5px}
+.foot p{margin:4px 0 0}
+@media(max-width:760px){.foot{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer><div class="wrap foot">
+  <div><b>SiapCS</b><p>Coding prep for post-SPM Computer Science students: Matriculation, Foundation, Diploma and degree year 1.</p></div>
+  <div><p>Lessons follow the topics in published course outlines for KPM Matriculation, UiTM, UTM, UM and UniKL (see Syllabus). Your progress is saved in this browser only. Always check your own course outline when you register.</p></div>
+</div></footer>
+
+<script>
+/*DATA*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
