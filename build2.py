@@ -10,7 +10,7 @@ app = (root / "src2" / "app.js").read_text()
 if arg("--pyodide"):
     app = app.replace("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/", arg("--pyodide"))
 if "--test" in sys.argv:
-    app = app.replace("booted = true;\n}", "booted = true;\nwindow.__jk = {ses: () => SES, S, orderOK, indep, lineInfo};\n}")
+    app = app.replace("booted = true;\n}", "booted = true;\nwindow.__jk = {ses: () => SES, S, orderOK, indep, lineInfo, sfx, SFX, audio: () => ({AC, master})};\n}")
     assert "__jk" in app
 assert "</script" not in data + app, "a closing script tag would end the inline script early"
 html = html.replace("/*DATA*/", data).replace("/*APP*/", app)
