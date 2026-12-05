@@ -11,4 +11,4 @@ Build: `python3 build2.py`. Python in lessons runs through Pyodide from jsDelivr
 
 ## Deploy (Cloudflare Pages)
 
-Build command: none. Output directory: `dist2`. Rebuild with `python3 build2.py` and commit `dist2/` after changes.
+Pages: build command none, output `dist2`. Workers: `wrangler.jsonc` serves `dist2` (deploy command `npx wrangler deploy`). Rebuild with `python3 build2.py` and commit `dist2/` after changes.
