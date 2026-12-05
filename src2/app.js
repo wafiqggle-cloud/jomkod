@@ -111,7 +111,8 @@ document.addEventListener('pointerdown', e => {
 const t = (k, v) => { let s = (T[S.ui] || T.en)[k] ?? T.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 const LANG = {cpp: 'C++', java: 'Java', py: 'Python', pseudo: 'Pseudocode', html: 'HTML', css: 'CSS'};
 const ROUTES = {mat: {lang: 'java', core: [1, 2, 3, 4, 5, 6, 7, 9]}, fdn: {lang: 'py', core: [1, 2, 3, 4, 5, 6, 7, 10]}, dip: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 10]}, deg: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 9]}};
-const UC = [['#1769d6', '#0f4fa8'], ['#1b8434', '#136127'], ['#7c3aed', '#5b21b6'], ['#c2410c', '#9a3412'], ['#be185d', '#9d174d']];
+// unit colours: navy, teal, terracotta, ochre (face, edge, lighter text colour for the dark theme)
+const UC = [['#26358f', '#1a2565', '#9fb4ff'], ['#0e6f66', '#0a4f49', '#5fd6c8'], ['#b4440e', '#8a3309', '#ff9a6b'], ['#8a5a00', '#5f3e00', '#f2c14e']];
 const MOD = id => MODULES.find(m => m.id === id);
 const lid = (m, i) => m + '-' + i;
 const doneIn = m => m.lessons.filter((l, i) => S.done[lid(m.id, i + 1)]).length;
@@ -871,15 +872,15 @@ function renderLearn() {
 <div class="card set"><h3>${t('code_lang')}</h3><div class="seg full" role="group" aria-label="${t('code_lang')}">${['cpp', 'java', 'py'].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${LANG[l]}</button>`).join('')}</div>
 <h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', 'mat', 'fdn', 'dip', 'deg'].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}">${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
 ${S.route ? `<p class="rnote">${t('why_' + S.route)} ${S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p>` : ''}</div>
-<div class="card stt"><div><b>${nDone}/${TOTAL}</b><span>${t('st_lessons')}</span></div><div><b>${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}</b><span>${t('st_quiz')}</span></div><div><b>${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}</b><span>${t('st_solved')}</span></div><p class="small">${t('saved_local')}</p></div>`;
+<div class="card stt"><div class="bar" role="img" aria-label="${nDone}/${TOTAL}"><i style="width:${Math.round(nDone / TOTAL * 100)}%"></i></div><ul class="stl"><li><span>${t('st_lessons')}</span><b>${nDone}/${TOTAL}</b></li><li><span>${t('st_quiz')}</span><b>${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}</b></li><li><span>${t('st_solved')}</span><b>${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}</b></li></ul><p class="small">${t('saved_local')}</p></div>`;
   $('#path').innerHTML = MODULES.map((m, u) => {
-    const [c, cd] = UC[u % UC.length], isCore = core && core.includes(m.id);
+    const [c, cd, cl] = UC[u % UC.length], isCore = core && core.includes(m.id);
     const items = [...m.lessons.map((l, i) => ({kind: 'lesson', i: i + 1})), {kind: 'quiz', i: 0}];
-    return `<section class="unit${core && !isCore ? ' dim' : ''}" id="unit-${m.id}" style="--u:${c};--ud:${cd}"><header class="ub"><p class="ub-n">${t('unit', {n: m.id})}${isCore ? ` · ${t('core')}` : ''} · ${doneIn(m)}/${m.lessons.length}</p><h2>${esc(mTitle(m))}</h2><p class="ub-d">${esc(mBlurb(m))}</p><p class="ub-r">${m.refs.map(esc).join(' · ')}</p></header><div class="nodes">${items.map((it, k) => {
+    return `<section class="unit${core && !isCore ? ' dim' : ''}" id="unit-${m.id}" style="--u:${c};--ud:${cd};--ut:light-dark(${c},${cl})"><header class="ub"><span class="ub-num" aria-hidden="true">${String(m.id).padStart(2, '0')}</span><p class="ub-n">${t('unit', {n: m.id})}${isCore ? ` · ${t('core')}` : ''} · ${doneIn(m)}/${m.lessons.length}</p><h2>${esc(mTitle(m))}</h2><p class="ub-d">${esc(mBlurb(m))}</p><p class="ub-r">${m.refs.map(esc).join(' · ')}</p></header><div class="nodes">${items.map((it, k) => {
       const done = it.kind === 'lesson' ? S.done[lid(m.id, it.i)] : passed(m.id);
       const cur = up && up.m === m.id && up.kind === it.kind && up.i === it.i, x = OFFS[k % OFFS.length];
       const name = it.kind === 'lesson' ? `${m.id}.${it.i} ${lTitle(m, it.i - 1)}` : `${t('unit_quiz')} ${m.id}`;
-      return `<div class="nrow" style="--x:${x}px">${cur ? `<span class="tip-start">${t('start')}</span>` : ''}<button class="node ${done ? 'done' : cur ? 'cur' : 'todo'}${it.kind === 'quiz' ? ' quiz' : ''}" data-pop="${it.kind}:${m.id}:${it.i}" aria-label="${esc(name)}" aria-expanded="false">${ICON[it.kind === 'quiz' ? 'trophy' : done ? 'check' : 'star']}</button>${cur ? `<div class="kside ${x > 0 ? 'l' : 'r'}">${kiki('hai', true)}</div>` : ''}</div>`;
+      return `<div class="nrow" style="--x:${x}px">${cur ? `<span class="tip-start">${t('start')}</span>` : ''}<button class="node ${done ? 'done' : cur ? 'cur' : 'todo'}${it.kind === 'quiz' ? ' quiz' : ''}" data-pop="${it.kind}:${m.id}:${it.i}" aria-label="${esc(name)}" aria-expanded="false">${it.kind === 'quiz' ? ICON.trophy : done ? ICON.check : `<b>${it.i}</b>`}</button>${cur ? `<div class="kside ${x > 0 ? 'l' : 'r'}">${kiki('hai', true)}</div>` : ''}</div>`;
     }).join('')}</div></section>`;
   }).join('');
   wake($('#v-learn'));

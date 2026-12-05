@@ -6,15 +6,15 @@
 <title>JomKod</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
-/* VOICE everyday study made into a game: cheerful, quick, encouraging
-   IDEA a Duolingo-style course path for code, walked with Kiki, a pixel keycap companion
-   PICTURE the winding path of chunky lesson buttons, unit banners in bold colours, Kiki bobbing beside the next lesson
-   COLOUR white ground, unit colours (blue, green, purple, orange, pink), success green, error red, gold XP; night: deep ink ground
-   TYPE Nunito 800-900 for everything you tap, Nunito 600 for reading, JetBrains Mono for code
+/* VOICE plain Malaysian Malay, short, a friend who codes; no cheering
+   IDEA a keyboard: Kiki is a key, so every button, lesson and card is cut like one, and one yellow means go or on
+   PICTURE the path of keys, unit cards with a hard colour shadow, Kiki beside the next key
+   COLOUR cream paper, ink navy for edges and text, key yellow for the main action, earth tones (navy, teal, terracotta, ochre) for units, green and red only for right and wrong
+   TYPE Bricolage Grotesque for reading and headings, Pixelify Sans for numbers, buttons and labels (Kiki's own pixels), JetBrains Mono for code
    LAYOUT desktop: left nav, path in the middle, Kiki and settings on the right; phone: top bar, Kiki card, path, bottom tabs */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121826);--ink:light-dark(#3b4357,#dfe5f0);--ink2:light-dark(#1d2433,#ffffff);--mut:light-dark(#5f6880,#a3adc2);--line:light-dark(#e3e6ec,#2a3346);--soft:light-dark(#f4f6f9,#1a2232);--blue:#1769d6;--blue-d:#0f4fa8;--blue-l:light-dark(#e4f0ff,#16294a);--blue-t:light-dark(#1769d6,#8fbaff);--green:#1b8434;--green-d:#136127;--green-l:light-dark(#dcf5e1,#123020);--green-t:light-dark(#156a2b,#80e09a);--red:#d42f32;--red-d:#a8211f;--red-l:light-dark(#ffe3e3,#3a1a1d);--red-t:light-dark(#b42528,#ff9d9d);--gold:#ffc83d;--gold-d:#e0a400;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--kbg:#EAF3FF}
+:root{color-scheme:light dark;--bg:light-dark(#fff8e8,#14162b);--card:light-dark(#ffffff,#1d2040);--ink:light-dark(#3a3f63,#d6d9f0);--ink2:light-dark(#1e2140,#fff8e8);--mut:light-dark(#5a5f82,#a3a8cc);--line:light-dark(#ddd5bf,#363a63);--soft:light-dark(#f6efda,#1b1e3a);--edge:light-dark(#1e2140,#8e93c9);--key:#ffd43b;--key-d:#c98a0a;--on-key:#1e2140;--blue:#26358f;--blue-d:#1a2565;--blue-l:light-dark(#fff0a6,#3a3510);--blue-t:light-dark(#26358f,#9fc0ff);--green:#1b8434;--green-d:#136127;--green-l:light-dark(#dcf5e1,#123020);--green-t:light-dark(#156a2b,#80e09a);--red:#d42f32;--red-d:#a8211f;--red-l:light-dark(#ffe3e3,#3a1a1d);--red-t:light-dark(#b42528,#ff9d9d);--gold:#ffc83d;--gold-d:#e0a400;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--kbg:#EAF3FF}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
@@ -370,6 +370,48 @@ td code{white-space:nowrap}
   <div class="s-foot" id="s-foot"><div class="s-fin"><div class="s-fb" id="s-fb" hidden role="status"><div class="kb"></div><div><h3 id="s-fb-t"></h3><p id="s-fb-d"></p></div></div><div class="s-btns"><button class="btn ghost" id="s-alt" hidden></button><button class="btn" id="s-btn"></button></div></div></div>
 </div>
 <div id="dlg" class="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dlg-box"><div class="kbig"></div><h2 id="dlg-t" data-t="quit_q"></h2><p data-t="quit_msg"></p><button class="btn" id="dlg-keep" data-t="keep"></button><button class="btn ghost" id="dlg-quit" data-t="quit"></button></div></div>
+<style>
+/* skin: the keycap look. Later than the rules above on purpose, so tokens and shapes change in one place. */
+body{font:500 17px/1.55 "Bricolage Grotesque","Segoe UI",system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+.logo,.pill b,.node b,.ub-num,.tip-start,.s-hp b,.stile b,.stl b,.btn,.s-end h2,.s-fail h2,.s-fb h3,.side a[data-tab]{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700}
+.logo{color:var(--ink2);letter-spacing:0}
+:focus-visible{outline-color:var(--blue-t)}
+.btn{--c:var(--key);--cd:var(--key-d);color:var(--on-key);border-radius:12px;letter-spacing:.05em}
+.btn.green,.btn.red{color:#fff}
+.btn.ghost{color:var(--ink2);border-color:var(--edge);box-shadow:0 4px 0 var(--edge)}
+.seg{border-color:var(--edge);border-radius:12px}.seg button{border-radius:8px}
+.seg button[aria-pressed=true]{background:var(--key);color:var(--on-key)}
+.chip{border-radius:10px;border-bottom-width:3px}
+.chip[aria-pressed=true]{border-color:var(--edge);background:var(--blue-l);color:var(--ink2)}
+.card{background:var(--card);border-bottom-width:2px;border-radius:12px}
+.side a[aria-current=page]{border-color:var(--edge);background:var(--blue-l);color:var(--ink2)}
+.logo img,.ktip img{border-radius:10px}
+.kbub,.kside,.kline .kb,.s-fb .kb{border-radius:18px}
+.kbub{border:2px solid var(--edge);box-shadow:4px 4px 0 var(--edge)}
+.kbig{border-radius:28px;border-color:var(--key)}.s-fail .kbig{border-color:var(--red)}
+.ub{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:start;background:var(--card);color:var(--ink);border:2px solid var(--edge);border-radius:12px;box-shadow:5px 5px 0 var(--ut);padding:16px 18px}
+.ub>*{grid-column:2}.ub .ub-num{grid-column:1;grid-row:1/5;font-size:46px;line-height:1;color:var(--ut)}
+.ub h2{color:var(--ink2)}.ub p{color:var(--ink)}.ub .ub-n{color:var(--ut);opacity:1}.ub .ub-r{color:var(--mut);opacity:1}
+.node{width:76px;height:70px;border-radius:16px;box-shadow:0 7px 0 var(--ud);font-size:26px;color:#fff}
+.node.todo{background:var(--line);box-shadow:0 7px 0 light-dark(#c4bba2,#262a4d);color:var(--mut)}
+.node.todo svg{fill:var(--mut)}
+.node.cur{outline:4px solid var(--key);outline-offset:6px}
+.tip-start{color:var(--ut);border-color:var(--edge);border-radius:8px;background:var(--card)}
+.tip-start::after{background:var(--card);border-color:var(--edge)}
+.stt{display:block}
+.stt .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:2px 0 12px}.stt .bar i{display:block;height:100%;background:var(--green)}
+.stl{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}.stl li{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.stl span{font-size:15px;color:var(--mut);display:inline}.stl b{font-size:19px;color:var(--ink2);display:inline}
+@media(max-width:1023px){.stt{display:none}}
+.s-prog{height:14px;border-radius:7px}.s-prog i{border-radius:7px;box-shadow:none}
+.opt,.chipc,.wchip{border-radius:12px}
+.opt[aria-pressed=true],.wchip[aria-pressed=true]{border-color:var(--edge);color:var(--ink2)}
+.opt[aria-pressed=true] kbd,.wchip[aria-pressed=true] kbd{border-color:var(--edge);color:var(--ink2)}
+.ord-ans .chipc{border-color:var(--edge)}
+.blank{border-bottom-color:var(--edge);color:var(--ink2)}
+.stile{border-radius:12px}
+</style>
 <script>
 /*DATA*/
 </script>

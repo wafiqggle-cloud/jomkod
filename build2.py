@@ -12,6 +12,14 @@ if arg("--pyodide"):
 if "--test" in sys.argv:
     app = app.replace("booted = true;\n}", "booted = true;\nwindow.__jk = {ses: () => SES, S, orderOK, indep, lineInfo, sfx, SFX, audio: () => ({AC, master})};\n}")
     assert "__jk" in app
+if "--localfonts" in sys.argv:  # test builds: same fonts, served from node_modules so the layout matches what Google serves
+    import re as _re
+    nm = pathlib.Path("/tmp/fonts/node_modules")
+    (out / "fonts").mkdir(parents=True, exist_ok=True)
+    for src, dst in [("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2", "bric.woff2"), ("@fontsource/pixelify-sans/files/pixelify-sans-latin-500-normal.woff2", "px5.woff2"), ("@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2", "px7.woff2")]:
+        shutil.copy(nm / src, out / "fonts" / dst)
+    css = '<style>@font-face{font-family:"Bricolage Grotesque";src:url(fonts/bric.woff2);font-weight:200 800}@font-face{font-family:"Pixelify Sans";src:url(fonts/px5.woff2);font-weight:500}@font-face{font-family:"Pixelify Sans";src:url(fonts/px7.woff2);font-weight:700}</style>'
+    html = _re.sub(r'<link rel="stylesheet" href="https://fonts.googleapis.com[^>]*>', css, html)
 assert "</script" not in data + app, "a closing script tag would end the inline script early"
 html = html.replace("/*DATA*/", data).replace("/*APP*/", app)
 (out / "assets").mkdir(parents=True, exist_ok=True)
