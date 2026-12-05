@@ -8,3 +8,7 @@ Duolingo-style coding prep for post-SPM Computer Science students (Matriculation
 - `test/` content checks (Node) and Playwright UI tests
 
 Build: `python3 build2.py`. Python in lessons runs through Pyodide from jsDelivr.
+
+## Deploy (Cloudflare Pages)
+
+Build command: none. Output directory: `dist2`. Rebuild with `python3 build2.py` and commit `dist2/` after changes.
