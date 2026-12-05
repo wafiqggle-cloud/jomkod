@@ -8,7 +8,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- progress, saved in this browser only ---------- */
 const KEY = 'jomkod-v1';
-const S = {ui: 'bm', lang: 'cpp', route: '', done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', pf: 'All', py: null};
+const S = {sfx: true, music: false, ui: 'bm', lang: 'cpp', route: '', done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', pf: 'All', py: null};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked: progress lasts this visit */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
 const dstr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -20,6 +20,62 @@ function addXP(n) {
   if (S.day !== today()) { S.streak = S.day === yesterday() ? S.streak + 1 : 1; S.day = today(); }
   save(); stats();
 }
+
+/* ---------- sound: made in the browser with Web Audio, no audio files ---------- */
+let AC = null, master = null, musG = null;
+const ac = () => {
+  if (!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination); musG = AC.createGain(); musG.gain.value = 0.5; musG.connect(master); }
+    catch (e) { return null; }
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+};
+const midi = n => 440 * 2 ** ((n - 69) / 12);
+function tone(n, at, dur, type, vol, to) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = midi(n);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g); g.connect(to || master); o.start(at); o.stop(at + dur + 0.05);
+}
+// [midi note, delay s, length s]; wave and loudness per sound
+const SFX = {
+  tap: {w: 'triangle', v: 0.12, n: [[84, 0, 0.06]]},
+  ok: {w: 'triangle', v: 0.22, n: [[72, 0, 0.12], [76, 0.09, 0.12], [79, 0.18, 0.28]]},
+  bad: {w: 'sawtooth', v: 0.09, n: [[55, 0, 0.14], [50, 0.13, 0.3]]},
+  done: {w: 'triangle', v: 0.22, n: [[72, 0, 0.12], [76, 0.11, 0.12], [79, 0.22, 0.12], [84, 0.34, 0.5], [88, 0.34, 0.5]]},
+  fail: {w: 'triangle', v: 0.2, n: [[60, 0, 0.2], [56, 0.2, 0.2], [52, 0.4, 0.45]]},
+};
+function sfx(name) {
+  if (!S.sfx || !ac()) return;
+  const d = SFX[name], at = AC.currentTime + 0.01;
+  d.n.forEach(([n, dl, len]) => tone(n, at + dl, len, d.w, d.v));
+}
+// calm loop: C, Am, F, G, an eighth-note arpeggio and a soft bass
+const BAR = [[48, [0, 4, 7]], [45, [0, 3, 7]], [41, [0, 4, 7]], [43, [0, 4, 7]]], ARP = [0, 1, 2, 1, 0, 1, 2, 1], EIGHTH = 0.32;
+const MUS = {timer: 0, step: 0, next: 0};
+function musicTick() {
+  while (MUS.next < AC.currentTime + 0.4) {
+    const [root, ch] = BAR[Math.floor(MUS.step / 8) % 4], i = MUS.step % 8;
+    tone(root + 12 + ch[ARP[i]], MUS.next, 0.3, 'triangle', 0.07, musG);
+    if (i % 4 === 0) tone(root - 12, MUS.next, 0.6, 'sine', 0.12, musG);
+    MUS.next += EIGHTH; MUS.step++;
+  }
+}
+function startMusic() {
+  if (!S.music || MUS.timer || document.hidden || !ac()) return;
+  MUS.next = AC.currentTime + 0.05; MUS.step = 0;
+  MUS.timer = setInterval(musicTick, 100);
+}
+function stopMusic() { clearInterval(MUS.timer); MUS.timer = 0; }
+function sndUI() {
+  [['sfx', 'b-sfx'], ['music', 'b-mus']].forEach(([k, id]) => { const b = document.getElementById(id); b.setAttribute('aria-pressed', !!S[k]); b.setAttribute('aria-label', t(k === 'sfx' ? 'snd_sfx' : 'snd_mus')); });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); else startMusic(); });
+// browsers only allow sound after a tap, so saved "music on" starts at the first one
+document.addEventListener('pointerdown', () => startMusic());
 
 /* ---------- words and content in the chosen language ---------- */
 const t = (k, v) => { let s = (T[S.ui] || T.en)[k] ?? T.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
@@ -669,6 +725,7 @@ function drawOrder() {
 }
 function pick(btn) {
   if (!SES || SES.state !== 'idle') return;
+  sfx('tap');
   const st = SES.steps[SES.i];
   if (st.k === 'mcq') {
     SES.sel = +btn.dataset.o;
@@ -699,6 +756,7 @@ function grade() {
     sBody.classList.remove('shake'); void sBody.offsetWidth; sBody.classList.add('shake');
     if (!st.retry) SES.steps.push(st.k === 'mcq' ? Object.assign(mcqEx(st.q), {retry: 1}) : Object.assign({}, st, {retry: 1}));
   }
+  sfx(ok ? 'ok' : 'bad');
   const praise = t('praise').split('|');
   const answer = st.k === 'mcq' ? st.q.o[st.q.a] : st.k === 'blank' ? st.w : st.lines.join('\n');
   $('#s-fb-t').textContent = ok ? praise[Math.floor(Math.random() * praise.length)] : t('wrong');
@@ -715,6 +773,7 @@ function next() {
 }
 function fail() {
   SES.state = 'fail';
+  sfx('fail');
   sBody.innerHTML = '';
   $('#s-fail').hidden = false;
   playK($('#s-fail video'));
@@ -722,6 +781,7 @@ function fail() {
 }
 function finish() {
   SES.state = 'end';
+  sfx('done');
   const perfect = SES.first === SES.nEx, m = SES.m;
   let xp;
   if (SES.kind === 'lesson') { xp = 10 + (perfect ? 5 : 0); S.done[lid(m.id, SES.li)] = 1; }
@@ -867,6 +927,7 @@ function applyT() {
   $$('[data-th]').forEach(el => { el.innerHTML = t(el.dataset.th); });
   $$('.uiseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ui === S.ui));
   ses.setAttribute('aria-label', t('ses_label'));
+  sndUI();
   stats();
 }
 function setLang(l) {
@@ -909,7 +970,8 @@ document.addEventListener('click', e => {
   if (!e.target.closest('.pop, .node')) closePop();
   if (!b) return;
   const cb = b.closest('.cb');
-  if (b.dataset.ui) { S.ui = b.dataset.ui; save(); toolsOn = ''; applyT(); route(); }
+  if (b.id === 'b-sfx' || b.id === 'b-mus') { const k = b.id === 'b-sfx' ? 'sfx' : 'music'; S[k] = !S[k]; save(); sndUI(); if (k === 'music') { if (S.music) startMusic(); else stopMusic(); } else if (S.sfx) sfx('ok'); }
+  else if (b.dataset.ui) { S.ui = b.dataset.ui; save(); toolsOn = ''; applyT(); route(); }
   else if (b.dataset.lang) setLang(b.dataset.lang);
   else if (b.dataset.l) setLang(b.dataset.l);
   else if (b.dataset.act === 'copy') copyCode(cb, b);
