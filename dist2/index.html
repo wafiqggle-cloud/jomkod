@@ -3747,17 +3747,15 @@ async function tok() {
 }
 const PK = ['done', 'quiz', 'solved', 'xp', 'streak', 'day'];
 let pushT = 0;
-function push() {
-  if (!AUTH) return;
-  clearTimeout(pushT);
-  pushT = setTimeout(async () => {
+async function send() {
     try {
       const at = await tok(); if (!at) return;
       const data = {}; PK.forEach(k => { data[k] = S[k]; });
       await sbf('/rest/v1/progress', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ user_id: AUTH.uid, data, updated_at: new Date().toISOString() }) }, at);
     } catch (e) { /* offline: the next save tries again */ }
-  }, 1500);
 }
+function push() { if (!AUTH) return; clearTimeout(pushT); pushT = setTimeout(send, 1500); }
+push.flush = () => { clearTimeout(pushT); return AUTH ? send() : Promise.resolve(); };
 async function pull() {
   try {
     const at = await tok(); if (!at) return;
@@ -4731,6 +4729,7 @@ function applyT() {
   ses.setAttribute('aria-label', t('ses_label'));
   sndUI();
   stats();
+  accUI(); // defined below; applyT only runs after boot reaches it
 }
 function setLang(l) {
   if (!['cpp', 'java', 'py'].includes(l)) return;
@@ -4807,7 +4806,7 @@ const accOpen = () => {
   $('#acc-h').textContent = t('acc_h'); $('#acc-p').textContent = t('acc_p'); $('#acc-l').textContent = t('acc_email'); $('#acc-go').textContent = t('acc_send'); $('#acc-x').textContent = t('acc_close'); $('#acc-m').textContent = '';
   $('#acc').showModal(); $('#acc-e').focus();
 };
-$('#b-acc').addEventListener('click', () => { if (AUTH) { setAuth(null); accUI(); } else accOpen(); });
+$('#b-acc').addEventListener('click', async () => { if (AUTH) { await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '' }); save(); applyT(); route(); } else accOpen(); });
 $('#acc-x').addEventListener('click', () => $('#acc').close());
 $('#acc-f').addEventListener('submit', async e => {
   e.preventDefault();
@@ -4818,7 +4817,6 @@ $('#acc-f').addEventListener('submit', async e => {
   } catch (err) { m.textContent = t('acc_err'); }
 });
 applyT();
-accUI();
 route();
 if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); accUI(); route(); stats(); })();
 booted = true;
