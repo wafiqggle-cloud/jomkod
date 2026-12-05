@@ -10,7 +10,59 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'jomkod-v1';
 const S = {sfx: true, music: false, ui: 'bm', lang: 'cpp', route: '', done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', pf: 'All', py: null};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked: progress lasts this visit */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } push(); };
+// --- account: Supabase email link, plain fetch (no library). Progress rows are protected by RLS on the server.
+const SB = 'https://zwzkpyqyoxzerpubenee.supabase.co', SBK = 'sb_publishable_uWplUwMup5PgpT5X5M1DRg_x_IYxnpr', AK = 'jomkod-auth';
+let AUTH = null;
+try { AUTH = JSON.parse(localStorage.getItem(AK) || 'null'); } catch (e) { /* ignore */ }
+const setAuth = a => { AUTH = a; try { a ? localStorage.setItem(AK, JSON.stringify(a)) : localStorage.removeItem(AK); } catch (e) { /* ignore */ } };
+const toAuth = j => ({ at: j.access_token, rt: j.refresh_token, exp: Date.now() / 1000 + (j.expires_in || 3600), uid: j.user && j.user.id, email: j.user && j.user.email });
+async function sbf(path, opt = {}, token) {
+  const r = await fetch(SB + path, { ...opt, headers: { apikey: SBK, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...opt.headers } });
+  if (!r.ok) throw new Error(r.status);
+  return r.status === 204 ? null : r.json();
+}
+async function tok() {
+  if (!AUTH) return null;
+  if (AUTH.exp - 60 < Date.now() / 1000) {
+    try { setAuth(toAuth(await sbf('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: AUTH.rt }) }))); } catch (e) { setAuth(null); return null; }
+  }
+  return AUTH.at;
+}
+const PK = ['done', 'quiz', 'solved', 'xp', 'streak', 'day'];
+let pushT = 0;
+function push() {
+  if (!AUTH) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(async () => {
+    try {
+      const at = await tok(); if (!at) return;
+      const data = {}; PK.forEach(k => { data[k] = S[k]; });
+      await sbf('/rest/v1/progress', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ user_id: AUTH.uid, data, updated_at: new Date().toISOString() }) }, at);
+    } catch (e) { /* offline: the next save tries again */ }
+  }, 1500);
+}
+async function pull() {
+  try {
+    const at = await tok(); if (!at) return;
+    const rows = await sbf(`/rest/v1/progress?select=data&user_id=eq.${AUTH.uid}`, {}, at), r = rows[0] && rows[0].data;
+    if (r) { // union of both sides, so nothing earned on either device is lost
+      S.xp = Math.max(S.xp || 0, r.xp || 0); S.streak = Math.max(S.streak || 0, r.streak || 0);
+      S.done = { ...(r.done || {}), ...S.done }; S.quiz = { ...(r.quiz || {}), ...S.quiz };
+      Object.keys(r.solved || {}).forEach(k => { if (r.solved[k] && !S.solved[k]) S.solved[k] = 1; });
+    }
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+    push();
+  } catch (e) { /* offline: keep local */ }
+}
+{ // coming back from the email link: #access_token=...  (the app also uses the hash for routes, so clean it first)
+  const m = /access_token=/.test(location.hash) && new URLSearchParams(location.hash.slice(1));
+  if (m && m.get('access_token')) {
+    const exp = Number(m.get('expires_in')) || 3600;
+    setAuth({ at: m.get('access_token'), rt: m.get('refresh_token'), exp: Date.now() / 1000 + exp, uid: null, email: null });
+    history.replaceState(null, '', location.pathname + '#learn');
+  }
+}
 const dstr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const today = () => dstr(new Date());
 const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dstr(d); };
@@ -1026,7 +1078,24 @@ document.addEventListener('change', e => {
   x.closest('.prob').classList.toggle('done', x.checked);
 });
 window.addEventListener('hashchange', route);
+const accUI = () => { $('#b-acc').textContent = t(AUTH ? 'acc_out' : 'acc_in'); };
+const accOpen = () => {
+  $('#acc-h').textContent = t('acc_h'); $('#acc-p').textContent = t('acc_p'); $('#acc-l').textContent = t('acc_email'); $('#acc-go').textContent = t('acc_send'); $('#acc-x').textContent = t('acc_close'); $('#acc-m').textContent = '';
+  $('#acc').showModal(); $('#acc-e').focus();
+};
+$('#b-acc').addEventListener('click', () => { if (AUTH) { setAuth(null); accUI(); } else accOpen(); });
+$('#acc-x').addEventListener('click', () => $('#acc').close());
+$('#acc-f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = $('#acc-m'); m.textContent = '…';
+  try {
+    await sbf('/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', body: JSON.stringify({ email: $('#acc-e').value.trim(), create_user: true }) });
+    m.textContent = t('acc_sent');
+  } catch (err) { m.textContent = t('acc_err'); }
+});
 applyT();
+accUI();
 route();
+if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); route(); stats(); })();
 booted = true;
 }

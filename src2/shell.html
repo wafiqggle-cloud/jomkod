@@ -98,6 +98,7 @@ footer{border-top:2px solid var(--line);background:var(--soft)}
   <span class="pill xp" id="st-xp"></span>
   <button class="snd" id="b-sfx" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
   <button class="snd" id="b-mus" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
+  <button class="btn acc-b" id="b-acc" type="button"></button>
   <div class="seg uiseg" role="group" aria-label="Bahasa / Language"><button data-ui="bm" aria-pressed="true">BM</button><button data-ui="en" aria-pressed="false">EN</button></div>
 </div></header>
 <main>
@@ -369,6 +370,7 @@ td code{white-space:nowrap}
   </div>
   <div class="s-foot" id="s-foot"><div class="s-fin"><div class="s-fb" id="s-fb" hidden role="status"><div class="kb"></div><div><h3 id="s-fb-t"></h3><p id="s-fb-d"></p></div></div><div class="s-btns"><button class="btn ghost" id="s-alt" hidden></button><button class="btn" id="s-btn"></button></div></div></div>
 </div>
+<dialog id="acc" class="acc" aria-labelledby="acc-h"><form method="dialog" id="acc-f"><h2 id="acc-h"></h2><p id="acc-p"></p><label for="acc-e" class="vh" id="acc-l"></label><input id="acc-e" type="email" autocomplete="email" required><p id="acc-m" role="status"></p><button class="btn" id="acc-go" type="submit"></button><button class="btn ghost" id="acc-x" type="button"></button></form></dialog>
 <div id="dlg" class="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dlg-box"><div class="kbig"></div><h2 id="dlg-t" data-t="quit_q"></h2><p data-t="quit_msg"></p><button class="btn" id="dlg-keep" data-t="keep"></button><button class="btn ghost" id="dlg-quit" data-t="quit"></button></div></div>
 <style>
 /* skin: the keycap look. Later than the rules above on purpose, so tokens and shapes change in one place. */
@@ -411,6 +413,12 @@ h1,h2,h3{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;font-
 .ord-ans .chipc{border-color:var(--edge)}
 .blank{border-bottom-color:var(--edge);color:var(--ink2)}
 .stile{border-radius:12px}
+.acc-b{min-height:44px;padding:0 14px;font-size:14px}
+.acc{border:2px solid var(--edge);border-radius:16px;box-shadow:6px 6px 0 var(--edge);background:var(--bg);color:var(--ink);padding:22px;width:min(420px,calc(100% - 32px))}
+.acc::backdrop{background:rgba(10,14,25,.55)}
+.acc form{display:grid;gap:12px}.acc h2,.acc p{margin:0}
+.acc input{font:inherit;min-height:48px;padding:0 14px;border:2px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink2)}
+@media(max-width:520px){.acc-b{padding:0 10px}}
 </style>
 <script>
 /*DATA*/

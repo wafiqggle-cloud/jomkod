@@ -98,6 +98,7 @@ footer{border-top:2px solid var(--line);background:var(--soft)}
   <span class="pill xp" id="st-xp"></span>
   <button class="snd" id="b-sfx" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
   <button class="snd" id="b-mus" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
+  <button class="btn acc-b" id="b-acc" type="button"></button>
   <div class="seg uiseg" role="group" aria-label="Bahasa / Language"><button data-ui="bm" aria-pressed="true">BM</button><button data-ui="en" aria-pressed="false">EN</button></div>
 </div></header>
 <main>
@@ -369,6 +370,7 @@ td code{white-space:nowrap}
   </div>
   <div class="s-foot" id="s-foot"><div class="s-fin"><div class="s-fb" id="s-fb" hidden role="status"><div class="kb"></div><div><h3 id="s-fb-t"></h3><p id="s-fb-d"></p></div></div><div class="s-btns"><button class="btn ghost" id="s-alt" hidden></button><button class="btn" id="s-btn"></button></div></div></div>
 </div>
+<dialog id="acc" class="acc" aria-labelledby="acc-h"><form method="dialog" id="acc-f"><h2 id="acc-h"></h2><p id="acc-p"></p><label for="acc-e" class="vh" id="acc-l"></label><input id="acc-e" type="email" autocomplete="email" required><p id="acc-m" role="status"></p><button class="btn" id="acc-go" type="submit"></button><button class="btn ghost" id="acc-x" type="button"></button></form></dialog>
 <div id="dlg" class="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dlg-box"><div class="kbig"></div><h2 id="dlg-t" data-t="quit_q"></h2><p data-t="quit_msg"></p><button class="btn" id="dlg-keep" data-t="keep"></button><button class="btn ghost" id="dlg-quit" data-t="quit"></button></div></div>
 <style>
 /* skin: the keycap look. Later than the rules above on purpose, so tokens and shapes change in one place. */
@@ -411,6 +413,12 @@ h1,h2,h3{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;font-
 .ord-ans .chipc{border-color:var(--edge)}
 .blank{border-bottom-color:var(--edge);color:var(--ink2)}
 .stile{border-radius:12px}
+.acc-b{min-height:44px;padding:0 14px;font-size:14px}
+.acc{border:2px solid var(--edge);border-radius:16px;box-shadow:6px 6px 0 var(--edge);background:var(--bg);color:var(--ink);padding:22px;width:min(420px,calc(100% - 32px))}
+.acc::backdrop{background:rgba(10,14,25,.55)}
+.acc form{display:grid;gap:12px}.acc h2,.acc p{margin:0}
+.acc input{font:inherit;min-height:48px;padding:0 14px;border:2px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink2)}
+@media(max-width:520px){.acc-b{padding:0 10px}}
 </style>
 <script>
 // Modules 1-5. Block types: p, h, ul, ol, table, code, work, tip, rem, fig, check.
@@ -3096,7 +3104,7 @@ bm: {
   why_mat: 'SC025 mengajar pengaturcaraan dalam Java.', why_fdn: 'Banyak program asasi bermula dengan Python.', why_dip: 'CSC128 UiTM guna C++; diploma UniKL menambah Java.', why_deg: 'UTM bermula dengan C++ dan UM dengan Java.',
   use_lang: 'Tunjuk kod dalam {l}', shown_in: 'Kod dipaparkan dalam {l}.',
   k_new: 'Saya Kiki. Kita mula dari Unit 1.', k_back: 'Seterusnya: {x}', k_all: 'Semua pelajaran dah siap. Cuba latihan gaya peperiksaan pula.',
-  st_lessons: 'pelajaran selesai', st_quiz: 'kuiz lulus', st_solved: 'soalan diselesaikan', st_streak: 'hari berturut', saved_local: 'Kemajuan disimpan dalam pelayar ini sahaja.',
+  st_lessons: 'pelajaran selesai', st_quiz: 'kuiz lulus', st_solved: 'soalan diselesaikan', st_streak: 'hari berturut', saved_local: 'Kemajuan disimpan dalam pelayar ini sahaja. Log masuk untuk simpan di awan.', acc_in: 'Log masuk', acc_out: 'Log keluar', acc_h: 'Simpan kemajuan awak', acc_p: 'Masukkan emel. Kami hantar pautan log masuk, tiada kata laluan.', acc_email: 'Emel', acc_send: 'Hantar pautan', acc_sent: 'Pautan dihantar. Buka emel awak dan tekan pautan itu.', acc_err: 'Tak berjaya. Cuba lagi sebentar.', acc_as: 'Log masuk sebagai', acc_close: 'Tutup',
   ex_mcq: 'Pilih jawapan yang betul', ex_order: 'Susun baris kod mengikut urutan yang betul', ex_blank: 'Pilih perkataan yang hilang', order_empty: 'Tekan baris di bawah mengikut urutan',
   praise: 'Betul!|Padu!|Mantap!|Terbaik!|Tepat!', wrong: 'Alamak, belum tepat', answer_was: 'Jawapan betul:',
   lesson_done: 'Pelajaran siap', quiz_done: 'Kuiz siap', st_xp: 'XP', st_acc: 'Ketepatan', st_time: 'Masa',
@@ -3139,7 +3147,7 @@ en: {
   why_mat: 'SC025 teaches programming in Java.', why_fdn: 'Many foundation programmes start with Python.', why_dip: "UiTM's CSC128 uses C++; UniKL's diploma adds Java.", why_deg: 'UTM starts with C++ and UM with Java.',
   use_lang: 'Show code in {l}', shown_in: 'Code is shown in {l}.',
   k_new: "I'm Kiki. We start at Unit 1.", k_back: 'Up next: {x}', k_all: 'Every lesson is done. Try the exam-style practice next.',
-  st_lessons: 'lessons done', st_quiz: 'quizzes passed', st_solved: 'problems solved', st_streak: 'day streak', saved_local: 'Progress is saved in this browser only.',
+  st_lessons: 'lessons done', st_quiz: 'quizzes passed', st_solved: 'problems solved', st_streak: 'day streak', saved_local: 'Progress is saved in this browser only. Sign in to save it online.', acc_in: 'Sign in', acc_out: 'Sign out', acc_h: 'Save your progress', acc_p: 'Enter your email. We send a sign-in link, no password.', acc_email: 'Email', acc_send: 'Send link', acc_sent: 'Link sent. Open your email and tap the link.', acc_err: 'Something went wrong. Try again shortly.', acc_as: 'Signed in as', acc_close: 'Close',
   ex_mcq: 'Choose the correct answer', ex_order: 'Put the lines of code in the right order', ex_blank: 'Choose the missing word', order_empty: 'Tap the lines below in order',
   praise: 'Correct!|Nice!|Spot on!|Got it!|Yes!', wrong: 'Not quite', answer_was: 'Correct answer:',
   lesson_done: 'Lesson done', quiz_done: 'Quiz done', st_xp: 'XP', st_acc: 'Accuracy', st_time: 'Time',
@@ -3712,7 +3720,59 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'jomkod-v1';
 const S = {sfx: true, music: false, ui: 'bm', lang: 'cpp', route: '', done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', pf: 'All', py: null};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked: progress lasts this visit */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } push(); };
+// --- account: Supabase email link, plain fetch (no library). Progress rows are protected by RLS on the server.
+const SB = 'https://zwzkpyqyoxzerpubenee.supabase.co', SBK = 'sb_publishable_uWplUwMup5PgpT5X5M1DRg_x_IYxnpr', AK = 'jomkod-auth';
+let AUTH = null;
+try { AUTH = JSON.parse(localStorage.getItem(AK) || 'null'); } catch (e) { /* ignore */ }
+const setAuth = a => { AUTH = a; try { a ? localStorage.setItem(AK, JSON.stringify(a)) : localStorage.removeItem(AK); } catch (e) { /* ignore */ } };
+const toAuth = j => ({ at: j.access_token, rt: j.refresh_token, exp: Date.now() / 1000 + (j.expires_in || 3600), uid: j.user && j.user.id, email: j.user && j.user.email });
+async function sbf(path, opt = {}, token) {
+  const r = await fetch(SB + path, { ...opt, headers: { apikey: SBK, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...opt.headers } });
+  if (!r.ok) throw new Error(r.status);
+  return r.status === 204 ? null : r.json();
+}
+async function tok() {
+  if (!AUTH) return null;
+  if (AUTH.exp - 60 < Date.now() / 1000) {
+    try { setAuth(toAuth(await sbf('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: AUTH.rt }) }))); } catch (e) { setAuth(null); return null; }
+  }
+  return AUTH.at;
+}
+const PK = ['done', 'quiz', 'solved', 'xp', 'streak', 'day'];
+let pushT = 0;
+function push() {
+  if (!AUTH) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(async () => {
+    try {
+      const at = await tok(); if (!at) return;
+      const data = {}; PK.forEach(k => { data[k] = S[k]; });
+      await sbf('/rest/v1/progress', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ user_id: AUTH.uid, data, updated_at: new Date().toISOString() }) }, at);
+    } catch (e) { /* offline: the next save tries again */ }
+  }, 1500);
+}
+async function pull() {
+  try {
+    const at = await tok(); if (!at) return;
+    const rows = await sbf(`/rest/v1/progress?select=data&user_id=eq.${AUTH.uid}`, {}, at), r = rows[0] && rows[0].data;
+    if (r) { // union of both sides, so nothing earned on either device is lost
+      S.xp = Math.max(S.xp || 0, r.xp || 0); S.streak = Math.max(S.streak || 0, r.streak || 0);
+      S.done = { ...(r.done || {}), ...S.done }; S.quiz = { ...(r.quiz || {}), ...S.quiz };
+      Object.keys(r.solved || {}).forEach(k => { if (r.solved[k] && !S.solved[k]) S.solved[k] = 1; });
+    }
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+    push();
+  } catch (e) { /* offline: keep local */ }
+}
+{ // coming back from the email link: #access_token=...  (the app also uses the hash for routes, so clean it first)
+  const m = /access_token=/.test(location.hash) && new URLSearchParams(location.hash.slice(1));
+  if (m && m.get('access_token')) {
+    const exp = Number(m.get('expires_in')) || 3600;
+    setAuth({ at: m.get('access_token'), rt: m.get('refresh_token'), exp: Date.now() / 1000 + exp, uid: null, email: null });
+    history.replaceState(null, '', location.pathname + '#learn');
+  }
+}
 const dstr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const today = () => dstr(new Date());
 const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dstr(d); };
@@ -4728,8 +4788,25 @@ document.addEventListener('change', e => {
   x.closest('.prob').classList.toggle('done', x.checked);
 });
 window.addEventListener('hashchange', route);
+const accUI = () => { $('#b-acc').textContent = t(AUTH ? 'acc_out' : 'acc_in'); };
+const accOpen = () => {
+  $('#acc-h').textContent = t('acc_h'); $('#acc-p').textContent = t('acc_p'); $('#acc-l').textContent = t('acc_email'); $('#acc-go').textContent = t('acc_send'); $('#acc-x').textContent = t('acc_close'); $('#acc-m').textContent = '';
+  $('#acc').showModal(); $('#acc-e').focus();
+};
+$('#b-acc').addEventListener('click', () => { if (AUTH) { setAuth(null); accUI(); } else accOpen(); });
+$('#acc-x').addEventListener('click', () => $('#acc').close());
+$('#acc-f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = $('#acc-m'); m.textContent = '…';
+  try {
+    await sbf('/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', body: JSON.stringify({ email: $('#acc-e').value.trim(), create_user: true }) });
+    m.textContent = t('acc_sent');
+  } catch (err) { m.textContent = t('acc_err'); }
+});
 applyT();
+accUI();
 route();
+if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); route(); stats(); })();
 booted = true;
 }
 
