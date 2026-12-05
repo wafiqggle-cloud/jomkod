@@ -8,7 +8,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- progress, saved in this browser only ---------- */
 const KEY = 'jomkod-v1';
-const S = {sfx: true, music: false, ui: 'bm', lang: 'cpp', route: '', done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', pf: 'All', py: null};
+const S = {sfx: true, music: false, ui: 'bm', lang: 'cpp', route: '', done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, pf: 'All', py: null};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked: progress lasts this visit */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } push(); };
 // --- account: Supabase email link, plain fetch (no library). Progress rows are protected by RLS on the server.
@@ -29,7 +29,7 @@ async function tok() {
   }
   return AUTH.at;
 }
-const PK = ['done', 'quiz', 'solved', 'xp', 'streak', 'day'];
+const PK = ['done', 'quiz', 'solved', 'xp', 'streak', 'day', 'daily', 'miss'];
 let pushT = 0;
 async function send() {
     try {
@@ -46,7 +46,9 @@ async function pull() {
     const rows = await sbf(`/rest/v1/progress?select=data&user_id=eq.${AUTH.uid}`, {}, at), r = rows[0] && rows[0].data;
     if (r) { // union of both sides, so nothing earned on either device is lost
       S.xp = Math.max(S.xp || 0, r.xp || 0); S.streak = Math.max(S.streak || 0, r.streak || 0);
-      S.done = { ...(r.done || {}), ...S.done }; S.quiz = { ...(r.quiz || {}), ...S.quiz };
+      S.done = { ...(r.done || {}), ...S.done }; S.miss = { ...(r.miss || {}), ...S.miss };
+      Object.keys(r.quiz || {}).forEach(k => { if (qPct(r.quiz[k]) > qPct(S.quiz[k])) S.quiz[k] = r.quiz[k]; });
+      if ((r.daily || '') > (S.daily || '')) S.daily = r.daily;
       Object.keys(r.solved || {}).forEach(k => { if (r.solved[k] && !S.solved[k]) S.solved[k] = 1; });
     }
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
@@ -166,7 +168,8 @@ const UC = [['#26358f', '#1a2565', '#9fb4ff'], ['#0e6f66', '#0a4f49', '#5fd6c8']
 const MOD = id => MODULES.find(m => m.id === id);
 const lid = (m, i) => m + '-' + i;
 const doneIn = m => m.lessons.filter((l, i) => S.done[lid(m.id, i + 1)]).length;
-const passed = id => S.quiz[id] && S.quiz[id].best >= 3;
+const qPct = q => (q ? q.p ?? q.best * 20 : 0); // older saves kept a score out of 5
+const passed = id => qPct(S.quiz[id]) >= 60;
 const TOTAL = MODULES.reduce((n, m) => n + m.lessons.length, 0);
 const BMM = id => S.ui === 'bm' && BM_MOD[id];
 const mTitle = m => (BMM(m.id) || m).title;
@@ -190,13 +193,16 @@ const cBM = (map, s) => (S.ui === 'bm' && BM_COURSE[map][s]) || s;
 
 /* ---------- Kiki ---------- */
 const kiki = (name, loop) => RM ? '<img class="kiki" src="assets/kiki.png" alt="">'
-  : `<video class="kiki" src="assets/kiki-${name}.mp4" poster="assets/kiki.png" muted playsinline preload="auto"${loop ? ' loop autoplay' : ''} aria-hidden="true"></video>`;
+  : `<video class="kiki" src="assets/kiki-${name}.mp4" poster="assets/kiki.png" muted playsinline preload="${loop ? 'auto' : 'none'}"${loop ? ' loop autoplay' : ''} aria-hidden="true"></video>`;
+// reaction clips load once the first screen is up, so they do not slow it down
+addEventListener('load', () => setTimeout(() => $$('video.kiki[preload=none]').forEach(v => { v.preload = 'auto'; }), 1200));
 const playK = v => { if (!v || RM || v.tagName !== 'VIDEO') return; try { v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); } catch (e) { /* ignore */ } };
 const ICON = {
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.6 4.9 12l-2 2 6.6 6.6L21.1 9l-2-2z"/></svg>',
   trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.4A6 6 0 0 1 13 15.9V18h4v3H7v-3h4v-2.1A6 6 0 0 1 7.4 12H7a4 4 0 0 1-4-4V5h3zm12 4v3a2 2 0 0 0 1-1.7V7zM5 7v1.3A2 2 0 0 0 6 10V7z"/></svg>',
   fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2s1 3.5-1.5 6.5C9.6 10.8 8 12 8 15a4 4 0 0 0 8 0c0-1.3-.5-2.3-1-3 2 .5 4 2.6 4 5.5A7 7 0 0 1 5 17.5C5 11 13 9.5 13 2z" fill="#ff8a00"/><path d="M12 13c1 1.5 2 2.3 2 3.5a2 2 0 0 1-4 0c0-1.4 1-2 2-3.5z" fill="#ffd23f"/></svg>',
+  loop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2.5a5.5 5.5 0 1 1-1.6-3.9L13 11h7V4z"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 10h-6.5z" fill="#ffc83d" stroke="#e0a400" stroke-width="1.2" stroke-linejoin="round"/></svg>',
   heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3.1 4.5 6.9 4.5c2.1 0 3.7 1.2 5.1 3 1.4-1.8 3-3 5.1-3 3.8 0 6 3.8 4.5 7.2C19.5 16.4 12 21 12 21z" fill="#e5383b"/></svg>',
 };
@@ -725,6 +731,32 @@ function lessonSteps(m, li) {
   return steps;
 }
 
+// Every question has a key, so one answered wrong can come back in review.
+const tagL = (m, i, steps) => { let n = 0; steps.forEach(s => { if (s.k !== 'learn') s.key = `l${m.id}-${i + 1}-${n++}`; }); return steps; };
+const lessonQs = (m, i) => tagL(m, i, lessonSteps(m, i)).filter(s => s.k !== 'learn');
+const quizQs = m => mQuiz(m).map((q, k) => Object.assign(mcqEx(q), {key: `q${m.id}-${k}`}));
+const unitQs = m => m.lessons.flatMap((l, i) => lessonQs(m, i));
+// a unit quiz is its own questions plus up to five from its lessons, like a unit review
+const quizSteps = m => shuffle([...quizQs(m), ...shuffle(unitQs(m)).slice(0, 5)]);
+const quizLen = m => m.quiz.length + Math.min(5, unitQs(m).length);
+// the daily quiz and review use what was learned: done lessons, and units finished or quizzed
+function mixPool() {
+  const all = [], seen = [];
+  MODULES.forEach(m => {
+    const qs = quizQs(m);
+    all.push(...qs);
+    if (S.quiz[m.id] || doneIn(m) === m.lessons.length) seen.push(...qs);
+    m.lessons.forEach((l, i) => { const ls = lessonQs(m, i); all.push(...ls); if (S.done[lid(m.id, i + 1)]) seen.push(...ls); });
+  });
+  // nothing learned yet: a first taste of Unit 1
+  return {all, seen: seen.length ? seen : all.filter(s => /^[ql]1-/.test(s.key))};
+}
+function mixSteps(kind) {
+  const {all, seen} = mixPool(), miss = kind === 'review' ? all.filter(s => S.miss[s.key]) : [];
+  Object.keys(S.miss).forEach(k => { if (!all.some(s => s.key === k)) delete S.miss[k]; }); // keys whose exercise no longer exists
+  return [...shuffle(miss), ...shuffle(seen.filter(s => !miss.includes(s)))].slice(0, kind === 'review' ? 10 : 5);
+}
+
 /* ---------- the lesson session ---------- */
 let SES = null;
 const ses = $('#session'), sBody = $('#s-body'), sFoot = $('#s-foot'), sBtn = $('#s-btn'), sAlt = $('#s-alt');
@@ -734,9 +766,9 @@ $('#s-end .kbig').innerHTML = kiki('raikan');
 $('#s-fail .kbig').innerHTML = $('#dlg .kbig').innerHTML = kiki('salah');
 const wake = root => $$('video[autoplay]', root).forEach(v => { const p = v.play(); if (p) p.catch(() => {}); });
 function openSession(kind, mi, li) {
-  const m = MOD(mi);
-  if (!m || (kind === 'lesson' && !m.lessons[li - 1])) return;
-  const steps = kind === 'lesson' ? lessonSteps(m, li - 1) : mQuiz(m).map(mcqEx);
+  const m = MOD(mi), mix = kind === 'daily' || kind === 'review';
+  if (!mix && (!m || (kind === 'lesson' && !m.lessons[li - 1]))) return;
+  const steps = mix ? mixSteps(kind) : kind === 'lesson' ? tagL(m, li - 1, lessonSteps(m, li - 1)) : quizSteps(m);
   SES = {kind, m, li, steps, i: 0, hearts: 5, first: 0, nEx: steps.filter(s => s.k !== 'learn').length, t0: Date.now(), state: 'idle', sel: null};
   ses.hidden = false;
   document.body.classList.add('in-ses');
@@ -757,7 +789,7 @@ function hideSession() {
 function closeSession() {
   if (!SES) return;
   hideSession();
-  if (/^(lesson|quiz)-/.test(location.hash.slice(1))) location.hash = 'learn';
+  if (/^(lesson|quiz)-|^(daily|review)$/.test(location.hash.slice(1))) location.hash = 'learn';
   else renderLearn();
 }
 function setFoot(mode, label, alt) {
@@ -777,7 +809,7 @@ function renderStep() {
   SES.sel = st.k === 'order' ? [] : null;
   sBody.classList.remove('shake'); // or it replays when the hidden session shows again
   $('.s-hp').classList.remove('hit');
-  const title = SES.kind === 'lesson' ? `${SES.m.id}.${SES.li} ${lTitle(SES.m, SES.li - 1)}` : `${t('unit_quiz')} ${SES.m.id}`;
+  const title = SES.kind === 'lesson' ? `${SES.m.id}.${SES.li} ${lTitle(SES.m, SES.li - 1)}` : SES.kind === 'quiz' ? `${t('unit_quiz')} ${SES.m.id}` : t(SES.kind === 'daily' ? 'daily' : 'review');
   let html = '';
   if (st.k === 'learn') {
     html = (SES.i === 0 ? `<div class="kline"><div class="kb">${kiki('hai', true)}</div><div class="bubble">${esc(t('lets_learn', {x: title}))}</div></div>` : '') + `<div class="lc">${blocks(st.blocks)}</div>`;
@@ -791,6 +823,7 @@ function renderStep() {
     html = `<p class="ex-k">${t('ex_blank')}</p>${runBox(st)}<pre class="code ex-code"><code>${st.ctx.map((l, i) => `<span class="ln">${i === st.at ? hlLine(l.slice(0, st.col) + '\u2063' + l.slice(st.col + st.w.length), st.lang).replace('\u2063', '<span class="blank">____</span>') : hlLine(l, st.lang)}</span>`).join('')}</code></pre><div class="wchips" role="group">${st.opts.map((w, n) => `<button class="wchip" data-w="${esc(w)}" aria-pressed="false"><kbd>${n + 1}</kbd> ${esc(w)}</button>`).join('')}</div>`;
   }
   put(sBody, `<p class="s-title">${esc(title)}</p>${html}`, 'ses');
+  sBody.classList.remove('step-in'); void sBody.offsetWidth; sBody.classList.add('step-in');
   if (st.k === 'order') drawOrder();
   wake(sBody);
   setFoot('', st.k === 'learn' ? t('cont') : t('check'));
@@ -828,6 +861,7 @@ function pick(btn) {
 function grade() {
   const st = SES.steps[SES.i];
   const ok = st.k === 'mcq' ? SES.sel === st.q.a : st.k === 'blank' ? SES.sel === st.w : orderOK(st, SES.sel);
+  if (st.key && !st.retry) { if (ok) delete S.miss[st.key]; else S.miss[st.key] = 1; save(); }
   SES.state = 'checked';
   $$('.opt, .wchip, .chipc', sBody).forEach(b => { b.disabled = true; });
   if (st.k === 'mcq') $$('.opt', sBody).forEach(o => { if (+o.dataset.o === st.q.a) o.classList.add('right'); else if (o.getAttribute('aria-pressed') === 'true') o.classList.add('wrong'); });
@@ -836,7 +870,7 @@ function grade() {
     SES.hearts--;
     $('#s-hearts').textContent = Math.max(0, SES.hearts);
     $('.s-hp').classList.remove('hit'); void $('.s-hp').offsetWidth; $('.s-hp').classList.add('hit');
-    sBody.classList.remove('shake'); void sBody.offsetWidth; sBody.classList.add('shake');
+    sBody.classList.remove('shake', 'step-in'); void sBody.offsetWidth; sBody.classList.add('shake');
     if (!st.retry) SES.steps.push(st.k === 'mcq' ? Object.assign(mcqEx(st.q), {retry: 1}) : Object.assign({}, st, {retry: 1}));
   }
   sfx(ok ? 'ok' : 'bad');
@@ -868,22 +902,26 @@ function finish() {
   sfx('done');
   const perfect = SES.first === SES.nEx, m = SES.m;
   let xp;
+  const acc = SES.nEx ? Math.round(SES.first / SES.nEx * 100) : 100;
   if (SES.kind === 'lesson') { xp = 10 + (perfect ? 5 : 0); S.done[lid(m.id, SES.li)] = 1; }
-  else { xp = SES.first * 3; S.quiz[m.id] = {best: Math.max(SES.first, S.quiz[m.id] ? S.quiz[m.id].best : 0), last: SES.first}; }
+  else if (SES.kind === 'quiz') { xp = SES.first * 3; S.quiz[m.id] = {p: Math.max(acc, qPct(S.quiz[m.id]))}; }
+  else { xp = SES.first * 2; if (SES.kind === 'daily' && S.daily !== today()) { xp += 10; S.daily = today(); } }
   addXP(xp);
-  const secs = Math.round((Date.now() - SES.t0) / 1000), acc = SES.nEx ? Math.round(SES.first / SES.nEx * 100) : 100;
+  const secs = Math.round((Date.now() - SES.t0) / 1000);
   $('#s-bar').style.width = '100%';
   sBody.innerHTML = '';
   $('#s-end').hidden = false;
-  $('#s-end-t').textContent = SES.kind === 'lesson' ? t('lesson_done') : t('quiz_done');
+  $('#s-end-t').textContent = SES.kind === 'lesson' ? t('lesson_done') : SES.kind === 'quiz' ? t('quiz_done') : t('mix_done');
   $('#s-stats').innerHTML = [['gold', t('st_xp'), '+' + xp], ['green', t('st_acc'), acc + '%'], ['blue', t('st_time'), `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`]].map(([c, k, v], i) => `<div class="stile ${c}" style="animation-delay:${0.15 + i * 0.12}s"><span>${k}</span><b>${v}</b></div>`).join('');
+  const xb = $('#s-stats b'); // XP counts up
+  if (!RM && xp > 0) { const t0 = performance.now(), tick = now => { const k = Math.min(1, (now - t0) / 700); xb.textContent = '+' + Math.round(xp * k); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   playK($('#s-end video'));
   setFoot('', t('cont'));
 }
 function primary() {
   if (!SES) return;
   if (SES.state === 'end') return closeSession();
-  if (SES.state === 'fail') { const {kind, m, li} = SES; return openSession(kind, m.id, li); }
+  if (SES.state === 'fail') { const {kind, m, li} = SES; return openSession(kind, m && m.id, li); }
   const st = SES.steps[SES.i];
   if (st.k === 'learn' || SES.state === 'checked') return next();
   if (!sBtn.disabled) grade();
@@ -919,6 +957,7 @@ function renderLearn() {
   const upName = up ? (up.kind === 'lesson' ? `${up.m}.${up.i} ${lTitle(MOD(up.m), up.i - 1)}` : `${t('unit_quiz')} ${up.m}`) : '';
   const nDone = MODULES.reduce((s, m) => s + doneIn(m), 0);
   $('#rail').innerHTML = `<div class="kcard"><div class="kbub">${kiki('hai', true)}</div><div class="say"><p>${esc(!nDone && !Object.keys(S.quiz).length ? t('k_new') : up ? t('k_back', {x: upName}) : t('k_all'))}</p>${up ? `<a class="btn" href="#${up.kind === 'lesson' ? `lesson-${up.m}-${up.i}` : `quiz-${up.m}`}">${nDone ? t('cont') : t('start')}</a>` : '<a class="btn" href="#practice">' + t('nav_practice') + '</a>'}</div></div>
+${dqTiles()}
 <div class="card set"><h3>${t('code_lang')}</h3><div class="seg full" role="group" aria-label="${t('code_lang')}">${['cpp', 'java', 'py'].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${LANG[l]}</button>`).join('')}</div>
 <h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', 'mat', 'fdn', 'dip', 'deg'].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}">${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
 ${S.route ? `<p class="rnote">${t('why_' + S.route)} ${S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p>` : ''}</div>
@@ -934,6 +973,14 @@ ${S.route ? `<p class="rnote">${t('why_' + S.route)} ${S.lang !== ROUTES[S.route
     }).join('')}</div></section>`;
   }).join('');
   wake($('#v-learn'));
+  fitRail();
+}
+const fitRail = () => { const r = $('#rail'); r.style.top = Math.min(88, innerHeight - r.offsetHeight - 16) + 'px'; };
+addEventListener('resize', fitRail);
+function dqTiles() {
+  const {all, seen} = mixPool(), nMiss = all.filter(s => S.miss[s.key]).length, n = Math.min(5, seen.length), did = S.daily === today();
+  const tile = (href, cls, icon, name, sub) => `<a class="dq-t" href="#${href}"><span class="dq-i ${cls}">${icon}</span><b>${name}</b><small>${sub}</small></a>`;
+  return `<div class="dq">${tile('daily', did ? 'ok' : '', did ? ICON.check : ICON.fire, t('daily'), did ? t('daily_done') : t('daily_sub', {n, x: 10 + n * 2}))}${tile('review', 'lp', ICON.loop, t('review'), nMiss ? t('review_miss', {n: Math.min(10, nMiss)}) : t('review_sub', {n: Math.min(10, seen.length)}))}</div>`;
 }
 function closePop() {
   $$('.pop').forEach(p => p.remove());
@@ -946,11 +993,11 @@ function togglePop(btn) {
   if (was) return;
   const [kind, mi, li] = btn.dataset.pop.split(':'), m = MOD(+mi);
   const title = kind === 'lesson' ? `${m.id}.${li} ${lTitle(m, +li - 1)}` : `${t('unit_quiz')} ${m.id}`;
-  const sub = kind === 'lesson' ? t('lesson_of', {n: li, t: m.lessons.length}) : t('quiz_sub', {n: m.quiz.length});
+  const qn = kind === 'quiz' ? quizLen(m) : 0, sub = kind === 'lesson' ? t('lesson_of', {n: li, t: m.lessons.length}) : t('quiz_sub', {n: qn});
   const pop = document.createElement('div');
   pop.className = 'pop';
   pop.style.setProperty('--u', btn.closest('.unit').style.getPropertyValue('--u'));
-  pop.innerHTML = `<b>${esc(title)}</b><span>${sub}</span><a class="btn light" href="#${kind === 'lesson' ? `lesson-${mi}-${li}` : `quiz-${mi}`}">${t('start')} +${kind === 'lesson' ? 10 : 15} XP</a>`;
+  pop.innerHTML = `<b>${esc(title)}</b><span>${sub}</span><a class="btn light" href="#${kind === 'lesson' ? `lesson-${mi}-${li}` : `quiz-${mi}`}">${t('start')} <span class="num">+${kind === 'lesson' ? 10 : qn * 3} XP</span></a>`;
   btn.parentElement.append(pop);
   btn.parentElement.classList.add('popped');
   btn.closest('.unit').classList.add('popped');
@@ -1030,14 +1077,17 @@ function setRoute(k, go) {
   if (go) location.hash = 'learn'; else renderLearn();
 }
 const VIEWS = ['learn', 'practice', 'tools', 'syllabus'];
+let curView = '';
 function show(name) {
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== name; });
+  if (name !== curView) { const v = $('#v-' + name); v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); curView = name; }
   $$('.side a').forEach(a => { if (a.dataset.tab === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 let booted = false;
 function route() {
   const h = location.hash.slice(1) || 'learn';
   let m, target = null, view = 'learn';
+  if (h === 'daily' || h === 'review') { show('learn'); renderLearn(); openSession(h); return; }
   if ((m = /^(lesson|quiz)-(\d+)(?:-(\d+))?$/.exec(h))) { show('learn'); renderLearn(); openSession(m[1], +m[2], +(m[3] || 0)); return; }
   if (SES) hideSession();
   if (h === 'practice' || /^prob-p\d+$/.test(h)) { view = 'practice'; if (h !== 'practice' && PRACTICE.some(p => 'prob-' + p.id === h)) { target = h; S.pf = 'All'; } }
@@ -1048,7 +1098,7 @@ function route() {
   ({learn: renderLearn, practice: renderPractice, tools: renderTools, syllabus: renderSyllabus})[view]();
   const el = target && document.getElementById(target);
   if (el) el.scrollIntoView();
-  else { window.scrollTo(0, 0); const h1 = $(`#v-${view} h1`); if (h1 && booted) h1.focus({preventScroll: true}); }
+  else { window.scrollTo({top: 0, behavior: 'instant'}); const h1 = $(`#v-${view} h1`); if (h1 && booted) h1.focus({preventScroll: true}); }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -1079,7 +1129,7 @@ document.addEventListener('change', e => {
 window.addEventListener('hashchange', route);
 const GATE = true; // sign-in required before the app shows (UI gate only; the lessons are still in the page source)
 const accUI = () => {
-  $('#b-acc').textContent = t(AUTH ? 'acc_out' : 'acc_in');
+  $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
   const g = $('#gate'), on = GATE && !AUTH;
   if (on) { $('#gate-h').textContent = t('gate_h'); $('#gate-p').textContent = t('gate_p'); $('#gate-g').textContent = t('gate_g'); $('#gate-e').textContent = t('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on;
@@ -1090,7 +1140,7 @@ const accOpen = () => {
   $('#acc-h').textContent = t('acc_h'); $('#acc-p').textContent = t('acc_p'); $('#acc-l').textContent = t('acc_email'); $('#acc-go').textContent = t('acc_send'); $('#acc-x').textContent = t('acc_close'); $('#acc-m').textContent = '';
   $('#acc').showModal(); $('#acc-e').focus();
 };
-$('#b-acc').addEventListener('click', async () => { if (AUTH) { await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '' }); save(); applyT(); route(); } else accOpen(); });
+$('#b-acc').addEventListener('click', async () => { if (AUTH) { await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {} }); save(); applyT(); route(); } else accOpen(); });
 $('#acc-x').addEventListener('click', () => $('#acc').close());
 $('#acc-f').addEventListener('submit', async e => {
   e.preventDefault();

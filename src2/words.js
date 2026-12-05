@@ -3,7 +3,7 @@ const T = {
 bm: {
   nav_learn: 'Belajar', nav_practice: 'Latihan', nav_tools: 'Alat', nav_syllabus: 'Silibus',
   streak: 'hari berturut', xp: 'XP', unit: 'Unit {n}', core: 'Teras', start: 'MULA', cont: 'TERUSKAN', check: 'SEMAK',
-  lesson_of: 'Pelajaran {n} daripada {t}', unit_quiz: 'Kuiz unit', quiz_sub: '{n} soalan untuk ulang kaji unit ini',
+  lesson_of: 'Pelajaran {n} daripada {t}', unit_quiz: 'Kuiz unit', daily: 'Kuiz harian', daily_sub: '{n} soalan · +{x} XP', daily_done: 'Siap hari ini', review: 'Ulang kaji', review_sub: '{n} soalan campur', review_miss: '{n} yang awak salah', mix_done: 'Latihan siap', quiz_sub: '{n} soalan untuk ulang kaji unit ini',
   code_lang: 'Bahasa kod', route: 'Laluan anda', r_all: 'Semua', r_mat: 'Matrikulasi', r_fdn: 'Asasi', r_dip: 'Diploma', r_deg: 'Ijazah tahun 1',
   why_mat: 'SC025 mengajar pengaturcaraan dalam Java.', why_fdn: 'Banyak program asasi bermula dengan Python.', why_dip: 'CSC128 UiTM guna C++; diploma UniKL menambah Java.', why_deg: 'UTM bermula dengan C++ dan UM dengan Java.',
   use_lang: 'Tunjuk kod dalam {l}', shown_in: 'Kod dipaparkan dalam {l}.',
@@ -46,7 +46,7 @@ bm: {
 en: {
   nav_learn: 'Learn', nav_practice: 'Practice', nav_tools: 'Tools', nav_syllabus: 'Syllabus',
   streak: 'day streak', xp: 'XP', unit: 'Unit {n}', core: 'Core', start: 'START', cont: 'CONTINUE', check: 'CHECK',
-  lesson_of: 'Lesson {n} of {t}', unit_quiz: 'Unit quiz', quiz_sub: '{n} questions to review this unit',
+  lesson_of: 'Lesson {n} of {t}', unit_quiz: 'Unit quiz', daily: 'Daily quiz', daily_sub: '{n} questions · +{x} XP', daily_done: 'Done today', review: 'Review', review_sub: '{n} mixed questions', review_miss: '{n} you got wrong', mix_done: 'Practice done', quiz_sub: '{n} questions to review this unit',
   code_lang: 'Code language', route: 'Your route', r_all: 'All', r_mat: 'Matriculation', r_fdn: 'Foundation', r_dip: 'Diploma', r_deg: 'Degree year 1',
   why_mat: 'SC025 teaches programming in Java.', why_fdn: 'Many foundation programmes start with Python.', why_dip: "UiTM's CSC128 uses C++; UniKL's diploma adds Java.", why_deg: 'UTM starts with C++ and UM with Java.',
   use_lang: 'Show code in {l}', shown_in: 'Code is shown in {l}.',

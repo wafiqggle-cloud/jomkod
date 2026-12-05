@@ -9,7 +9,13 @@ OUT = "/tmp/shots2"
 problems = []
 
 
+def settle(page):
+    """Let one-off animations (screen, session and step slides) finish, so shots and measures see the resting layout."""
+    page.evaluate("() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))")
+
+
 def overflow(page, label):
+    settle(page)
     wide = page.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => {
         const r = e.getBoundingClientRect();
         return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.tw,pre,.work,.qc,.con,.code,.chipc,[hidden],.shake') && getComputedStyle(e).visibility !== 'hidden';
@@ -35,6 +41,7 @@ def walk(page, tag, wrong=0, shots=False):
         k = s["k"]
         if shots and k not in seen:
             seen.add(k)
+            settle(page)
             page.screenshot(path=f"{OUT}/{tag}-step-{k}.png")
             overflow(page, f"{tag} step {k}")
         if k == "learn":
@@ -180,8 +187,39 @@ def flows(b, viewport, tag):
         problems.append(f"[{tag}] keyboard quiz did not finish: {info(page)}")
     page.keyboard.press("Enter")
     page.wait_for_timeout(150)
-    if not page.evaluate("__jk.S.quiz[2] && __jk.S.quiz[2].best === 5"):
+    if not page.evaluate("__jk.S.quiz[2] && __jk.S.quiz[2].p === 100"):
         problems.append(f"[{tag}] quiz 2 score not saved: {page.evaluate('JSON.stringify(__jk.S.quiz)')}")
+    # review: what was answered wrong (the failed quiz 1) comes first, and a right answer clears it
+    miss = page.evaluate("Object.keys(__jk.S.miss).length")
+    if miss < 5:
+        problems.append(f"[{tag}] wrong answers not kept for review: {miss}")
+    page.goto(URL + "#review")
+    page.wait_for_timeout(200)
+    first = page.evaluate("(n => __jk.ses().steps.slice(0, n).every(x => __jk.S.miss[x.key]))(%d)" % min(miss, 10))
+    if not first:
+        problems.append(f"[{tag}] review does not start with the missed questions")
+    r = walk(page, tag)
+    if r != "end":
+        problems.append(f"[{tag}] review ended as {r}")
+    page.click("#s-btn")
+    page.wait_for_timeout(150)
+    left = page.evaluate("Object.keys(__jk.S.miss).length")
+    if left != max(0, miss - 10):
+        problems.append(f"[{tag}] review should clear what was answered right: {miss} -> {left}")
+    # daily quiz: +10 XP bonus once a day, then the tile shows it is done
+    xp0 = page.evaluate("__jk.S.xp")
+    page.goto(URL + "#daily")
+    page.wait_for_timeout(200)
+    page.screenshot(path=f"{OUT}/{tag}-daily.png")
+    r = walk(page, tag)
+    if r != "end":
+        problems.append(f"[{tag}] daily quiz ended as {r}")
+    page.click("#s-btn")
+    page.wait_for_timeout(200)
+    st = page.evaluate("({d: __jk.S.daily, xp: __jk.S.xp, hash: location.hash, tick: !!document.querySelector('.dq-t[href=\"#daily\"] .dq-i.ok')})")
+    if st["xp"] < xp0 + 10 or not st["d"] or st["hash"] != "#learn" or not st["tick"]:
+        problems.append(f"[{tag}] after daily quiz: {st}")
+    page.screenshot(path=f"{OUT}/{tag}-learn-daily.png")
     # quit dialog
     page.goto(URL + "#lesson-1-2")
     page.wait_for_timeout(200)
@@ -202,7 +240,8 @@ def flows(b, viewport, tag):
     page.screenshot(path=f"{OUT}/{tag}-learn-after.png", full_page=True)
     # views in English, then Malay
     for ui in ["en", "bm"]:
-        page.click(f".top [data-ui={ui}]")
+        if page.get_attribute(f".top [data-ui={ui}]", "aria-pressed") != "true":  # on 360px phones only the other language shows
+            page.click(f".top [data-ui={ui}]")
         for h in ["practice", "tools", "syllabus", "learn"]:
             page.goto(URL + "#" + h)
             page.wait_for_timeout(250)
