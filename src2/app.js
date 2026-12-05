@@ -1078,7 +1078,15 @@ document.addEventListener('change', e => {
   x.closest('.prob').classList.toggle('done', x.checked);
 });
 window.addEventListener('hashchange', route);
-const accUI = () => { $('#b-acc').textContent = t(AUTH ? 'acc_out' : 'acc_in'); };
+const GATE = true; // sign-in required before the app shows (UI gate only; the lessons are still in the page source)
+const accUI = () => {
+  $('#b-acc').textContent = t(AUTH ? 'acc_out' : 'acc_in');
+  const g = $('#gate'), on = GATE && !AUTH;
+  if (on) { $('#gate-h').textContent = t('gate_h'); $('#gate-p').textContent = t('gate_p'); $('#gate-g').textContent = t('gate_g'); $('#gate-e').textContent = t('gate_e'); }
+  g.hidden = !on; $('.shell').inert = $('.side').inert = on;
+};
+$('#gate-g').addEventListener('click', () => { location.assign(SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname)); });
+$('#gate-e').addEventListener('click', () => accOpen());
 const accOpen = () => {
   $('#acc-h').textContent = t('acc_h'); $('#acc-p').textContent = t('acc_p'); $('#acc-l').textContent = t('acc_email'); $('#acc-go').textContent = t('acc_send'); $('#acc-x').textContent = t('acc_close'); $('#acc-m').textContent = '';
   $('#acc').showModal(); $('#acc-e').focus();
@@ -1096,6 +1104,6 @@ $('#acc-f').addEventListener('submit', async e => {
 applyT();
 accUI();
 route();
-if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); route(); stats(); })();
+if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); accUI(); route(); stats(); })();
 booted = true;
 }
