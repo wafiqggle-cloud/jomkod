@@ -1148,9 +1148,9 @@ $('#gate-g').addEventListener('click', () => { location.assign(SB + '/auth/v1/au
 $('#gate-e').addEventListener('click', () => accOpen());
 $('#prof-f').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('#prof-n').value.replace(/\s+/g, ' ').trim(), age = ($('#prof-f input[name=age]:checked') || {}).value;
+  const name = $('#prof-n').value.replace(/\s+/g, ' ').trim(), age = $('#prof-a').value;
   if (name.length < 2) { $('#prof-m').textContent = 'Please enter your name.'; $('#prof-n').focus(); return; }
-  if (!age) { $('#prof-m').textContent = 'Please choose your age range.'; return; }
+  if (!age) { $('#prof-m').textContent = 'Please choose your age.'; return; }
   $('#prof-m').textContent = '';
   S.profile = {name: name.slice(0, 40), age}; save(); push.flush();
   accUI(); renderLearn();
