@@ -713,7 +713,7 @@ const mcqEx = q => ({k: 'mcq', q, order: shuffle(q.o.map((x, i) => i))});
 function lessonSteps(m, li) {
   const steps = [];
   let card = [], ex = 0;
-  const flush = () => { if (card.length) steps.push({k: 'learn', blocks: card}); card = []; };
+  const flush = () => { card = []; }; // lessons are questions only: reading cards are dropped
   for (const b of lBody(m, li)) {
     if (b[0] === 'check') { flush(); steps.push(mcqEx(b[1])); continue; }
     if (b[0] === 'h' && card.length) flush();
@@ -729,6 +729,8 @@ function lessonSteps(m, li) {
     }
   }
   flush();
+  const bm = S.ui === 'bm';
+  (EXTRA[`${m.id}.${li + 1}`] || []).forEach(x => steps.push(mcqEx({q: bm ? x[4] : x[0], o: bm ? x[5] : x[1], a: x[2], why: bm ? x[6] : x[3], ...(x[7] || {})})));
   return steps;
 }
 

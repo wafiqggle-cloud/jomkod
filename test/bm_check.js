@@ -1,8 +1,11 @@
 // BM must mirror EN block by block: same length, same type (or 0 = reuse), tables with consistent shapes.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-const D = vm.runInNewContext(['src/data1.js', 'src/data2.js', 'src/data3.js', 'src/data4.js', 'src2/bm1.js', 'src2/bm2.js'].map(read).join('\n') + ';({MODULES, PRACTICE, GLOSSARY, COURSES, BM_MOD, BM_P, BM_GLOSS, BM_COURSE})', {});
+const D = vm.runInNewContext(['src/data1.js', 'src/data2.js', 'src/data3.js', 'src/data4.js', 'src/extra.js', 'src2/bm1.js', 'src2/bm2.js'].map(read).join('\n') + ';({EXTRA, MODULES, PRACTICE, GLOSSARY, COURSES, BM_MOD, BM_P, BM_GLOSS, BM_COURSE})', {});
 const bad = [];
+// every question needs a valid answer index, and extra questions need 4 options in both languages
+for (const m of D.MODULES) m.lessons.forEach((l, i) => l.body.forEach(b => { if (b[0] === 'check' && !(b[1].a >= 0 && b[1].a < b[1].o.length)) bad.push(`${m.id}.${i + 1} check has no answer`); }));
+for (const [k, qs] of Object.entries(D.EXTRA)) qs.forEach((x, j) => { if (x[1].length !== 4 || x[5].length !== 4 || !(x[2] >= 0 && x[2] < 4) || !x[4] || !x[6]) bad.push(`extra ${k}#${j} malformed`); });
 for (const m of D.MODULES) {
   const b = D.BM_MOD[m.id];
   if (!b) { bad.push(`module ${m.id} missing`); continue; }

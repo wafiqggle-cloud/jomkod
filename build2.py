@@ -5,12 +5,12 @@ root = pathlib.Path(__file__).parent
 arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
 out = pathlib.Path(arg("--out") or root / "dist2")
 html = (root / "src2" / "shell.html").read_text()
-data = "\n".join((root / f).read_text() for f in ["src/data1.js", "src/data2.js", "src/data3.js", "src/data4.js", "src2/words.js", "src2/bm1.js", "src2/bm2.js"])
+data = "\n".join((root / f).read_text() for f in ["src/data1.js", "src/data2.js", "src/data3.js", "src/data4.js", "src/extra.js", "src2/words.js", "src2/bm1.js", "src2/bm2.js"])
 app = (root / "src2" / "app.js").read_text()
 if arg("--pyodide"):
     app = app.replace("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/", arg("--pyodide"))
 if "--test" in sys.argv:
-    app = app.replace("booted = true;\n}", "booted = true;\nwindow.__jk = {ses: () => SES, S, orderOK, indep, lineInfo, sfx, SFX, audio: () => ({AC, master})};\n}")
+    app = app.replace("booted = true;\n}", "booted = true;\nwindow.__jk = {ses: () => SES, lessonSteps, MODULES, S, orderOK, indep, lineInfo, sfx, SFX, audio: () => ({AC, master})};\n}")
     app = app.replace("const GATE = true;", "const GATE = false;")
     assert "__jk" in app
 if "--localfonts" in sys.argv:  # test builds: same fonts, served from node_modules so the layout matches what Google serves
