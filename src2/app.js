@@ -8,7 +8,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- progress, saved in this browser only ---------- */
 const KEY = 'jomkod-v1';
-const S = {sfx: true, music: false, ui: 'bm', lang: 'cpp', route: '', done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, pf: 'All', py: null};
+const S = {sfx: true, music: false, ui: 'bm', lang: 'cpp', route: '', lock: 0, done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, pf: 'All', py: null};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked: progress lasts this visit */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } push(); };
 // --- account: Supabase email link, plain fetch (no library). Progress rows are protected by RLS on the server.
@@ -29,7 +29,7 @@ async function tok() {
   }
   return AUTH.at;
 }
-const PK = ['done', 'quiz', 'solved', 'xp', 'streak', 'day', 'daily', 'miss', 'profile'];
+const PK = ['done', 'quiz', 'solved', 'xp', 'streak', 'day', 'daily', 'miss', 'profile', 'lock'];
 let pushT = 0;
 async function send() {
     try {
@@ -44,8 +44,9 @@ async function pull() {
   try {
     const at = await tok(); if (!at) return;
     const rows = await sbf(`/rest/v1/progress?select=data&user_id=eq.${AUTH.uid}`, {}, at), r = rows[0] && rows[0].data;
-    if (S.owner !== AUTH.uid) { Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, owner: AUTH.uid }); } // local progress belongs to another account (or none): never merge it in
+    if (S.owner !== AUTH.uid) { Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, lock: 0, owner: AUTH.uid }); } // local progress belongs to another account (or none): never merge it in
     if (r) { // union of both sides, so nothing earned on either device is lost
+      S.lock = Math.max(S.lock || 0, r.lock || 0); // out of hearts on one device locks every device
       S.xp = Math.max(S.xp || 0, r.xp || 0); S.streak = Math.max(S.streak || 0, r.streak || 0);
       S.done = { ...(r.done || {}), ...S.done }; S.miss = { ...(r.miss || {}), ...S.miss };
       Object.keys(r.quiz || {}).forEach(k => { if (qPct(r.quiz[k]) > qPct(S.quiz[k])) S.quiz[k] = r.quiz[k]; });
@@ -774,12 +775,14 @@ function openSession(kind, mi, li) {
   const m = MOD(mi), mix = kind === 'daily' || kind === 'review';
   if (!mix && (!m || (kind === 'lesson' && !m.lessons[li - 1]))) return;
   const steps = mix ? mixSteps(kind) : kind === 'lesson' ? shuffle(tagL(m, li - 1, lessonSteps(m, li - 1))) : quizSteps(m); // keys are tagged before the shuffle, so review still finds each question
-  SES = {kind, m, li, steps, i: 0, hearts: 5, first: 0, nEx: steps.filter(s => s.k !== 'learn').length, t0: Date.now(), state: 'idle', sel: null};
+  const locked = S.lock > Date.now();
+  SES = {kind, m, li, steps, i: 0, hearts: locked ? 0 : 5, first: 0, nEx: steps.filter(s => s.k !== 'learn').length, t0: Date.now(), state: 'idle', sel: null};
   ses.hidden = false;
   document.body.classList.add('in-ses');
   $('.side').inert = $('.shell').inert = true;
   sfx('swoosh');
   $('#s-end').hidden = $('#s-fail').hidden = true;
+  if (locked) { $('#s-hearts').textContent = 0; $('#s-bar').style.width = '0%'; sBody.innerHTML = ''; return fail(); }
   renderStep();
   ses.focus();
 }
@@ -894,13 +897,17 @@ function next() {
   sfx('swoosh');
   renderStep();
 }
+const LOCK_MS = 5 * 3600e3; // out of hearts: wait 5 hours before trying again
 function fail() {
+  if (S.lock <= Date.now()) { S.lock = Date.now() + LOCK_MS; save(); }
+  const left = Math.ceil((S.lock - Date.now()) / 60e3);
+  $('#s-fail p').textContent = t('out_wait', {t: `${Math.floor(left / 60)}${t('u_h')} ${left % 60}${t('u_m')}`});
   SES.state = 'fail';
   sfx('fail');
   sBody.innerHTML = '';
   $('#s-fail').hidden = false;
   playK($('#s-fail video'));
-  setFoot('', t('try_again'), t('quit'));
+  setFoot('', t('close'));
 }
 function finish() {
   SES.state = 'end';
@@ -926,7 +933,7 @@ function finish() {
 function primary() {
   if (!SES) return;
   if (SES.state === 'end') return closeSession();
-  if (SES.state === 'fail') { const {kind, m, li} = SES; return openSession(kind, m && m.id, li); }
+  if (SES.state === 'fail') return closeSession();
   const st = SES.steps[SES.i];
   if (st.k === 'learn' || SES.state === 'checked') return next();
   if (!sBtn.disabled) grade();
@@ -1054,6 +1061,17 @@ function renderSyllabus() {
   $('#srcs').innerHTML = SOURCES.map(([x, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(x)}</a></li>`).join('');
 }
 
+function renderProfile() {
+  const P = S.profile || {}, name = P.name || t('pr_guest'), nDone = MODULES.reduce((s, m) => s + doneIn(m), 0);
+  const ini = name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  const tile = (n, k) => `<div><b class="num">${n}</b><span>${t(k)}</span></div>`;
+  $('#pr').innerHTML = `<section class="card"><div class="pr-head"><span class="pr-av" aria-hidden="true">${esc(ini)}</span><div><h2>${esc(name)}</h2>${P.age ? `<p>${t('pr_age', {n: esc(P.age)})}</p>` : ''}${AUTH && AUTH.email ? `<p>${esc(AUTH.email)}</p>` : ''}<p>${t('route')}: <b>${t(S.route ? 'r_' + S.route : 'r_all')}</b> · ${t('code_lang')}: <b>${LANG[S.lang]}</b></p></div></div>
+<div class="pr-row">${AUTH ? `<button class="btn ghost" id="pr-edit" type="button">${t('pr_edit')}</button><button class="btn ghost" id="pr-out" type="button">${t('acc_out')}</button>` : `<p class="small">${t('saved_local')}</p>`}</div></section>
+<div class="pr-st">${tile(S.xp, 'st_xp')}${tile(streakNow(), 'st_streak')}${tile(`${nDone}/${TOTAL}`, 'st_lessons')}${tile(`${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}`, 'st_quiz')}${tile(`${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}`, 'st_solved')}</div>
+<section class="card"><h2>${t('pr_units')}</h2><ul class="pr-u">${routeMods().map(m => `<li><a href="#unit-${m.id}">${m.id} · ${esc(mTitle(m))}</a><span class="small">${doneIn(m)}/${m.lessons.length}${passed(m.id) ? ` · ${t('pr_quiz_ok')}` : ''}</span><span class="bar" aria-hidden="true"><i style="width:${Math.round(doneIn(m) / m.lessons.length * 100)}%"></i></span></li>`).join('')}</ul></section>`;
+  if (AUTH) { $('#pr-edit').addEventListener('click', () => { profEdit = true; accUI(); }); $('#pr-out').addEventListener('click', logout); }
+}
+
 /* ---------- shell ---------- */
 function stats() {
   $('#st-fire').innerHTML = `${ICON.fire}<b>${streakNow()}</b><span class="vh">${t('streak')}</span>`;
@@ -1083,7 +1101,7 @@ function setRoute(k, go) {
   $$('.cb').forEach(fillCB);
   if (go) location.hash = 'learn'; else renderLearn();
 }
-const VIEWS = ['learn', 'practice', 'tools', 'syllabus'];
+const VIEWS = ['learn', 'practice', 'tools', 'syllabus', 'profile'];
 let curView = '';
 function show(name) {
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== name; });
@@ -1099,10 +1117,10 @@ function route() {
   if (SES) hideSession();
   if (h === 'practice' || /^prob-p\d+$/.test(h)) { view = 'practice'; if (h !== 'practice' && PRACTICE.some(p => 'prob-' + p.id === h)) { target = h; S.pf = 'All'; } }
   else if (h === 'tools' || /^tool-[a-z]+$/.test(h)) { view = 'tools'; if (h !== 'tools') target = h; }
-  else if (h === 'syllabus') view = 'syllabus';
+  else if (h === 'syllabus' || h === 'profile') view = h;
   else if ((m = /^(?:unit|module)-(\d+)$/.exec(h)) && MOD(+m[1])) target = 'unit-' + m[1];
   show(view);
-  ({learn: renderLearn, practice: renderPractice, tools: renderTools, syllabus: renderSyllabus})[view]();
+  ({learn: renderLearn, practice: renderPractice, tools: renderTools, syllabus: renderSyllabus, profile: renderProfile})[view]();
   const el = target && document.getElementById(target);
   if (el) el.scrollIntoView();
   else { window.scrollTo({top: 0, behavior: 'instant'}); const h1 = $(`#v-${view} h1`); if (h1 && booted) h1.focus({preventScroll: true}); }
@@ -1137,11 +1155,12 @@ window.addEventListener('hashchange', route);
 const tEn = k => T.en[k]; // sign-in screens are always English
 const GATE = true; // sign-in required before the app shows (UI gate only; the lessons are still in the page source)
 let pulled = false; // the profile screen waits for the cloud copy, so a returning user on a new device is not asked again
-const needProf = () => GATE && AUTH && pulled && !(S.profile && S.profile.name && S.profile.age);
+let profEdit = false; // opened from the profile page to change name or age
+const needProf = () => profEdit || (GATE && AUTH && pulled && !(S.profile && S.profile.name && S.profile.age));
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
   const g = $('#gate'), on = GATE && !AUTH, pf = needProf();
-  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = (AUTH.email || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); }
+  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { const P = S.profile || {}; if (P.age) profAge = +P.age; requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = P.name || ((AUTH && AUTH.email) || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); $('#prof-h').textContent = profEdit ? 'Edit your profile' : 'Set up your account'; $('#prof-go').textContent = profEdit ? 'Save' : 'Start learning'; $('#prof-x').textContent = profEdit ? 'Cancel' : 'Use another account'; $('#prof-n').focus(); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
@@ -1171,14 +1190,14 @@ $('#prof-f').addEventListener('submit', e => {
   if (name.length < 2) { $('#prof-m').textContent = 'Please enter your name.'; $('#prof-n').focus(); return; }
     $('#prof-m').textContent = '';
   S.profile = {name: name.slice(0, 40), age}; save(); push.flush();
-  accUI(); renderLearn();
+  profEdit = false; accUI(); route();
 });
 const accOpen = () => {
   $('#acc-h').textContent = tEn('acc_h'); $('#acc-p').textContent = tEn('acc_p'); $('#acc-l').textContent = tEn('acc_email'); $('#acc-go').textContent = tEn('acc_send'); $('#acc-x').textContent = tEn('acc_close'); $('#acc-m').textContent = '';
   $('#acc').showModal(); $('#acc-e').focus();
 };
-const logout = async () => { await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, owner: '' }); save(); pulled = false; applyT(); route(); };
-$('#prof-x').addEventListener('click', logout);
+const logout = async () => { profEdit = false; await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, lock: 0, owner: '' }); save(); pulled = false; applyT(); route(); };
+$('#prof-x').addEventListener('click', () => { if (profEdit) { profEdit = false; accUI(); } else logout(); });
 $('#b-acc').addEventListener('click', () => { if (AUTH) logout(); else accOpen(); });
 $('#acc-x').addEventListener('click', () => $('#acc').close());
 $('#acc-f').addEventListener('submit', async e => {

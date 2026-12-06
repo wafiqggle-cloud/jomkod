@@ -1,7 +1,7 @@
 // Interface words, Bahasa Melayu (Malaysia) and English.
 const T = {
 bm: {
-  nav_learn: 'Belajar', nav_practice: 'Latihan', nav_tools: 'Alat', nav_syllabus: 'Silibus',
+  nav_learn: 'Belajar', nav_practice: 'Latihan', nav_tools: 'Alat', nav_syllabus: 'Silibus', nav_profile: 'Profil', pr_title: 'Profil pelajar', pr_age: '{n} tahun', pr_edit: 'Sunting profil', pr_units: 'Kemajuan unit', pr_guest: 'Pelajar tetamu', pr_quiz_ok: 'kuiz lulus',
   streak: 'hari berturut', xp: 'XP', unit: 'Unit {n}', core: 'Teras', start: 'MULA', cont: 'TERUSKAN', check: 'SEMAK',
   lesson_of: 'Pelajaran {n} daripada {t}', unit_quiz: 'Kuiz unit', daily: 'Kuiz harian', daily_sub: '{n} soalan · +{x} XP', daily_done: 'Siap hari ini', review: 'Ulang kaji', review_sub: '{n} soalan campur', review_miss: '{n} yang awak salah', mix_done: 'Latihan siap', quiz_sub: '{n} soalan untuk ulang kaji unit ini',
   code_lang: 'Bahasa kod', route: 'Laluan anda', r_all: 'Semua', r_mat: 'Matrikulasi', r_fdn: 'Asasi', r_dip: 'Diploma', r_deg: 'Ijazah tahun 1',
@@ -12,7 +12,7 @@ bm: {
   ex_mcq: 'Pilih jawapan yang betul', ex_order: 'Susun baris kod mengikut urutan yang betul', ex_blank: 'Pilih perkataan yang hilang', order_empty: 'Tekan baris di bawah mengikut urutan',
   praise: 'Betul!|Padu!|Mantap!|Terbaik!|Tepat!', wrong: 'Alamak, belum tepat', answer_was: 'Jawapan betul:',
   lesson_done: 'Pelajaran siap', quiz_done: 'Kuiz siap', st_xp: 'XP', st_acc: 'Ketepatan', st_time: 'Masa',
-  out_hearts: 'Nyawa habis!', out_msg: 'Takpe. Rehat sekejap, kemudian cuba lagi.', try_again: 'CUBA LAGI', quit: 'KELUAR',
+  out_hearts: 'Nyawa habis!', out_msg: 'Takpe. Rehat sekejap, kemudian cuba lagi.', out_wait: 'Nyawa akan pulih dalam {t}. Rehat dulu, atau ulang kaji nota di tab Latihan.', u_h: 'j', u_m: 'm', try_again: 'CUBA LAGI', quit: 'KELUAR',
   quit_q: 'Nak berhenti sekarang?', quit_msg: 'Kemajuan pelajaran ini akan hilang.', keep: 'TERUS BELAJAR', close: 'Tutup', hearts: 'Nyawa',
   lets_learn: 'Jom belajar: {x}', exam_tip: 'Tip peperiksaan', remember: 'Ingat', ses_label: 'Sesi pelajaran',
   snd_sfx: 'Kesan bunyi', snd_mus: 'Muzik latar', copy: 'Salin', copied: 'Disalin', selected: 'Dipilih, salin sekarang', run: 'Jalankan', edit: 'Sunting', sample_run: 'Contoh larian', your_run: 'Larian anda', with_sample: ', dengan input contoh', no_output: '(tiada output)',
@@ -44,7 +44,7 @@ bm: {
   f_desc: 'Persediaan kod untuk pelajar lepasan SPM yang menuju Sains Komputer: Matrikulasi, Asasi, Diploma dan ijazah tahun 1.', f_note: 'Pelajaran mengikut topik dalam rangka kursus yang diterbitkan untuk Matrikulasi KPM, UiTM, UTM, UM dan UniKL (lihat Silibus). Kemajuan anda disimpan dalam pelayar ini sahaja.',
 },
 en: {
-  nav_learn: 'Learn', nav_practice: 'Practice', nav_tools: 'Tools', nav_syllabus: 'Syllabus',
+  nav_learn: 'Learn', nav_practice: 'Practice', nav_tools: 'Tools', nav_syllabus: 'Syllabus', nav_profile: 'Profile', pr_title: 'Student profile', pr_age: '{n} years old', pr_edit: 'Edit profile', pr_units: 'Unit progress', pr_guest: 'Guest student', pr_quiz_ok: 'quiz passed',
   streak: 'day streak', xp: 'XP', unit: 'Unit {n}', core: 'Core', start: 'START', cont: 'CONTINUE', check: 'CHECK',
   lesson_of: 'Lesson {n} of {t}', unit_quiz: 'Unit quiz', daily: 'Daily quiz', daily_sub: '{n} questions · +{x} XP', daily_done: 'Done today', review: 'Review', review_sub: '{n} mixed questions', review_miss: '{n} you got wrong', mix_done: 'Practice done', quiz_sub: '{n} questions to review this unit',
   code_lang: 'Code language', route: 'Your route', r_all: 'All', r_mat: 'Matriculation', r_fdn: 'Foundation', r_dip: 'Diploma', r_deg: 'Degree year 1',
@@ -55,7 +55,7 @@ en: {
   ex_mcq: 'Choose the correct answer', ex_order: 'Put the lines of code in the right order', ex_blank: 'Choose the missing word', order_empty: 'Tap the lines below in order',
   praise: 'Correct!|Nice!|Spot on!|Got it!|Yes!', wrong: 'Not quite', answer_was: 'Correct answer:',
   lesson_done: 'Lesson done', quiz_done: 'Quiz done', st_xp: 'XP', st_acc: 'Accuracy', st_time: 'Time',
-  out_hearts: 'Out of hearts!', out_msg: 'No worries. Take a break, then try again.', try_again: 'TRY AGAIN', quit: 'QUIT',
+  out_hearts: 'Out of hearts!', out_msg: 'No worries. Take a break, then try again.', out_wait: 'Your hearts come back in {t}. Take a break, or revise in the Practice tab.', u_h: 'h', u_m: 'm', try_again: 'TRY AGAIN', quit: 'QUIT',
   quit_q: 'Quit now?', quit_msg: "You'll lose this lesson's progress.", keep: 'KEEP LEARNING', close: 'Close', hearts: 'Hearts',
   lets_learn: "Let's learn: {x}", exam_tip: 'Exam tip', remember: 'Remember', ses_label: 'Lesson session',
   snd_sfx: 'Sound effects', snd_mus: 'Background music', copy: 'Copy', copied: 'Copied', selected: 'Selected, now copy', run: 'Run', edit: 'Edit', sample_run: 'Sample run', your_run: 'Your run', with_sample: ', with the sample input', no_output: '(no output)',

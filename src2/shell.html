@@ -94,6 +94,7 @@ footer{border-top:2px solid var(--line);background:var(--soft)}
   <a href="#practice" data-tab="practice"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg><span data-t="nav_practice"></span></a>
   <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span data-t="nav_tools"></span></a>
   <a href="#syllabus" data-tab="syllabus"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span data-t="nav_syllabus"></span></a>
+  <a href="#profile" data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span data-t="nav_profile"></span></a>
 </nav>
 <div class="shell">
 <header class="top"><div class="in">
@@ -221,6 +222,14 @@ textarea{resize:vertical;line-height:1.55;tab-size:4}
 .rcard dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:4px 0;font-size:14px}
 .rcard dt{color:var(--mut)}.rcard dd{margin:0;font-weight:900;color:var(--ink2)}
 .rcard .btn{margin-top:auto}
+.pr-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.pr-av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--key);color:var(--on-key);font:800 28px "Bricolage Grotesque",system-ui,sans-serif}
+.pr-head h2{margin:0}.pr-head p{margin:2px 0 0;color:var(--mut);overflow-wrap:anywhere}
+.pr-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.pr-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.pr-st div{border:2px solid var(--line);border-radius:14px;padding:12px}.pr-st b{display:block;font-size:24px;color:var(--ink2)}.pr-st span{font-size:14px;color:var(--mut)}
+.pr-u{list-style:none;margin:0;padding:0;display:grid;gap:10px}.pr-u li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.pr-u .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pr-u .bar i{display:block;height:100%;background:var(--green)}
 .courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-bottom:36px}
 .course .inst{font-size:14px;color:var(--mut);margin:0 0 4px}
 .course h3{margin:0 0 8px}
@@ -234,6 +243,7 @@ textarea{resize:vertical;line-height:1.55;tab-size:4}
 .srcs{font-size:14px;padding-left:1.2em;max-width:80ch}.srcs li{margin:6px 0;overflow-wrap:anywhere}
 </style>
 <section id="v-syllabus" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="s_title"></h1><p class="lede" data-t="s_lede"></p><div class="routes4" id="routes4"></div><h2 data-t="course_by"></h2><p class="small" data-t="topics_note"></p><div class="courses" id="courses"></div><h2 data-t="sources"></h2><ul class="srcs" id="srcs"></ul><p class="small" data-t="s_note"></p></div></section>
+<section id="v-profile" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="pr_title"></h1><div id="pr"></div></div></section>
 </main>
 <footer><div class="foot"><div><b>JomKod</b><p data-t="f_desc"></p></div><div><p data-t="f_note"></p></div></div></footer>
 </div>
