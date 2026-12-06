@@ -732,6 +732,7 @@ function lessonSteps(m, li) {
   flush();
   const bm = S.ui === 'bm';
   (EXTRA[`${m.id}.${li + 1}`] || []).forEach(x => steps.push(mcqEx({q: bm ? x[4] : x[0], o: bm ? x[5] : x[1], a: x[2], why: bm ? x[6] : x[3], ...(x[7] || {})})));
+  ((S.route && RQ[S.route] && RQ[S.route][`${m.id}.${li + 1}`]) || []).forEach(x => steps.push(mcqEx({q: bm ? x[4] : x[0], o: bm ? (x[5] || x[1]) : x[1], a: x[2], why: bm ? x[6] : x[3], ...(x[7] || {})}))); // the picked route's own questions
   return steps;
 }
 
@@ -965,7 +966,7 @@ function renderLearn() {
 ${dqTiles()}
 <div class="card set"><h3>${t('code_lang')}</h3><div class="seg full" role="group" aria-label="${t('code_lang')}">${['cpp', 'java', 'py'].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${LANG[l]}</button>`).join('')}</div>
 <h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', 'mat', 'fdn', 'dip', 'deg'].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}">${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
-<p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
+<p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${t('route_q', {n: Object.values(RQ[S.route] || {}).reduce((k, v) => k + v.length, 0)})} ${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
 <div class="card stt"><div class="bar" role="img" aria-label="${nDone}/${TOTAL}"><i style="width:${Math.round(nDone / TOTAL * 100)}%"></i></div><ul class="stl"><li><span>${t('st_lessons')}</span><b>${nDone}/${TOTAL}</b></li><li><span>${t('st_quiz')}</span><b>${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}</b></li><li><span>${t('st_solved')}</span><b>${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}</b></li></ul><p class="small">${t('saved_local')}</p></div>`;
   $('#path').innerHTML = MODULES.map((m, u) => {
     if (core && !core.includes(m.id)) return ''; // a route shows only its own units
