@@ -75,7 +75,7 @@ const COURSES = [
     next: 'Followed by SECJ1023 Programming Technique II (object-oriented programming). Year 1 also has SECR1013 Digital Logic and SECI1013 Discrete Structure.',
     prep: [2, 3, 4, 5, 6, 7, 8, 9, 15] },
   { inst: 'UM', code: 'WIX1002', name: 'Fundamentals of Programming (5 credits)', lang: 'Java', level: 'Degree year 1', route: 'deg',
-    topics: ['Getting started with Java and Java fundamentals', 'Flow of control: selection and repetition', 'Arrays', 'Methods', 'File input and output', 'Classes, inheritance and polymorphism'],
+    topics: ['Problem-solving techniques and the basic structure of a program', 'Data types and operations', 'Selection: if and switch', 'Repetition: for, while, do-while', 'Functions', 'Arrays and strings', 'Text files', 'Fundamentals of object-oriented programming'],
     next: 'Followed by WIA1002 Data Structure.', prep: [2, 3, 4, 5, 6, 7, 8, 15] },
   { inst: 'UniKL MIIT', code: 'ISB10103', name: 'Principles of Computer Programming (Bachelor of IT, Software Engineering)', lang: 'See your course outline', level: 'Degree year 1', route: 'deg',
     topics: ['Semester 1: Principles of Computer Programming, Discrete Mathematics for IT, Introduction to Computing and Information Systems', 'Semester 2: Object-Oriented Programming'],
@@ -93,14 +93,12 @@ const COURSES = [
 
 const SOURCES = [
   ['KMPK Science: Computer Science SC015 / SC025 topics', 'https://sites.google.com/moe-dl.edu.my/kmpksds/computer-science/sc025/topic-1-introduction-to-programming'],
-  ['UiTM CSC128 course outline (Mac–Jul 2023)', 'https://saiful.uitm.edu.my/files/csc128/Course%20Outline%20CSC128%20MAC_JULY%202023.pdf'],
-  ['UTM SECJ1013 Programming Technique I (student e-portfolio)', 'https://eportfolio.utm.my/user/lee-cai-xuan/secj1013-programming-technique-i'],
-  ['UTM SECJ1023 Programming Technique II course information', 'https://people.utm.my/hazilah/wp-content/uploads/sites/1039/2022/10/CI_SECJ1023-202220231.pdf'],
-  ['UM WIX1002 Fundamentals of Programming (SULAM report)', 'https://sulam.um.edu.my/sulam/Activities/SULAM%20Activities/SULAM%20S1%2C2021.2022/FSKTM6/Team%206%20SULAM%20Final%20Report.pdf'],
+  ['UiTM CSC128 official course page (AIMS, UiTM Curriculum Management)', 'https://aims.uitm.edu.my/index.cfm/page/module/moduleId/85496'],
+  ['UTM Faculty of Computing undergraduate guidebook 2025/26 (SECJ1013, SECJ1023 synopsis)', 'https://comp.utm.my/wp-content/uploads/filebase/academic_resource/SECVH-Student%20Guidebook_Undergraduate%2025-26%20Sem1.pdf'],
+  ['UM FSKTM undergraduate handbook (WIX1002 synopsis)', 'https://fsktm.um.edu.my/fsktm/doc/undergraduate/UGHB-BI-2122.pdf'],
   ['UM FSKTM undergraduate kit 2025/2026', 'https://fsktm.um.edu.my/fsktm/doc/undergraduate/UGKit/UGKit2526Sem2-v3.pdf'],
   ['UniKL Foundation in Computer Technology', 'https://www.unikl.edu.my/?p=989880'],
   ['UniKL Diploma in Information Technology', 'https://www.unikl.edu.my/?p=989976'],
-  ['UniKL BIT (Software Engineering) course structure', 'https://eduadvisor.my/university/universiti-kuala-lumpur/bachelor-information-technology-hons-software-engineering-part-time'],
   ['UniKL ISB10103 Principles of Computer Programming', 'https://ir.unikl.edu.my/jspui/handle/123456789/19786'],
   ["Taylor's Foundation in Computing", 'https://college.taylors.edu.my/en/study/explore-all-programmes/school-of-pre-university-studies/foundation/foundation-in-computing.html'],
 ];
