@@ -1,7 +1,7 @@
 // Interface words, Bahasa Melayu (Malaysia) and English.
 const T = {
 bm: {
-  nav_learn: 'Belajar', nav_practice: 'Latihan', nav_tools: 'Alat', nav_syllabus: 'Silibus',
+  nav_learn: 'Belajar', nav_practice: 'Latihan', nav_tools: 'Alat', nav_syllabus: 'Silibus', nav_profile: 'Profil', pr_title: 'Profil pelajar', pr_age: '{n} tahun', pr_edit: 'Sunting profil', pr_units: 'Kemajuan unit', pr_guest: 'Pelajar tetamu', pr_quiz_ok: 'kuiz lulus',
   streak: 'hari berturut', xp: 'XP', unit: 'Unit {n}', core: 'Teras', start: 'MULA', cont: 'TERUSKAN', check: 'SEMAK',
   lesson_of: 'Pelajaran {n} daripada {t}', unit_quiz: 'Kuiz unit', daily: 'Kuiz harian', daily_sub: '{n} soalan · +{x} XP', daily_done: 'Siap hari ini', review: 'Ulang kaji', review_sub: '{n} soalan campur', review_miss: '{n} yang awak salah', mix_done: 'Latihan siap', quiz_sub: '{n} soalan untuk ulang kaji unit ini',
   code_lang: 'Bahasa kod', route: 'Laluan anda', r_all: 'Semua', r_mat: 'Matrikulasi', r_fdn: 'Asasi', r_dip: 'Diploma', r_deg: 'Ijazah tahun 1',
@@ -44,7 +44,7 @@ bm: {
   f_desc: 'Persediaan kod untuk pelajar lepasan SPM yang menuju Sains Komputer: Matrikulasi, Asasi, Diploma dan ijazah tahun 1.', f_note: 'Pelajaran mengikut topik dalam rangka kursus yang diterbitkan untuk Matrikulasi KPM, UiTM, UTM, UM dan UniKL (lihat Silibus). Kemajuan anda disimpan dalam pelayar ini sahaja.',
 },
 en: {
-  nav_learn: 'Learn', nav_practice: 'Practice', nav_tools: 'Tools', nav_syllabus: 'Syllabus',
+  nav_learn: 'Learn', nav_practice: 'Practice', nav_tools: 'Tools', nav_syllabus: 'Syllabus', nav_profile: 'Profile', pr_title: 'Student profile', pr_age: '{n} years old', pr_edit: 'Edit profile', pr_units: 'Unit progress', pr_guest: 'Guest student', pr_quiz_ok: 'quiz passed',
   streak: 'day streak', xp: 'XP', unit: 'Unit {n}', core: 'Core', start: 'START', cont: 'CONTINUE', check: 'CHECK',
   lesson_of: 'Lesson {n} of {t}', unit_quiz: 'Unit quiz', daily: 'Daily quiz', daily_sub: '{n} questions · +{x} XP', daily_done: 'Done today', review: 'Review', review_sub: '{n} mixed questions', review_miss: '{n} you got wrong', mix_done: 'Practice done', quiz_sub: '{n} questions to review this unit',
   code_lang: 'Code language', route: 'Your route', r_all: 'All', r_mat: 'Matriculation', r_fdn: 'Foundation', r_dip: 'Diploma', r_deg: 'Degree year 1',
