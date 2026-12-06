@@ -27,4 +27,5 @@ html = html.replace("/*DATA*/", data).replace("/*APP*/", app)
 (out / "index.html").write_text(html)
 for f in (root / "kiki" / "clips").iterdir():
     shutil.copy(f, out / "assets" / f.name)
+(out / "manifest.webmanifest").write_text('{"name":"JomKod","short_name":"JomKod","start_url":"./","display":"browser","background_color":"#fff8e8","theme_color":"#26358f","icons":[{"src":"assets/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/icon-512.png","sizes":"512x512","type":"image/png"}]}')
 print(out / "index.html", f"{len(html.encode())/1024:.0f} KB")
