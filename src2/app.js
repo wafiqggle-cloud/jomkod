@@ -1061,6 +1061,21 @@ function renderSyllabus() {
   $('#srcs').innerHTML = SOURCES.map(([x, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(x)}</a></li>`).join('');
 }
 
+// admin: the list comes from a server function that only answers the admin account; anyone else gets an error and never sees the tab
+let ADMIN = null;
+async function loadAdmin() {
+  try { ADMIN = await sbf('/rest/v1/rpc/admin_users', { method: 'POST', body: '{}' }, await tok()); } catch (e) { ADMIN = null; }
+  $('#nav-admin').hidden = !ADMIN;
+}
+async function renderAdmin() {
+  if (!ADMIN) { location.hash = 'learn'; return; }
+  const ago = d => { if (!d) return t('ad_never'); const m = Math.round((Date.now() - new Date(d)) / 6e4), f = new Intl.RelativeTimeFormat(S.ui === 'bm' ? 'ms' : 'en', {numeric: 'auto'}); return m < 60 ? f.format(-m, 'minute') : m < 2880 ? f.format(-Math.round(m / 60), 'hour') : f.format(-Math.round(m / 1440), 'day'); };
+  const within = (d, h) => d && Date.now() - new Date(d) < h * 36e5;
+  const tile = (n, k) => `<div><b class="num">${n}</b><span>${t(k)}</span></div>`;
+  $('#ad').innerHTML = `<div class="ad-st">${tile(ADMIN.filter(u => within(u.last_active, 24)).length, 'ad_day')}${tile(ADMIN.filter(u => within(u.last_active, 168)).length, 'ad_week')}${tile(ADMIN.length, 'ad_all')}</div><p><button class="btn ghost" id="ad-re" type="button">${t('ad_refresh')}</button></p>
+<div class="tw"><table class="terms stack"><thead><tr><th>${t('ad_name')}</th><th>${t('ad_email')}</th><th>${t('ad_last')}</th><th>XP</th><th>${t('st_lessons')}</th><th>${t('ad_joined')}</th></tr></thead><tbody>${ADMIN.map(u => `<tr><td data-l="${t('ad_name')}"><i class="ad-on${within(u.last_active, 24) ? ' on' : ''}" aria-hidden="true"></i>${esc(u.name || '—')}${u.age ? ` (${esc(u.age)})` : ''}</td><td data-l="${t('ad_email')}">${esc(u.email || '—')}</td><td data-l="${t('ad_last')}">${esc(ago(u.last_active))}</td><td data-l="XP">${u.xp}</td><td data-l="${t('st_lessons')}">${u.lessons}/${TOTAL}</td><td data-l="${t('ad_joined')}">${esc(ago(u.created_at))}</td></tr>`).join('') || `<tr><td>${t('ad_none')}</td></tr>`}</tbody></table></div>`;
+  $('#ad-re').addEventListener('click', async e => { e.currentTarget.disabled = true; await loadAdmin(); renderAdmin(); });
+}
 function renderProfile() {
   const P = S.profile || {}, name = P.name || t('pr_guest'), nDone = MODULES.reduce((s, m) => s + doneIn(m), 0);
   const ini = name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
@@ -1101,7 +1116,7 @@ function setRoute(k, go) {
   $$('.cb').forEach(fillCB);
   if (go) location.hash = 'learn'; else renderLearn();
 }
-const VIEWS = ['learn', 'practice', 'tools', 'syllabus', 'profile'];
+const VIEWS = ['learn', 'practice', 'tools', 'syllabus', 'profile', 'admin'];
 let curView = '';
 function show(name) {
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== name; });
@@ -1117,10 +1132,10 @@ function route() {
   if (SES) hideSession();
   if (h === 'practice' || /^prob-p\d+$/.test(h)) { view = 'practice'; if (h !== 'practice' && PRACTICE.some(p => 'prob-' + p.id === h)) { target = h; S.pf = 'All'; } }
   else if (h === 'tools' || /^tool-[a-z]+$/.test(h)) { view = 'tools'; if (h !== 'tools') target = h; }
-  else if (h === 'syllabus' || h === 'profile') view = h;
+  else if (h === 'syllabus' || h === 'profile' || (h === 'admin' && ADMIN)) view = h;
   else if ((m = /^(?:unit|module)-(\d+)$/.exec(h)) && MOD(+m[1])) target = 'unit-' + m[1];
   show(view);
-  ({learn: renderLearn, practice: renderPractice, tools: renderTools, syllabus: renderSyllabus, profile: renderProfile})[view]();
+  ({learn: renderLearn, practice: renderPractice, tools: renderTools, syllabus: renderSyllabus, profile: renderProfile, admin: renderAdmin})[view]();
   const el = target && document.getElementById(target);
   if (el) el.scrollIntoView();
   else { window.scrollTo({top: 0, behavior: 'instant'}); const h1 = $(`#v-${view} h1`); if (h1 && booted) h1.focus({preventScroll: true}); }
@@ -1196,7 +1211,7 @@ const accOpen = () => {
   $('#acc-h').textContent = tEn('acc_h'); $('#acc-p').textContent = tEn('acc_p'); $('#acc-l').textContent = tEn('acc_email'); $('#acc-go').textContent = tEn('acc_send'); $('#acc-x').textContent = tEn('acc_close'); $('#acc-m').textContent = '';
   $('#acc').showModal(); $('#acc-e').focus();
 };
-const logout = async () => { profEdit = false; await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, lock: 0, owner: '' }); save(); pulled = false; applyT(); route(); };
+const logout = async () => { profEdit = false; ADMIN = null; $('#nav-admin').hidden = true; await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, lock: 0, owner: '' }); save(); pulled = false; applyT(); route(); };
 $('#prof-x').addEventListener('click', () => { if (profEdit) { profEdit = false; accUI(); } else logout(); });
 $('#b-acc').addEventListener('click', () => { if (AUTH) logout(); else accOpen(); });
 $('#acc-x').addEventListener('click', () => $('#acc').close());
@@ -1210,6 +1225,6 @@ $('#acc-f').addEventListener('submit', async e => {
 });
 applyT();
 route();
-if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); pulled = true; accUI(); route(); stats(); })();
+if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); pulled = true; accUI(); await loadAdmin(); route(); stats(); })();
 booted = true;
 }

@@ -94,6 +94,7 @@ footer{border-top:2px solid var(--line);background:var(--soft)}
   <a href="#practice" data-tab="practice"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg><span data-t="nav_practice"></span></a>
   <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span data-t="nav_tools"></span></a>
   <a href="#syllabus" data-tab="syllabus"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span data-t="nav_syllabus"></span></a>
+  <a href="#admin" data-tab="admin" id="nav-admin" hidden><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg><span data-t="nav_admin"></span></a>
   <a href="#profile" data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span data-t="nav_profile"></span></a>
 </nav>
 <div class="shell">
@@ -222,6 +223,9 @@ textarea{resize:vertical;line-height:1.55;tab-size:4}
 .rcard dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:4px 0;font-size:14px}
 .rcard dt{color:var(--mut)}.rcard dd{margin:0;font-weight:900;color:var(--ink2)}
 .rcard .btn{margin-top:auto}
+.side a[hidden]{display:none}
+.ad-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}.ad-st div{border:2px solid var(--line);border-radius:14px;padding:12px}.ad-st b{display:block;font-size:24px;color:var(--ink2)}.ad-st span{font-size:14px;color:var(--mut)}
+.ad-on{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);margin-right:8px}.ad-on.on{background:var(--green)}
 .pr-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
 .pr-av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--key);color:var(--on-key);font:800 28px "Bricolage Grotesque",system-ui,sans-serif}
 .pr-head h2{margin:0}.pr-head p{margin:2px 0 0;color:var(--mut);overflow-wrap:anywhere}
@@ -243,6 +247,7 @@ textarea{resize:vertical;line-height:1.55;tab-size:4}
 .srcs{font-size:14px;padding-left:1.2em;max-width:80ch}.srcs li{margin:6px 0;overflow-wrap:anywhere}
 </style>
 <section id="v-syllabus" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="s_title"></h1><p class="lede" data-t="s_lede"></p><div class="routes4" id="routes4"></div><h2 data-t="course_by"></h2><p class="small" data-t="topics_note"></p><div class="courses" id="courses"></div><h2 data-t="sources"></h2><ul class="srcs" id="srcs"></ul><p class="small" data-t="s_note"></p></div></section>
+<section id="v-admin" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="ad_title"></h1><div id="ad"></div></div></section>
 <section id="v-profile" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="pr_title"></h1><div id="pr"></div></div></section>
 </main>
 <footer><div class="foot"><div><b>JomKod</b><p data-t="f_desc"></p></div><div><p data-t="f_note"></p></div></div></footer>
@@ -3939,7 +3944,7 @@ deg: {
 // Interface words, Bahasa Melayu (Malaysia) and English.
 const T = {
 bm: {
-  nav_learn: 'Belajar', nav_practice: 'Latihan', nav_tools: 'Alat', nav_syllabus: 'Silibus', nav_profile: 'Profil', pr_title: 'Profil pelajar', pr_age: '{n} tahun', pr_edit: 'Sunting profil', pr_units: 'Kemajuan unit', pr_guest: 'Pelajar tetamu', pr_quiz_ok: 'kuiz lulus',
+  nav_learn: 'Belajar', nav_practice: 'Latihan', nav_tools: 'Alat', nav_syllabus: 'Silibus', nav_profile: 'Profil', nav_admin: 'Admin', ad_title: 'Pengguna', ad_day: 'aktif 24 jam', ad_week: 'aktif 7 hari', ad_all: 'jumlah pengguna', ad_name: 'Nama', ad_email: 'Emel', ad_last: 'Aktif terakhir', ad_joined: 'Daftar', ad_never: 'tiada', ad_none: 'Belum ada pengguna.', ad_refresh: 'Muat semula', ad_err: 'Tak dapat muat senarai.', pr_title: 'Profil pelajar', pr_age: '{n} tahun', pr_edit: 'Sunting profil', pr_units: 'Kemajuan unit', pr_guest: 'Pelajar tetamu', pr_quiz_ok: 'kuiz lulus',
   streak: 'hari berturut', xp: 'XP', unit: 'Unit {n}', core: 'Teras', start: 'MULA', cont: 'TERUSKAN', check: 'SEMAK',
   lesson_of: 'Pelajaran {n} daripada {t}', unit_quiz: 'Kuiz unit', daily: 'Kuiz harian', daily_sub: '{n} soalan · +{x} XP', daily_done: 'Siap hari ini', review: 'Ulang kaji', review_sub: '{n} soalan campur', review_miss: '{n} yang awak salah', mix_done: 'Latihan siap', quiz_sub: '{n} soalan untuk ulang kaji unit ini',
   code_lang: 'Bahasa kod', route: 'Laluan anda', r_all: 'Semua', r_mat: 'Matrikulasi', r_fdn: 'Asasi', r_dip: 'Diploma', r_deg: 'Ijazah tahun 1',
@@ -3982,7 +3987,7 @@ bm: {
   f_desc: 'Persediaan kod untuk pelajar lepasan SPM yang menuju Sains Komputer: Matrikulasi, Asasi, Diploma dan ijazah tahun 1.', f_note: 'Pelajaran mengikut topik dalam rangka kursus yang diterbitkan untuk Matrikulasi KPM, UiTM, UTM, UM dan UniKL (lihat Silibus). Kemajuan anda disimpan dalam pelayar ini sahaja.',
 },
 en: {
-  nav_learn: 'Learn', nav_practice: 'Practice', nav_tools: 'Tools', nav_syllabus: 'Syllabus', nav_profile: 'Profile', pr_title: 'Student profile', pr_age: '{n} years old', pr_edit: 'Edit profile', pr_units: 'Unit progress', pr_guest: 'Guest student', pr_quiz_ok: 'quiz passed',
+  nav_learn: 'Learn', nav_practice: 'Practice', nav_tools: 'Tools', nav_syllabus: 'Syllabus', nav_profile: 'Profile', nav_admin: 'Admin', ad_title: 'Users', ad_day: 'active in 24 h', ad_week: 'active in 7 days', ad_all: 'total users', ad_name: 'Name', ad_email: 'Email', ad_last: 'Last active', ad_joined: 'Joined', ad_never: 'never', ad_none: 'No users yet.', ad_refresh: 'Refresh', ad_err: 'Could not load the list.', pr_title: 'Student profile', pr_age: '{n} years old', pr_edit: 'Edit profile', pr_units: 'Unit progress', pr_guest: 'Guest student', pr_quiz_ok: 'quiz passed',
   streak: 'day streak', xp: 'XP', unit: 'Unit {n}', core: 'Core', start: 'START', cont: 'CONTINUE', check: 'CHECK',
   lesson_of: 'Lesson {n} of {t}', unit_quiz: 'Unit quiz', daily: 'Daily quiz', daily_sub: '{n} questions · +{x} XP', daily_done: 'Done today', review: 'Review', review_sub: '{n} mixed questions', review_miss: '{n} you got wrong', mix_done: 'Practice done', quiz_sub: '{n} questions to review this unit',
   code_lang: 'Code language', route: 'Your route', r_all: 'All', r_mat: 'Matriculation', r_fdn: 'Foundation', r_dip: 'Diploma', r_deg: 'Degree year 1',
@@ -5664,6 +5669,21 @@ function renderSyllabus() {
   $('#srcs').innerHTML = SOURCES.map(([x, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(x)}</a></li>`).join('');
 }
 
+// admin: the list comes from a server function that only answers the admin account; anyone else gets an error and never sees the tab
+let ADMIN = null;
+async function loadAdmin() {
+  try { ADMIN = await sbf('/rest/v1/rpc/admin_users', { method: 'POST', body: '{}' }, await tok()); } catch (e) { ADMIN = null; }
+  $('#nav-admin').hidden = !ADMIN;
+}
+async function renderAdmin() {
+  if (!ADMIN) { location.hash = 'learn'; return; }
+  const ago = d => { if (!d) return t('ad_never'); const m = Math.round((Date.now() - new Date(d)) / 6e4), f = new Intl.RelativeTimeFormat(S.ui === 'bm' ? 'ms' : 'en', {numeric: 'auto'}); return m < 60 ? f.format(-m, 'minute') : m < 2880 ? f.format(-Math.round(m / 60), 'hour') : f.format(-Math.round(m / 1440), 'day'); };
+  const within = (d, h) => d && Date.now() - new Date(d) < h * 36e5;
+  const tile = (n, k) => `<div><b class="num">${n}</b><span>${t(k)}</span></div>`;
+  $('#ad').innerHTML = `<div class="ad-st">${tile(ADMIN.filter(u => within(u.last_active, 24)).length, 'ad_day')}${tile(ADMIN.filter(u => within(u.last_active, 168)).length, 'ad_week')}${tile(ADMIN.length, 'ad_all')}</div><p><button class="btn ghost" id="ad-re" type="button">${t('ad_refresh')}</button></p>
+<div class="tw"><table class="terms stack"><thead><tr><th>${t('ad_name')}</th><th>${t('ad_email')}</th><th>${t('ad_last')}</th><th>XP</th><th>${t('st_lessons')}</th><th>${t('ad_joined')}</th></tr></thead><tbody>${ADMIN.map(u => `<tr><td data-l="${t('ad_name')}"><i class="ad-on${within(u.last_active, 24) ? ' on' : ''}" aria-hidden="true"></i>${esc(u.name || '—')}${u.age ? ` (${esc(u.age)})` : ''}</td><td data-l="${t('ad_email')}">${esc(u.email || '—')}</td><td data-l="${t('ad_last')}">${esc(ago(u.last_active))}</td><td data-l="XP">${u.xp}</td><td data-l="${t('st_lessons')}">${u.lessons}/${TOTAL}</td><td data-l="${t('ad_joined')}">${esc(ago(u.created_at))}</td></tr>`).join('') || `<tr><td>${t('ad_none')}</td></tr>`}</tbody></table></div>`;
+  $('#ad-re').addEventListener('click', async e => { e.currentTarget.disabled = true; await loadAdmin(); renderAdmin(); });
+}
 function renderProfile() {
   const P = S.profile || {}, name = P.name || t('pr_guest'), nDone = MODULES.reduce((s, m) => s + doneIn(m), 0);
   const ini = name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
@@ -5704,7 +5724,7 @@ function setRoute(k, go) {
   $$('.cb').forEach(fillCB);
   if (go) location.hash = 'learn'; else renderLearn();
 }
-const VIEWS = ['learn', 'practice', 'tools', 'syllabus', 'profile'];
+const VIEWS = ['learn', 'practice', 'tools', 'syllabus', 'profile', 'admin'];
 let curView = '';
 function show(name) {
   VIEWS.forEach(v => { $('#v-' + v).hidden = v !== name; });
@@ -5720,10 +5740,10 @@ function route() {
   if (SES) hideSession();
   if (h === 'practice' || /^prob-p\d+$/.test(h)) { view = 'practice'; if (h !== 'practice' && PRACTICE.some(p => 'prob-' + p.id === h)) { target = h; S.pf = 'All'; } }
   else if (h === 'tools' || /^tool-[a-z]+$/.test(h)) { view = 'tools'; if (h !== 'tools') target = h; }
-  else if (h === 'syllabus' || h === 'profile') view = h;
+  else if (h === 'syllabus' || h === 'profile' || (h === 'admin' && ADMIN)) view = h;
   else if ((m = /^(?:unit|module)-(\d+)$/.exec(h)) && MOD(+m[1])) target = 'unit-' + m[1];
   show(view);
-  ({learn: renderLearn, practice: renderPractice, tools: renderTools, syllabus: renderSyllabus, profile: renderProfile})[view]();
+  ({learn: renderLearn, practice: renderPractice, tools: renderTools, syllabus: renderSyllabus, profile: renderProfile, admin: renderAdmin})[view]();
   const el = target && document.getElementById(target);
   if (el) el.scrollIntoView();
   else { window.scrollTo({top: 0, behavior: 'instant'}); const h1 = $(`#v-${view} h1`); if (h1 && booted) h1.focus({preventScroll: true}); }
@@ -5799,7 +5819,7 @@ const accOpen = () => {
   $('#acc-h').textContent = tEn('acc_h'); $('#acc-p').textContent = tEn('acc_p'); $('#acc-l').textContent = tEn('acc_email'); $('#acc-go').textContent = tEn('acc_send'); $('#acc-x').textContent = tEn('acc_close'); $('#acc-m').textContent = '';
   $('#acc').showModal(); $('#acc-e').focus();
 };
-const logout = async () => { profEdit = false; await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, lock: 0, owner: '' }); save(); pulled = false; applyT(); route(); };
+const logout = async () => { profEdit = false; ADMIN = null; $('#nav-admin').hidden = true; await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, lock: 0, owner: '' }); save(); pulled = false; applyT(); route(); };
 $('#prof-x').addEventListener('click', () => { if (profEdit) { profEdit = false; accUI(); } else logout(); });
 $('#b-acc').addEventListener('click', () => { if (AUTH) logout(); else accOpen(); });
 $('#acc-x').addEventListener('click', () => $('#acc').close());
@@ -5813,7 +5833,7 @@ $('#acc-f').addEventListener('submit', async e => {
 });
 applyT();
 route();
-if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); pulled = true; accUI(); route(); stats(); })();
+if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); pulled = true; accUI(); await loadAdmin(); route(); stats(); })();
 booted = true;
 }
 
