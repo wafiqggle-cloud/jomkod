@@ -37,6 +37,7 @@ const MODULES = [
         `<b>Interpreter</b>: translates and runs one statement at a time, and stops at the first error. Python is usually interpreted.`,
         `<b>Java uses both</b>: the compiler turns <code>.java</code> files into bytecode (<code>.class</code>), and the Java Virtual Machine runs that bytecode on any device.`,
       ]],
+      ['check', {q: `A program is translated and run one statement at a time, and it stops at the first error. What does the translating?`, o: [`An interpreter`, `A compiler`, `An assembler`, `A CPU`], why: `An interpreter translates and runs one statement at a time. A compiler translates the whole program first.`}],
       ['h', `Programming paradigms`],
       ['ul', [
         `<b>Procedural (structured)</b>: a program is a sequence of steps grouped into functions. C works this way, and so do C++ and Python when used procedurally.`,

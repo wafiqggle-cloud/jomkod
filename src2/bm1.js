@@ -36,6 +36,7 @@ const BM_MOD = {
         `<b>Pentafsir</b> (interpreter): menterjemah dan menjalankan satu pernyataan pada satu masa, dan berhenti pada ralat pertama. Python biasanya ditafsir.`,
         `<b>Java guna kedua-duanya</b>: pengkompil menukar fail <code>.java</code> kepada kod bait (<code>.class</code>), dan Java Virtual Machine menjalankan kod bait itu pada mana-mana peranti.`,
       ]],
+      ['check', {q: `Satu atur cara diterjemah dan dijalankan satu pernyataan pada satu masa, dan berhenti pada ralat pertama. Apakah yang menterjemahnya?`, o: [`Pentafsir`, `Pengkompil`, `Penghimpun`, `CPU`], why: `Pentafsir menterjemah dan menjalankan satu pernyataan pada satu masa. Pengkompil menterjemah seluruh atur cara dahulu.`}],
       ['h', `Paradigma pengaturcaraan`],
       ['ul', [
         `<b>Prosedural (berstruktur)</b>: atur cara ialah jujukan langkah yang dikumpulkan dalam fungsi. C berfungsi begini, begitu juga C++ dan Python apabila digunakan secara prosedural.`,
