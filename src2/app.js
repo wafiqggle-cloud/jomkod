@@ -745,7 +745,7 @@ const quizLen = m => m.quiz.length + Math.min(5, unitQs(m).length);
 // the daily quiz and review use what was learned: done lessons, and units finished or quizzed
 function mixPool() {
   const all = [], seen = [];
-  MODULES.forEach(m => {
+  routeMods().forEach(m => {
     const qs = quizQs(m);
     all.push(...qs);
     if (S.quiz[m.id] || doneIn(m) === m.lessons.length) seen.push(...qs);
@@ -771,7 +771,7 @@ const wake = root => $$('video[autoplay]', root).forEach(v => { const p = v.play
 function openSession(kind, mi, li) {
   const m = MOD(mi), mix = kind === 'daily' || kind === 'review';
   if (!mix && (!m || (kind === 'lesson' && !m.lessons[li - 1]))) return;
-  const steps = mix ? mixSteps(kind) : kind === 'lesson' ? tagL(m, li - 1, lessonSteps(m, li - 1)) : quizSteps(m);
+  const steps = mix ? mixSteps(kind) : kind === 'lesson' ? shuffle(tagL(m, li - 1, lessonSteps(m, li - 1))) : quizSteps(m); // keys are tagged before the shuffle, so review still finds each question
   SES = {kind, m, li, steps, i: 0, hearts: 5, first: 0, nEx: steps.filter(s => s.k !== 'learn').length, t0: Date.now(), state: 'idle', sel: null};
   ses.hidden = false;
   document.body.classList.add('in-ses');
@@ -821,9 +821,9 @@ function renderStep() {
   } else if (st.k === 'order') {
     st.bank = shuffle(st.lines.map((x, i) => i));
     if (st.bank.every((v, i) => v === i)) st.bank.reverse();
-    html = `<p class="ex-k">${t('ex_order')}</p>${runBox(st)}<div class="ord-ans" data-empty="${esc(t('order_empty'))}"></div><div class="ord-bank"></div>`;
+    html = `<p class="ex-k">${t('ex_order')} · ${LANG[st.lang] || ''}</p>${runBox(st)}<div class="ord-ans" data-empty="${esc(t('order_empty'))}"></div><div class="ord-bank"></div>`;
   } else {
-    html = `<p class="ex-k">${t('ex_blank')}</p>${runBox(st)}<pre class="code ex-code"><code>${st.ctx.map((l, i) => `<span class="ln">${i === st.at ? hlLine(l.slice(0, st.col) + '\u2063' + l.slice(st.col + st.w.length), st.lang).replace('\u2063', '<span class="blank">____</span>') : hlLine(l, st.lang)}</span>`).join('')}</code></pre><div class="wchips" role="group">${st.opts.map((w, n) => `<button class="wchip" data-w="${esc(w)}" aria-pressed="false"><kbd>${n + 1}</kbd> ${esc(w)}</button>`).join('')}</div>`;
+    html = `<p class="ex-k">${t('ex_blank')} · ${LANG[st.lang] || ''}</p>${runBox(st)}<pre class="code ex-code"><code>${st.ctx.map((l, i) => `<span class="ln">${i === st.at ? hlLine(l.slice(0, st.col) + '\u2063' + l.slice(st.col + st.w.length), st.lang).replace('\u2063', '<span class="blank">____</span>') : hlLine(l, st.lang)}</span>`).join('')}</code></pre><div class="wchips" role="group">${st.opts.map((w, n) => `<button class="wchip" data-w="${esc(w)}" aria-pressed="false"><kbd>${n + 1}</kbd> ${esc(w)}</button>`).join('')}</div>`;
   }
   put(sBody, `<p class="s-title">${esc(title)}</p>${html}`, 'ses');
   sBody.classList.remove('step-in'); void sBody.offsetWidth; sBody.classList.add('step-in');
@@ -948,8 +948,9 @@ document.addEventListener('keydown', e => {
 
 /* ---------- learn: the path ---------- */
 const OFFS = [0, 44, 70, 44, 0, -44, -70, -44];
+const routeMods = () => (S.route && ROUTES[S.route] ? MODULES.filter(m => ROUTES[S.route].core.includes(m.id)) : MODULES);
 function nextUp() {
-  for (const m of MODULES) {
+  for (const m of routeMods()) {
     for (let i = 1; i <= m.lessons.length; i++) if (!S.done[lid(m.id, i)]) return {kind: 'lesson', m: m.id, i};
     if (!passed(m.id)) return {kind: 'quiz', m: m.id, i: 0};
   }
@@ -963,9 +964,10 @@ function renderLearn() {
 ${dqTiles()}
 <div class="card set"><h3>${t('code_lang')}</h3><div class="seg full" role="group" aria-label="${t('code_lang')}">${['cpp', 'java', 'py'].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${LANG[l]}</button>`).join('')}</div>
 <h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', 'mat', 'fdn', 'dip', 'deg'].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}">${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
-${S.route ? `<p class="rnote">${t('why_' + S.route)} ${S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p>` : ''}</div>
+<p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
 <div class="card stt"><div class="bar" role="img" aria-label="${nDone}/${TOTAL}"><i style="width:${Math.round(nDone / TOTAL * 100)}%"></i></div><ul class="stl"><li><span>${t('st_lessons')}</span><b>${nDone}/${TOTAL}</b></li><li><span>${t('st_quiz')}</span><b>${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}</b></li><li><span>${t('st_solved')}</span><b>${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}</b></li></ul><p class="small">${t('saved_local')}</p></div>`;
   $('#path').innerHTML = MODULES.map((m, u) => {
+    if (core && !core.includes(m.id)) return ''; // a route shows only its own units
     const [c, cd, cl] = UC[u % UC.length], isCore = core && core.includes(m.id);
     const items = [...m.lessons.map((l, i) => ({kind: 'lesson', i: i + 1})), {kind: 'quiz', i: 0}];
     return `<section class="unit${core && !isCore ? ' dim' : ''}" id="unit-${m.id}" style="--u:${c};--ud:${cd};--ut:light-dark(${c},${cl})"><header class="ub"><span class="ub-num" aria-hidden="true">${String(m.id).padStart(2, '0')}</span><p class="ub-n">${t('unit', {n: m.id})}${isCore ? ` · ${t('core')}` : ''} · ${doneIn(m)}/${m.lessons.length}</p><h2>${esc(mTitle(m))}</h2><p class="ub-d">${esc(mBlurb(m))}</p><p class="ub-r">${m.refs.map(esc).join(' · ')}</p></header><div class="nodes">${items.map((it, k) => {
