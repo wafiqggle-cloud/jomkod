@@ -378,7 +378,7 @@ td code{white-space:nowrap}
 <div id="gate" class="gate" hidden><div class="gate-in"><img src="assets/kiki.png" alt="" width="120" height="120"><h1 id="gate-h" tabindex="-1"></h1><p id="gate-p"></p><button class="btn" id="gate-g" type="button"><svg class="gi" viewBox="0 0 256 262" width="20" height="20" aria-hidden="true"><path fill="#4285f4" d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"/><path fill="#34a853" d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1"/><path fill="#fbbc05" d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z"/><path fill="#eb4335" d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"/></svg><span></span></button><button class="btn ghost" id="gate-e" type="button"></button></div></div>
 <div id="prof" class="gate" hidden><form class="gate-in prof-in" id="prof-f" novalidate><img src="assets/kiki.png" alt="" width="120" height="120"><h1 id="prof-h" tabindex="-1">Set up your account</h1><p>Tell Kiki a little about you before you start.</p>
 <label class="pf-l" for="prof-n">Your name</label><input id="prof-n" type="text" autocomplete="given-name" maxlength="40" required>
-<label class="pf-l" for="prof-a">Age</label><div class="pf-sel"><select id="prof-a" required><option value="" disabled selected>Choose your age</option><option value="Under 15">Under 15</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26–30">26–30</option><option value="31–40">31–40</option><option value="41+">41+</option></select></div>
+<p class="pf-l" id="prof-al">Age</p><div class="pf-age"><p class="pf-av" aria-hidden="true"><b id="prof-av">17</b> years old</p><div class="pf-rule" id="prof-a" role="slider" tabindex="0" aria-labelledby="prof-al" aria-valuemin="13" aria-valuemax="60" aria-valuenow="17" aria-valuetext="17 years old"><div class="pf-track" id="prof-t"></div></div><i class="pf-pin" aria-hidden="true"></i><p class="pf-hint">Swipe sideways to set your age</p></div>
 <p id="prof-m" class="pf-m" role="alert"></p><button class="btn" id="prof-go" type="submit">Start learning</button><button class="btn ghost" id="prof-x" type="button">Use another account</button></form></div>
 <dialog id="acc" class="acc" aria-labelledby="acc-h"><form method="dialog" id="acc-f"><h2 id="acc-h"></h2><p id="acc-p"></p><label for="acc-e" class="vh" id="acc-l"></label><input id="acc-e" type="email" autocomplete="email" required><p id="acc-m" role="status"></p><button class="btn" id="acc-go" type="submit"></button><button class="btn ghost" id="acc-x" type="button"></button></form></dialog>
 <div id="dlg" class="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dlg-box"><div class="kbig"></div><h2 id="dlg-t" data-t="quit_q"></h2><p data-t="quit_msg"></p><button class="btn" id="dlg-keep" data-t="keep"></button><button class="btn ghost" id="dlg-quit" data-t="quit"></button></div></div>
@@ -440,11 +440,20 @@ h1,h2,h3{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;font-
 .gate-in img{width:120px;height:120px;border-radius:28px;border:3px solid var(--key);background:var(--kbg);image-rendering:pixelated}
 .gate-in h1,.gate-in p{margin:0}.gate-in .btn{width:100%}
 .prof-in{text-align:left;justify-items:stretch}.prof-in img,.prof-in h1,.prof-in>p{justify-self:center;text-align:center}
-.pf-l{font-weight:800;color:var(--ink2);padding:0}
+.pf-l{font-weight:800;color:var(--ink2);padding:0}.prof-in>p.pf-l{justify-self:start;text-align:left;margin:0}
 .prof-in input[type=text]{font:inherit;min-height:52px;padding:0 14px;border:2px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink2)}
-.pf-sel{position:relative}.pf-sel::after{content:'';position:absolute;right:18px;top:50%;width:10px;height:10px;border-right:3px solid var(--ink2);border-bottom:3px solid var(--ink2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
-#prof-a{appearance:none;-webkit-appearance:none;width:100%;font:inherit;font-weight:700;min-height:52px;padding:0 44px 0 14px;border:2px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink2)}
-#prof-a:invalid{color:var(--mut)}
+.pf-age{position:relative;display:grid;justify-items:center;gap:4px;padding:6px 0 2px;border:2px solid var(--edge);border-radius:16px;background:var(--card)}
+.pf-av{margin:0;font-weight:700;color:var(--mut)}.pf-av b{font-size:44px;line-height:1.1;color:var(--ink2);font-variant-numeric:tabular-nums;margin-right:4px}
+.pf-rule{width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);outline:none}
+.pf-rule::-webkit-scrollbar{display:none}
+.pf-rule:focus-visible{box-shadow:inset 0 0 0 3px var(--blue);border-radius:12px}
+.pf-track{display:flex;padding:0 calc(50% - 9px);width:max-content}
+.pf-tick{flex:none;width:18px;height:74px;display:flex;flex-direction:column;align-items:center;gap:4px;scroll-snap-align:center;cursor:pointer;border:0;background:none;padding:0;font:inherit}
+.pf-tick i{width:2px;height:22px;margin-top:14px;background:var(--line);border-radius:1px}
+.pf-tick.mj i{height:38px;margin-top:0;background:var(--mut)}
+.pf-tick small{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}
+.pf-pin{position:absolute;left:50%;top:64px;width:4px;height:40px;margin-left:-2px;border-radius:2px;background:var(--key);box-shadow:0 0 0 2px var(--edge);pointer-events:none}
+.pf-hint{margin:0;font-size:13px;color:var(--mut)}
 .pf-m{min-height:1.4em;color:var(--red-t);font-weight:700;margin:0}
 #gate-g{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f}
 #gate-g .gi{flex:none}
@@ -5148,18 +5157,35 @@ const needProf = () => GATE && AUTH && pulled && !(S.profile && S.profile.name &
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
   const g = $('#gate'), on = GATE && !AUTH, pf = needProf();
-  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { $('#prof-n').value = (AUTH.email || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); }
+  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = (AUTH.email || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
 $('#gate-g').addEventListener('click', () => { location.assign(SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname)); });
 $('#gate-e').addEventListener('click', () => accOpen());
+// age ruler: a sideways scroll of ticks, 13 to 60; the tick under the pin is the value
+const AGE0 = 13, AGE1 = 60, TICK = 18;
+let profAge = 17;
+const ageSet = (v, scroll) => {
+  profAge = Math.max(AGE0, Math.min(AGE1, v));
+  $('#prof-av').textContent = profAge;
+  const r = $('#prof-a'); r.setAttribute('aria-valuenow', profAge); r.setAttribute('aria-valuetext', profAge + ' years old');
+  if (scroll) r.scrollTo({left: (profAge - AGE0) * TICK, behavior: scroll === 'jump' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+};
+$('#prof-t').innerHTML = Array.from({length: AGE1 - AGE0 + 1}, (_, k) => { const v = AGE0 + k, mj = v % 5 === 0; return `<button type="button" tabindex="-1" class="pf-tick${mj ? ' mj' : ''}" data-age="${v}" aria-label="${v}"><i></i>${mj ? `<small>${v}</small>` : ''}</button>`; }).join('');
+let ageRAF = 0;
+$('#prof-a').addEventListener('scroll', () => { cancelAnimationFrame(ageRAF); ageRAF = requestAnimationFrame(() => ageSet(Math.round($('#prof-a').scrollLeft / TICK) + AGE0)); });
+$('#prof-a').addEventListener('click', e => { const b = e.target.closest('[data-age]'); if (b) ageSet(+b.dataset.age, true); });
+$('#prof-a').addEventListener('keydown', e => {
+  const d = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5}[e.key];
+  if (d) { e.preventDefault(); ageSet(profAge + d, true); } else if (e.key === 'Home') { e.preventDefault(); ageSet(AGE0, true); } else if (e.key === 'End') { e.preventDefault(); ageSet(AGE1, true); }
+});
+$('#prof-a').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('#prof-a').scrollLeft += e.deltaY; } }, {passive: false});
 $('#prof-f').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('#prof-n').value.replace(/\s+/g, ' ').trim(), age = $('#prof-a').value;
+  const name = $('#prof-n').value.replace(/\s+/g, ' ').trim(), age = String(profAge);
   if (name.length < 2) { $('#prof-m').textContent = 'Please enter your name.'; $('#prof-n').focus(); return; }
-  if (!age) { $('#prof-m').textContent = 'Please choose your age.'; return; }
-  $('#prof-m').textContent = '';
+    $('#prof-m').textContent = '';
   S.profile = {name: name.slice(0, 40), age}; save(); push.flush();
   accUI(); renderLearn();
 });

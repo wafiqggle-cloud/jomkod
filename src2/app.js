@@ -1140,18 +1140,35 @@ const needProf = () => GATE && AUTH && pulled && !(S.profile && S.profile.name &
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
   const g = $('#gate'), on = GATE && !AUTH, pf = needProf();
-  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { $('#prof-n').value = (AUTH.email || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); }
+  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = (AUTH.email || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
 $('#gate-g').addEventListener('click', () => { location.assign(SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname)); });
 $('#gate-e').addEventListener('click', () => accOpen());
+// age ruler: a sideways scroll of ticks, 13 to 60; the tick under the pin is the value
+const AGE0 = 13, AGE1 = 60, TICK = 18;
+let profAge = 17;
+const ageSet = (v, scroll) => {
+  profAge = Math.max(AGE0, Math.min(AGE1, v));
+  $('#prof-av').textContent = profAge;
+  const r = $('#prof-a'); r.setAttribute('aria-valuenow', profAge); r.setAttribute('aria-valuetext', profAge + ' years old');
+  if (scroll) r.scrollTo({left: (profAge - AGE0) * TICK, behavior: scroll === 'jump' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+};
+$('#prof-t').innerHTML = Array.from({length: AGE1 - AGE0 + 1}, (_, k) => { const v = AGE0 + k, mj = v % 5 === 0; return `<button type="button" tabindex="-1" class="pf-tick${mj ? ' mj' : ''}" data-age="${v}" aria-label="${v}"><i></i>${mj ? `<small>${v}</small>` : ''}</button>`; }).join('');
+let ageRAF = 0;
+$('#prof-a').addEventListener('scroll', () => { cancelAnimationFrame(ageRAF); ageRAF = requestAnimationFrame(() => ageSet(Math.round($('#prof-a').scrollLeft / TICK) + AGE0)); });
+$('#prof-a').addEventListener('click', e => { const b = e.target.closest('[data-age]'); if (b) ageSet(+b.dataset.age, true); });
+$('#prof-a').addEventListener('keydown', e => {
+  const d = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5}[e.key];
+  if (d) { e.preventDefault(); ageSet(profAge + d, true); } else if (e.key === 'Home') { e.preventDefault(); ageSet(AGE0, true); } else if (e.key === 'End') { e.preventDefault(); ageSet(AGE1, true); }
+});
+$('#prof-a').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('#prof-a').scrollLeft += e.deltaY; } }, {passive: false});
 $('#prof-f').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('#prof-n').value.replace(/\s+/g, ' ').trim(), age = $('#prof-a').value;
+  const name = $('#prof-n').value.replace(/\s+/g, ' ').trim(), age = String(profAge);
   if (name.length < 2) { $('#prof-m').textContent = 'Please enter your name.'; $('#prof-n').focus(); return; }
-  if (!age) { $('#prof-m').textContent = 'Please choose your age.'; return; }
-  $('#prof-m').textContent = '';
+    $('#prof-m').textContent = '';
   S.profile = {name: name.slice(0, 40), age}; save(); push.flush();
   accUI(); renderLearn();
 });
