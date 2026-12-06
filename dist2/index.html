@@ -3131,7 +3131,7 @@ const COURSES = [
     next: 'Followed by SECJ1023 Programming Technique II (object-oriented programming). Year 1 also has SECR1013 Digital Logic and SECI1013 Discrete Structure.',
     prep: [2, 3, 4, 5, 6, 7, 8, 9, 15] },
   { inst: 'UM', code: 'WIX1002', name: 'Fundamentals of Programming (5 credits)', lang: 'Java', level: 'Degree year 1', route: 'deg',
-    topics: ['Getting started with Java and Java fundamentals', 'Flow of control: selection and repetition', 'Arrays', 'Methods', 'File input and output', 'Classes, inheritance and polymorphism'],
+    topics: ['Problem-solving techniques and the basic structure of a program', 'Data types and operations', 'Selection: if and switch', 'Repetition: for, while, do-while', 'Functions', 'Arrays and strings', 'Text files', 'Fundamentals of object-oriented programming'],
     next: 'Followed by WIA1002 Data Structure.', prep: [2, 3, 4, 5, 6, 7, 8, 15] },
   { inst: 'UniKL MIIT', code: 'ISB10103', name: 'Principles of Computer Programming (Bachelor of IT, Software Engineering)', lang: 'See your course outline', level: 'Degree year 1', route: 'deg',
     topics: ['Semester 1: Principles of Computer Programming, Discrete Mathematics for IT, Introduction to Computing and Information Systems', 'Semester 2: Object-Oriented Programming'],
@@ -3149,14 +3149,12 @@ const COURSES = [
 
 const SOURCES = [
   ['KMPK Science: Computer Science SC015 / SC025 topics', 'https://sites.google.com/moe-dl.edu.my/kmpksds/computer-science/sc025/topic-1-introduction-to-programming'],
-  ['UiTM CSC128 course outline (Mac–Jul 2023)', 'https://saiful.uitm.edu.my/files/csc128/Course%20Outline%20CSC128%20MAC_JULY%202023.pdf'],
-  ['UTM SECJ1013 Programming Technique I (student e-portfolio)', 'https://eportfolio.utm.my/user/lee-cai-xuan/secj1013-programming-technique-i'],
-  ['UTM SECJ1023 Programming Technique II course information', 'https://people.utm.my/hazilah/wp-content/uploads/sites/1039/2022/10/CI_SECJ1023-202220231.pdf'],
-  ['UM WIX1002 Fundamentals of Programming (SULAM report)', 'https://sulam.um.edu.my/sulam/Activities/SULAM%20Activities/SULAM%20S1%2C2021.2022/FSKTM6/Team%206%20SULAM%20Final%20Report.pdf'],
+  ['UiTM CSC128 official course page (AIMS, UiTM Curriculum Management)', 'https://aims.uitm.edu.my/index.cfm/page/module/moduleId/85496'],
+  ['UTM Faculty of Computing undergraduate guidebook 2025/26 (SECJ1013, SECJ1023 synopsis)', 'https://comp.utm.my/wp-content/uploads/filebase/academic_resource/SECVH-Student%20Guidebook_Undergraduate%2025-26%20Sem1.pdf'],
+  ['UM FSKTM undergraduate handbook (WIX1002 synopsis)', 'https://fsktm.um.edu.my/fsktm/doc/undergraduate/UGHB-BI-2122.pdf'],
   ['UM FSKTM undergraduate kit 2025/2026', 'https://fsktm.um.edu.my/fsktm/doc/undergraduate/UGKit/UGKit2526Sem2-v3.pdf'],
   ['UniKL Foundation in Computer Technology', 'https://www.unikl.edu.my/?p=989880'],
   ['UniKL Diploma in Information Technology', 'https://www.unikl.edu.my/?p=989976'],
-  ['UniKL BIT (Software Engineering) course structure', 'https://eduadvisor.my/university/universiti-kuala-lumpur/bachelor-information-technology-hons-software-engineering-part-time'],
   ['UniKL ISB10103 Principles of Computer Programming', 'https://ir.unikl.edu.my/jspui/handle/123456789/19786'],
   ["Taylor's Foundation in Computing", 'https://college.taylors.edu.my/en/study/explore-all-programmes/school-of-pre-university-studies/foundation/foundation-in-computing.html'],
 ];
@@ -3980,7 +3978,7 @@ bm: {
   rc_mat: 'Biasanya setahun di bawah KPM. Sains Komputer ialah subjek aliran sains: SC015 pada semester 1 dan SC025 pada semester 2.', rc_fdn: 'Kira-kira setahun di IPTA atau IPTS. Jangka asas pengkomputeran, Introduction to Programming dan pembangunan web.', rc_dip: 'Kira-kira tiga tahun. CSC128 UiTM mengajar penyelesaian masalah dalam C++; Diploma IT UniKL beralih ke Java dan PHP.', rc_deg: 'Ijazah IPTA dan IPTS bermula dengan kursus pengaturcaraan dalam C++ (UTM) atau Java (UM), kemudian OOP dan struktur data.',
   rl_mat: 'Java', rl_fdn: 'Selalunya Python', rl_dip: 'C++ atau Java', rl_deg: 'C++ atau Java', rcore_mat: 'Unit 1–7, 9 dan 11–14', rcore_fdn: 'Unit 1–7, 10, 11 dan 12', rcore_dip: 'Unit 1–8, 10 dan 13', rcore_deg: 'Unit 1–9 dan 15',
   dl_lang: 'Bahasa', dl_core: 'Unit teras', use_route: 'GUNA LALUAN INI', course_by: 'Kursus demi kursus', lang_label: 'Bahasa:', prep: 'Sediakan diri dengan unit ini', sources: 'Sumber',
-  s_note: 'Kod kursus, topik dan bahasa berubah antara pengambilan. Sentiasa semak rangka kursus yang anda terima semasa mendaftar.', topics_note: 'Topik ditulis seperti dalam rangka kursus rasmi.',
+  s_note: 'Kod kursus, topik dan bahasa berubah antara pengambilan. Sentiasa semak rangka kursus yang anda terima semasa mendaftar. UiTM, UTM dan UM disemak dengan laman atau buku panduan rasmi universiti. UiTM hanya menyenaraikan hasil pembelajaran, jadi butiran topiknya lebih halus daripada laman rasmi. Bahasa Java bagi UM tidak dinyatakan dalam sinopsis rasmi. Matrikulasi dan UniKL belum disahkan dengan dokumen rasmi.', topics_note: 'Topik ditulis seperti dalam rangka kursus rasmi.',
   f_desc: 'Persediaan kod untuk pelajar lepasan SPM yang menuju Sains Komputer: Matrikulasi, Asasi, Diploma dan ijazah tahun 1.', f_note: 'Pelajaran mengikut topik dalam rangka kursus yang diterbitkan untuk Matrikulasi KPM, UiTM, UTM, UM dan UniKL (lihat Silibus). Kemajuan anda disimpan dalam pelayar ini sahaja.',
 },
 en: {
@@ -4023,7 +4021,7 @@ en: {
   rc_mat: 'Usually one year with KPM. Computer Science is a science-stream subject: SC015 in semester 1 and SC025 in semester 2.', rc_fdn: 'About one year at an IPTA or IPTS. Expect computing basics, Introduction to Programming and web development.', rc_dip: "About three years. UiTM's CSC128 teaches problem solving in C++; UniKL's Diploma in IT moves on to Java and PHP.", rc_deg: 'IPTA and IPTS degrees open with a programming course in C++ (UTM) or Java (UM), then object-oriented programming and data structures.',
   rl_mat: 'Java', rl_fdn: 'Often Python', rl_dip: 'C++ or Java', rl_deg: 'C++ or Java', rcore_mat: 'Units 1–7, 9 and 11–14', rcore_fdn: 'Units 1–7, 10, 11 and 12', rcore_dip: 'Units 1–8, 10 and 13', rcore_deg: 'Units 1–9 and 15',
   dl_lang: 'Language', dl_core: 'Core units', use_route: 'USE THIS ROUTE', course_by: 'Course by course', lang_label: 'Language:', prep: 'Prepare with these units', sources: 'Sources',
-  s_note: 'Course codes, topics and languages change between intakes. Always check the course outline you receive when you register.', topics_note: '',
+  s_note: 'Course codes, topics and languages change between intakes. Always check the course outline you receive when you register. UiTM, UTM and UM were checked against official university pages or guidebooks. UiTM lists only learning outcomes, so its topic detail is finer than the official page. Java for UM is not stated in the official synopsis. Matriculation and UniKL are not yet confirmed against official documents.', topics_note: '',
   f_desc: 'Coding prep for post-SPM Computer Science students: Matriculation, Foundation, Diploma and degree year 1.', f_note: 'Lessons follow the topics in published course outlines for KPM Matriculation, UiTM, UTM, UM and UniKL (see Syllabus). Your progress is saved in this browser only.',
 },
 };
