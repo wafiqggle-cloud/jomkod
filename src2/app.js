@@ -44,6 +44,7 @@ async function pull() {
   try {
     const at = await tok(); if (!at) return;
     const rows = await sbf(`/rest/v1/progress?select=data&user_id=eq.${AUTH.uid}`, {}, at), r = rows[0] && rows[0].data;
+    if (S.owner !== AUTH.uid) { Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, owner: AUTH.uid }); } // local progress belongs to another account (or none): never merge it in
     if (r) { // union of both sides, so nothing earned on either device is lost
       S.xp = Math.max(S.xp || 0, r.xp || 0); S.streak = Math.max(S.streak || 0, r.streak || 0);
       S.done = { ...(r.done || {}), ...S.done }; S.miss = { ...(r.miss || {}), ...S.miss };
@@ -1127,28 +1128,29 @@ document.addEventListener('change', e => {
   x.closest('.prob').classList.toggle('done', x.checked);
 });
 window.addEventListener('hashchange', route);
+const tEn = k => T.en[k]; // sign-in screens are always English
 const GATE = true; // sign-in required before the app shows (UI gate only; the lessons are still in the page source)
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
   const g = $('#gate'), on = GATE && !AUTH;
-  if (on) { $('#gate-h').textContent = t('gate_h'); $('#gate-p').textContent = t('gate_p'); $('#gate-g').textContent = t('gate_g'); $('#gate-e').textContent = t('gate_e'); }
+  if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on;
 };
 $('#gate-g').addEventListener('click', () => { location.assign(SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname)); });
 $('#gate-e').addEventListener('click', () => accOpen());
 const accOpen = () => {
-  $('#acc-h').textContent = t('acc_h'); $('#acc-p').textContent = t('acc_p'); $('#acc-l').textContent = t('acc_email'); $('#acc-go').textContent = t('acc_send'); $('#acc-x').textContent = t('acc_close'); $('#acc-m').textContent = '';
+  $('#acc-h').textContent = tEn('acc_h'); $('#acc-p').textContent = tEn('acc_p'); $('#acc-l').textContent = tEn('acc_email'); $('#acc-go').textContent = tEn('acc_send'); $('#acc-x').textContent = tEn('acc_close'); $('#acc-m').textContent = '';
   $('#acc').showModal(); $('#acc-e').focus();
 };
-$('#b-acc').addEventListener('click', async () => { if (AUTH) { await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {} }); save(); applyT(); route(); } else accOpen(); });
+$('#b-acc').addEventListener('click', async () => { if (AUTH) { await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, owner: '' }); save(); applyT(); route(); } else accOpen(); });
 $('#acc-x').addEventListener('click', () => $('#acc').close());
 $('#acc-f').addEventListener('submit', async e => {
   e.preventDefault();
   const m = $('#acc-m'); m.textContent = '…';
   try {
     await sbf('/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', body: JSON.stringify({ email: $('#acc-e').value.trim(), create_user: true }) });
-    m.textContent = t('acc_sent');
-  } catch (err) { m.textContent = t('acc_err'); }
+    m.textContent = tEn('acc_sent');
+  } catch (err) { m.textContent = tEn('acc_err'); }
 });
 applyT();
 route();
