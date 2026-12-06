@@ -23,11 +23,11 @@ const BM_MOD = {
     ]},
     { title: `Bahasa pengaturcaraan & penterjemah`, body: [
       ['p', `Atur cara ialah satu set arahan yang ditulis dalam bahasa pengaturcaraan. Bahasa-bahasa ini berada pada aras berbeza, daripada perduaan CPU sendiri hingga bahasa yang hampir seperti bahasa Inggeris.`],
-      ['table', ['Aras', 'Contoh', 'Catatan'], [
-        ['Bahasa mesin', '<code>10110000 01100001</code>', 'Perduaan yang dijalankan terus oleh CPU. Setiap keluarga CPU ada bahasanya sendiri.'],
-        ['Bahasa himpunan', '<code>MOV AL, 61h</code>', 'Perkataan pendek (mnemonik) untuk arahan mesin. Perlu penghimpun (assembler).'],
-        ['Bahasa aras tinggi', '<code>total = price * qty</code>', 'Hampir dengan bahasa Inggeris dan matematik: C, C++, Java, Python.'],
-        ['Generasi keempat', '<code>SELECT name FROM student</code>', 'Menyatakan apa yang dikehendaki, bukan cara mendapatkannya. SQL ialah contoh biasa.'],
+      ['table', ['Aras', 'Contoh'], [
+        ['Bahasa mesin', '<code>10110000 01100001</code>'],
+        ['Bahasa himpunan', '<code>MOV AL, 61h</code>'],
+        ['Bahasa aras tinggi', '<code>total = price * qty</code>'],
+        ['Generasi keempat', '<code>SELECT name FROM student</code>'],
       ]],
       ['h', `Penterjemah`],
       ['ul', [

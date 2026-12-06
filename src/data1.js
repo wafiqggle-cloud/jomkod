@@ -24,11 +24,11 @@ const MODULES = [
     ]},
     { title: `Programming languages & translators`, mins: 9, body: [
       ['p', `A program is a set of instructions written in a programming language. Languages sit at different levels, from the CPU's own binary up to languages that read almost like English.`],
-      ['table', ['Level', 'Example', 'Notes'], [
-        ['Machine language', '<code>10110000 01100001</code>', 'Binary that the CPU runs directly. Each CPU family has its own.'],
-        ['Assembly language', '<code>MOV AL, 61h</code>', 'Short words (mnemonics) for machine instructions. Needs an assembler.'],
-        ['High-level language', '<code>total = price * qty</code>', 'Close to English and maths: C, C++, Java, Python.'],
-        ['Fourth generation', '<code>SELECT name FROM student</code>', 'Says what you want, not how to get it. SQL is the usual example.'],
+      ['table', ['Level', 'Example'], [
+        ['Machine language', '<code>10110000 01100001</code>'],
+        ['Assembly language', '<code>MOV AL, 61h</code>'],
+        ['High-level language', '<code>total = price * qty</code>'],
+        ['Fourth generation', '<code>SELECT name FROM student</code>'],
       ]],
       ['h', `Translators`],
       ['ul', [
