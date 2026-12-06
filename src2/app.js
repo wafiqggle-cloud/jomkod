@@ -164,7 +164,7 @@ document.addEventListener('pointerdown', e => {
 /* ---------- words and content in the chosen language ---------- */
 const t = (k, v) => { let s = (T[S.ui] || T.en)[k] ?? T.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 const LANG = {cpp: 'C++', java: 'Java', py: 'Python', pseudo: 'Pseudocode', html: 'HTML', css: 'CSS'};
-const ROUTES = {mat: {lang: 'java', core: [1, 2, 3, 4, 5, 6, 7, 9]}, fdn: {lang: 'py', core: [1, 2, 3, 4, 5, 6, 7, 10]}, dip: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 10]}, deg: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 9]}};
+const ROUTES = {mat: {lang: 'java', core: [1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14]}, fdn: {lang: 'py', core: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]}, dip: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 10, 13]}, deg: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 9, 15]}};
 // unit colours: navy, teal, terracotta, ochre (face, edge, lighter text colour for the dark theme)
 const UC = [['#26358f', '#1a2565', '#9fb4ff'], ['#0e6f66', '#0a4f49', '#5fd6c8'], ['#b4440e', '#8a3309', '#ff9a6b'], ['#8a5a00', '#5f3e00', '#f2c14e']];
 const MOD = id => MODULES.find(m => m.id === id);

@@ -1,7 +1,7 @@
 // Loads the data files and writes every runnable code sample as a test case.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const dir = path.join(__dirname, '..', 'src');
-const src = ['data1.js', 'data2.js', 'data3.js', 'data4.js'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+const src = ['data1.js', 'data2.js', 'data3.js', 'data4.js', 'data5.js'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
 const D = vm.runInNewContext(src + '\n;({MODULES, PRACTICE, GLOSSARY, COURSES, SOURCES})', {});
 const cases = [];
 for (const m of D.MODULES) m.lessons.forEach((l, li) => l.body.forEach((b, bi) => {
