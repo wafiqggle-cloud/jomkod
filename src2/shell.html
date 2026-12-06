@@ -376,6 +376,11 @@ td code{white-space:nowrap}
   <div class="s-foot" id="s-foot"><div class="s-fin"><div class="s-fb" id="s-fb" hidden role="status"><div class="kb"></div><div><h3 id="s-fb-t"></h3><p id="s-fb-d"></p></div></div><div class="s-btns"><button class="btn ghost" id="s-alt" hidden></button><button class="btn" id="s-btn"></button></div></div></div>
 </div>
 <div id="gate" class="gate" hidden><div class="gate-in"><img src="assets/kiki.png" alt="" width="120" height="120"><h1 id="gate-h" tabindex="-1"></h1><p id="gate-p"></p><button class="btn" id="gate-g" type="button"><svg class="gi" viewBox="0 0 256 262" width="20" height="20" aria-hidden="true"><path fill="#4285f4" d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"/><path fill="#34a853" d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1"/><path fill="#fbbc05" d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z"/><path fill="#eb4335" d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"/></svg><span></span></button><button class="btn ghost" id="gate-e" type="button"></button></div></div>
+<div id="prof" class="gate" hidden><form class="gate-in prof-in" id="prof-f" novalidate><img src="assets/kiki.png" alt="" width="120" height="120"><h1 id="prof-h" tabindex="-1">Set up your account</h1><p>Tell Kiki a little about you before you start.</p>
+<label class="pf-l" for="prof-n">Your name</label><input id="prof-n" type="text" autocomplete="given-name" maxlength="40" required>
+<fieldset class="pf-age"><legend class="pf-l">Age range</legend><div class="pf-opts">
+<label><input type="radio" name="age" value="u17"><span>Under 17</span></label><label><input type="radio" name="age" value="17-19"><span>17–19</span></label><label><input type="radio" name="age" value="20-24"><span>20–24</span></label><label><input type="radio" name="age" value="25+"><span>25+</span></label></div></fieldset>
+<p id="prof-m" class="pf-m" role="alert"></p><button class="btn" id="prof-go" type="submit">Start learning</button><button class="btn ghost" id="prof-x" type="button">Use another account</button></form></div>
 <dialog id="acc" class="acc" aria-labelledby="acc-h"><form method="dialog" id="acc-f"><h2 id="acc-h"></h2><p id="acc-p"></p><label for="acc-e" class="vh" id="acc-l"></label><input id="acc-e" type="email" autocomplete="email" required><p id="acc-m" role="status"></p><button class="btn" id="acc-go" type="submit"></button><button class="btn ghost" id="acc-x" type="button"></button></form></dialog>
 <div id="dlg" class="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dlg-box"><div class="kbig"></div><h2 id="dlg-t" data-t="quit_q"></h2><p data-t="quit_msg"></p><button class="btn" id="dlg-keep" data-t="keep"></button><button class="btn ghost" id="dlg-quit" data-t="quit"></button></div></div>
 <style>
@@ -435,9 +440,19 @@ h1,h2,h3{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;font-
 .gate-in{width:min(380px,100%);display:grid;gap:14px;text-align:center;justify-items:center}
 .gate-in img{width:120px;height:120px;border-radius:28px;border:3px solid var(--key);background:var(--kbg);image-rendering:pixelated}
 .gate-in h1,.gate-in p{margin:0}.gate-in .btn{width:100%}
+.prof-in{text-align:left;justify-items:stretch}.prof-in img,.prof-in h1,.prof-in>p{justify-self:center;text-align:center}
+.pf-l{font-weight:800;color:var(--ink2);padding:0}
+.prof-in input[type=text]{font:inherit;min-height:52px;padding:0 14px;border:2px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink2)}
+.pf-age{border:0;margin:0;padding:0;display:grid;gap:8px}
+.pf-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pf-opts label{position:relative}.pf-opts input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pf-opts span{display:grid;place-items:center;min-height:52px;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;background:var(--card);font-weight:800;color:var(--ink2)}
+.pf-opts input:checked+span{border-color:var(--edge);background:var(--blue-l)}
+.pf-opts input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.pf-m{min-height:1.4em;color:var(--red-t);font-weight:700;margin:0}
 #gate-g{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f}
 #gate-g .gi{flex:none}
-#gate-g,#gate-e{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:17px;text-transform:none;letter-spacing:0}
+#gate-g,#gate-e,#prof-go,#prof-x{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:17px;text-transform:none;letter-spacing:0}
 /* daily quiz and review: two keys under Kiki */
 .dq{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .dq-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border:2px solid var(--line);border-bottom-width:5px;border-radius:12px;background:var(--card);color:var(--ink2);text-decoration:none;transition:transform .07s,border-color .15s}

@@ -29,7 +29,7 @@ async function tok() {
   }
   return AUTH.at;
 }
-const PK = ['done', 'quiz', 'solved', 'xp', 'streak', 'day', 'daily', 'miss'];
+const PK = ['done', 'quiz', 'solved', 'xp', 'streak', 'day', 'daily', 'miss', 'profile'];
 let pushT = 0;
 async function send() {
     try {
@@ -44,12 +44,13 @@ async function pull() {
   try {
     const at = await tok(); if (!at) return;
     const rows = await sbf(`/rest/v1/progress?select=data&user_id=eq.${AUTH.uid}`, {}, at), r = rows[0] && rows[0].data;
-    if (S.owner !== AUTH.uid) { Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, owner: AUTH.uid }); } // local progress belongs to another account (or none): never merge it in
+    if (S.owner !== AUTH.uid) { Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, owner: AUTH.uid }); } // local progress belongs to another account (or none): never merge it in
     if (r) { // union of both sides, so nothing earned on either device is lost
       S.xp = Math.max(S.xp || 0, r.xp || 0); S.streak = Math.max(S.streak || 0, r.streak || 0);
       S.done = { ...(r.done || {}), ...S.done }; S.miss = { ...(r.miss || {}), ...S.miss };
       Object.keys(r.quiz || {}).forEach(k => { if (qPct(r.quiz[k]) > qPct(S.quiz[k])) S.quiz[k] = r.quiz[k]; });
       if ((r.daily || '') > (S.daily || '')) S.daily = r.daily;
+      if (r.profile && r.profile.name && !(S.profile && S.profile.name)) S.profile = r.profile;
       Object.keys(r.solved || {}).forEach(k => { if (r.solved[k] && !S.solved[k]) S.solved[k] = 1; });
     }
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
@@ -960,7 +961,7 @@ function renderLearn() {
   const up = nextUp(), core = S.route ? ROUTES[S.route].core : null;
   const upName = up ? (up.kind === 'lesson' ? `${up.m}.${up.i} ${lTitle(MOD(up.m), up.i - 1)}` : `${t('unit_quiz')} ${up.m}`) : '';
   const nDone = MODULES.reduce((s, m) => s + doneIn(m), 0);
-  $('#rail').innerHTML = `<div class="kcard"><div class="kbub">${kiki('hai', true)}</div><div class="say"><p>${esc(!nDone && !Object.keys(S.quiz).length ? t('k_new') : up ? t('k_back', {x: upName}) : t('k_all'))}</p>${up ? `<a class="btn" href="#${up.kind === 'lesson' ? `lesson-${up.m}-${up.i}` : `quiz-${up.m}`}">${nDone ? t('cont') : t('start')}</a>` : '<a class="btn" href="#practice">' + t('nav_practice') + '</a>'}</div></div>
+  $('#rail').innerHTML = `<div class="kcard"><div class="kbub">${kiki('hai', true)}</div><div class="say"><p>${S.profile && S.profile.name ? `<b>${esc(t('hi', {n: S.profile.name.split(' ')[0]}))}</b> ` : ''}${esc(!nDone && !Object.keys(S.quiz).length ? t('k_new') : up ? t('k_back', {x: upName}) : t('k_all'))}</p>${up ? `<a class="btn" href="#${up.kind === 'lesson' ? `lesson-${up.m}-${up.i}` : `quiz-${up.m}`}">${nDone ? t('cont') : t('start')}</a>` : '<a class="btn" href="#practice">' + t('nav_practice') + '</a>'}</div></div>
 ${dqTiles()}
 <div class="card set"><h3>${t('code_lang')}</h3><div class="seg full" role="group" aria-label="${t('code_lang')}">${['cpp', 'java', 'py'].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${LANG[l]}</button>`).join('')}</div>
 <h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', 'mat', 'fdn', 'dip', 'deg'].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}">${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
@@ -1134,19 +1135,33 @@ document.addEventListener('change', e => {
 window.addEventListener('hashchange', route);
 const tEn = k => T.en[k]; // sign-in screens are always English
 const GATE = true; // sign-in required before the app shows (UI gate only; the lessons are still in the page source)
+let pulled = false; // the profile screen waits for the cloud copy, so a returning user on a new device is not asked again
+const needProf = () => GATE && AUTH && pulled && !(S.profile && S.profile.name && S.profile.age);
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
-  const g = $('#gate'), on = GATE && !AUTH;
+  const g = $('#gate'), on = GATE && !AUTH, pf = needProf();
+  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { $('#prof-n').value = (AUTH.email || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
-  g.hidden = !on; $('.shell').inert = $('.side').inert = on;
+  g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
 $('#gate-g').addEventListener('click', () => { location.assign(SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname)); });
 $('#gate-e').addEventListener('click', () => accOpen());
+$('#prof-f').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#prof-n').value.replace(/\s+/g, ' ').trim(), age = ($('#prof-f input[name=age]:checked') || {}).value;
+  if (name.length < 2) { $('#prof-m').textContent = 'Please enter your name.'; $('#prof-n').focus(); return; }
+  if (!age) { $('#prof-m').textContent = 'Please choose your age range.'; return; }
+  $('#prof-m').textContent = '';
+  S.profile = {name: name.slice(0, 40), age}; save(); push.flush();
+  accUI(); renderLearn();
+});
 const accOpen = () => {
   $('#acc-h').textContent = tEn('acc_h'); $('#acc-p').textContent = tEn('acc_p'); $('#acc-l').textContent = tEn('acc_email'); $('#acc-go').textContent = tEn('acc_send'); $('#acc-x').textContent = tEn('acc_close'); $('#acc-m').textContent = '';
   $('#acc').showModal(); $('#acc-e').focus();
 };
-$('#b-acc').addEventListener('click', async () => { if (AUTH) { await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, owner: '' }); save(); applyT(); route(); } else accOpen(); });
+const logout = async () => { await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, owner: '' }); save(); pulled = false; applyT(); route(); };
+$('#prof-x').addEventListener('click', logout);
+$('#b-acc').addEventListener('click', () => { if (AUTH) logout(); else accOpen(); });
 $('#acc-x').addEventListener('click', () => $('#acc').close());
 $('#acc-f').addEventListener('submit', async e => {
   e.preventDefault();
@@ -1158,6 +1173,6 @@ $('#acc-f').addEventListener('submit', async e => {
 });
 applyT();
 route();
-if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); accUI(); route(); stats(); })();
+if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); pulled = true; accUI(); route(); stats(); })();
 booted = true;
 }

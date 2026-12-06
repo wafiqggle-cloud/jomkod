@@ -376,6 +376,11 @@ td code{white-space:nowrap}
   <div class="s-foot" id="s-foot"><div class="s-fin"><div class="s-fb" id="s-fb" hidden role="status"><div class="kb"></div><div><h3 id="s-fb-t"></h3><p id="s-fb-d"></p></div></div><div class="s-btns"><button class="btn ghost" id="s-alt" hidden></button><button class="btn" id="s-btn"></button></div></div></div>
 </div>
 <div id="gate" class="gate" hidden><div class="gate-in"><img src="assets/kiki.png" alt="" width="120" height="120"><h1 id="gate-h" tabindex="-1"></h1><p id="gate-p"></p><button class="btn" id="gate-g" type="button"><svg class="gi" viewBox="0 0 256 262" width="20" height="20" aria-hidden="true"><path fill="#4285f4" d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"/><path fill="#34a853" d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1"/><path fill="#fbbc05" d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z"/><path fill="#eb4335" d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"/></svg><span></span></button><button class="btn ghost" id="gate-e" type="button"></button></div></div>
+<div id="prof" class="gate" hidden><form class="gate-in prof-in" id="prof-f" novalidate><img src="assets/kiki.png" alt="" width="120" height="120"><h1 id="prof-h" tabindex="-1">Set up your account</h1><p>Tell Kiki a little about you before you start.</p>
+<label class="pf-l" for="prof-n">Your name</label><input id="prof-n" type="text" autocomplete="given-name" maxlength="40" required>
+<fieldset class="pf-age"><legend class="pf-l">Age range</legend><div class="pf-opts">
+<label><input type="radio" name="age" value="u17"><span>Under 17</span></label><label><input type="radio" name="age" value="17-19"><span>17–19</span></label><label><input type="radio" name="age" value="20-24"><span>20–24</span></label><label><input type="radio" name="age" value="25+"><span>25+</span></label></div></fieldset>
+<p id="prof-m" class="pf-m" role="alert"></p><button class="btn" id="prof-go" type="submit">Start learning</button><button class="btn ghost" id="prof-x" type="button">Use another account</button></form></div>
 <dialog id="acc" class="acc" aria-labelledby="acc-h"><form method="dialog" id="acc-f"><h2 id="acc-h"></h2><p id="acc-p"></p><label for="acc-e" class="vh" id="acc-l"></label><input id="acc-e" type="email" autocomplete="email" required><p id="acc-m" role="status"></p><button class="btn" id="acc-go" type="submit"></button><button class="btn ghost" id="acc-x" type="button"></button></form></dialog>
 <div id="dlg" class="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dlg-box"><div class="kbig"></div><h2 id="dlg-t" data-t="quit_q"></h2><p data-t="quit_msg"></p><button class="btn" id="dlg-keep" data-t="keep"></button><button class="btn ghost" id="dlg-quit" data-t="quit"></button></div></div>
 <style>
@@ -435,9 +440,19 @@ h1,h2,h3{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;font-
 .gate-in{width:min(380px,100%);display:grid;gap:14px;text-align:center;justify-items:center}
 .gate-in img{width:120px;height:120px;border-radius:28px;border:3px solid var(--key);background:var(--kbg);image-rendering:pixelated}
 .gate-in h1,.gate-in p{margin:0}.gate-in .btn{width:100%}
+.prof-in{text-align:left;justify-items:stretch}.prof-in img,.prof-in h1,.prof-in>p{justify-self:center;text-align:center}
+.pf-l{font-weight:800;color:var(--ink2);padding:0}
+.prof-in input[type=text]{font:inherit;min-height:52px;padding:0 14px;border:2px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink2)}
+.pf-age{border:0;margin:0;padding:0;display:grid;gap:8px}
+.pf-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pf-opts label{position:relative}.pf-opts input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pf-opts span{display:grid;place-items:center;min-height:52px;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;background:var(--card);font-weight:800;color:var(--ink2)}
+.pf-opts input:checked+span{border-color:var(--edge);background:var(--blue-l)}
+.pf-opts input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.pf-m{min-height:1.4em;color:var(--red-t);font-weight:700;margin:0}
 #gate-g{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f}
 #gate-g .gi{flex:none}
-#gate-g,#gate-e{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:17px;text-transform:none;letter-spacing:0}
+#gate-g,#gate-e,#prof-go,#prof-x{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:17px;text-transform:none;letter-spacing:0}
 /* daily quiz and review: two keys under Kiki */
 .dq{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .dq-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border:2px solid var(--line);border-bottom-width:5px;border-radius:12px;background:var(--card);color:var(--ink2);text-decoration:none;transition:transform .07s,border-color .15s}
@@ -3389,7 +3404,7 @@ bm: {
   code_lang: 'Bahasa kod', route: 'Laluan anda', r_all: 'Semua', r_mat: 'Matrikulasi', r_fdn: 'Asasi', r_dip: 'Diploma', r_deg: 'Ijazah tahun 1',
   why_mat: 'SC025 mengajar pengaturcaraan dalam Java.', why_fdn: 'Banyak program asasi bermula dengan Python.', why_dip: 'CSC128 UiTM guna C++; diploma UniKL menambah Java.', why_deg: 'UTM bermula dengan C++ dan UM dengan Java.',
   use_lang: 'Tukar soalan kod ke {l}', shown_in: 'Soalan kod dalam {l}.', route_n: '{n} unit teras untuk laluan ini.',
-  k_new: 'Saya Kiki. Kita mula dari Unit 1.', k_back: 'Seterusnya: {x}', k_all: 'Semua pelajaran dah siap. Cuba latihan gaya peperiksaan pula.',
+  hi: 'Hai {n}!', k_new: 'Saya Kiki. Kita mula dari Unit 1.', k_back: 'Seterusnya: {x}', k_all: 'Semua pelajaran dah siap. Cuba latihan gaya peperiksaan pula.',
   st_lessons: 'pelajaran selesai', st_quiz: 'kuiz lulus', st_solved: 'soalan diselesaikan', st_streak: 'hari berturut', saved_local: 'Kemajuan disimpan dalam pelayar ini sahaja. Log masuk untuk simpan di awan.', gate_h: 'Log masuk untuk mula', gate_p: 'Kemajuan awak disimpan dan boleh disambung di mana-mana peranti.', gate_g: 'Teruskan dengan Google', gate_e: 'Guna emel pula', acc_in: 'Log masuk', acc_out: 'Log keluar', acc_h: 'Simpan kemajuan awak', acc_p: 'Masukkan emel. Kami hantar pautan log masuk, tiada kata laluan.', acc_email: 'Emel', acc_send: 'Hantar pautan', acc_sent: 'Pautan dihantar. Buka emel awak dan tekan pautan itu.', acc_err: 'Tak berjaya. Cuba lagi sebentar.', acc_as: 'Log masuk sebagai', acc_close: 'Tutup',
   ex_mcq: 'Pilih jawapan yang betul', ex_order: 'Susun baris kod mengikut urutan yang betul', ex_blank: 'Pilih perkataan yang hilang', order_empty: 'Tekan baris di bawah mengikut urutan',
   praise: 'Betul!|Padu!|Mantap!|Terbaik!|Tepat!', wrong: 'Alamak, belum tepat', answer_was: 'Jawapan betul:',
@@ -3432,7 +3447,7 @@ en: {
   code_lang: 'Code language', route: 'Your route', r_all: 'All', r_mat: 'Matriculation', r_fdn: 'Foundation', r_dip: 'Diploma', r_deg: 'Degree year 1',
   why_mat: 'SC025 teaches programming in Java.', why_fdn: 'Many foundation programmes start with Python.', why_dip: "UiTM's CSC128 uses C++; UniKL's diploma adds Java.", why_deg: 'UTM starts with C++ and UM with Java.',
   use_lang: 'Switch code questions to {l}', shown_in: 'Code questions in {l}.', route_n: '{n} core units for this route.',
-  k_new: "I'm Kiki. We start at Unit 1.", k_back: 'Up next: {x}', k_all: 'Every lesson is done. Try the exam-style practice next.',
+  hi: 'Hi {n}!', k_new: "I'm Kiki. We start at Unit 1.", k_back: 'Up next: {x}', k_all: 'Every lesson is done. Try the exam-style practice next.',
   st_lessons: 'lessons done', st_quiz: 'quizzes passed', st_solved: 'problems solved', st_streak: 'day streak', saved_local: 'Progress is saved in this browser only. Sign in to save it online.', gate_h: 'Sign in to start', gate_p: 'Your progress is saved and continues on any device.', gate_g: 'Continue with Google', gate_e: 'Use email instead', acc_in: 'Sign in', acc_out: 'Sign out', acc_h: 'Save your progress', acc_p: 'Enter your email. We send a sign-in link, no password.', acc_email: 'Email', acc_send: 'Send link', acc_sent: 'Link sent. Open your email and tap the link.', acc_err: 'Something went wrong. Try again shortly.', acc_as: 'Signed in as', acc_close: 'Close',
   ex_mcq: 'Choose the correct answer', ex_order: 'Put the lines of code in the right order', ex_blank: 'Choose the missing word', order_empty: 'Tap the lines below in order',
   praise: 'Correct!|Nice!|Spot on!|Got it!|Yes!', wrong: 'Not quite', answer_was: 'Correct answer:',
@@ -4026,7 +4041,7 @@ async function tok() {
   }
   return AUTH.at;
 }
-const PK = ['done', 'quiz', 'solved', 'xp', 'streak', 'day', 'daily', 'miss'];
+const PK = ['done', 'quiz', 'solved', 'xp', 'streak', 'day', 'daily', 'miss', 'profile'];
 let pushT = 0;
 async function send() {
     try {
@@ -4041,12 +4056,13 @@ async function pull() {
   try {
     const at = await tok(); if (!at) return;
     const rows = await sbf(`/rest/v1/progress?select=data&user_id=eq.${AUTH.uid}`, {}, at), r = rows[0] && rows[0].data;
-    if (S.owner !== AUTH.uid) { Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, owner: AUTH.uid }); } // local progress belongs to another account (or none): never merge it in
+    if (S.owner !== AUTH.uid) { Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, owner: AUTH.uid }); } // local progress belongs to another account (or none): never merge it in
     if (r) { // union of both sides, so nothing earned on either device is lost
       S.xp = Math.max(S.xp || 0, r.xp || 0); S.streak = Math.max(S.streak || 0, r.streak || 0);
       S.done = { ...(r.done || {}), ...S.done }; S.miss = { ...(r.miss || {}), ...S.miss };
       Object.keys(r.quiz || {}).forEach(k => { if (qPct(r.quiz[k]) > qPct(S.quiz[k])) S.quiz[k] = r.quiz[k]; });
       if ((r.daily || '') > (S.daily || '')) S.daily = r.daily;
+      if (r.profile && r.profile.name && !(S.profile && S.profile.name)) S.profile = r.profile;
       Object.keys(r.solved || {}).forEach(k => { if (r.solved[k] && !S.solved[k]) S.solved[k] = 1; });
     }
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
@@ -4957,7 +4973,7 @@ function renderLearn() {
   const up = nextUp(), core = S.route ? ROUTES[S.route].core : null;
   const upName = up ? (up.kind === 'lesson' ? `${up.m}.${up.i} ${lTitle(MOD(up.m), up.i - 1)}` : `${t('unit_quiz')} ${up.m}`) : '';
   const nDone = MODULES.reduce((s, m) => s + doneIn(m), 0);
-  $('#rail').innerHTML = `<div class="kcard"><div class="kbub">${kiki('hai', true)}</div><div class="say"><p>${esc(!nDone && !Object.keys(S.quiz).length ? t('k_new') : up ? t('k_back', {x: upName}) : t('k_all'))}</p>${up ? `<a class="btn" href="#${up.kind === 'lesson' ? `lesson-${up.m}-${up.i}` : `quiz-${up.m}`}">${nDone ? t('cont') : t('start')}</a>` : '<a class="btn" href="#practice">' + t('nav_practice') + '</a>'}</div></div>
+  $('#rail').innerHTML = `<div class="kcard"><div class="kbub">${kiki('hai', true)}</div><div class="say"><p>${S.profile && S.profile.name ? `<b>${esc(t('hi', {n: S.profile.name.split(' ')[0]}))}</b> ` : ''}${esc(!nDone && !Object.keys(S.quiz).length ? t('k_new') : up ? t('k_back', {x: upName}) : t('k_all'))}</p>${up ? `<a class="btn" href="#${up.kind === 'lesson' ? `lesson-${up.m}-${up.i}` : `quiz-${up.m}`}">${nDone ? t('cont') : t('start')}</a>` : '<a class="btn" href="#practice">' + t('nav_practice') + '</a>'}</div></div>
 ${dqTiles()}
 <div class="card set"><h3>${t('code_lang')}</h3><div class="seg full" role="group" aria-label="${t('code_lang')}">${['cpp', 'java', 'py'].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${LANG[l]}</button>`).join('')}</div>
 <h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', 'mat', 'fdn', 'dip', 'deg'].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}">${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
@@ -5131,19 +5147,33 @@ document.addEventListener('change', e => {
 window.addEventListener('hashchange', route);
 const tEn = k => T.en[k]; // sign-in screens are always English
 const GATE = true; // sign-in required before the app shows (UI gate only; the lessons are still in the page source)
+let pulled = false; // the profile screen waits for the cloud copy, so a returning user on a new device is not asked again
+const needProf = () => GATE && AUTH && pulled && !(S.profile && S.profile.name && S.profile.age);
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
-  const g = $('#gate'), on = GATE && !AUTH;
+  const g = $('#gate'), on = GATE && !AUTH, pf = needProf();
+  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { $('#prof-n').value = (AUTH.email || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
-  g.hidden = !on; $('.shell').inert = $('.side').inert = on;
+  g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
 $('#gate-g').addEventListener('click', () => { location.assign(SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname)); });
 $('#gate-e').addEventListener('click', () => accOpen());
+$('#prof-f').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#prof-n').value.replace(/\s+/g, ' ').trim(), age = ($('#prof-f input[name=age]:checked') || {}).value;
+  if (name.length < 2) { $('#prof-m').textContent = 'Please enter your name.'; $('#prof-n').focus(); return; }
+  if (!age) { $('#prof-m').textContent = 'Please choose your age range.'; return; }
+  $('#prof-m').textContent = '';
+  S.profile = {name: name.slice(0, 40), age}; save(); push.flush();
+  accUI(); renderLearn();
+});
 const accOpen = () => {
   $('#acc-h').textContent = tEn('acc_h'); $('#acc-p').textContent = tEn('acc_p'); $('#acc-l').textContent = tEn('acc_email'); $('#acc-go').textContent = tEn('acc_send'); $('#acc-x').textContent = tEn('acc_close'); $('#acc-m').textContent = '';
   $('#acc').showModal(); $('#acc-e').focus();
 };
-$('#b-acc').addEventListener('click', async () => { if (AUTH) { await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, owner: '' }); save(); applyT(); route(); } else accOpen(); });
+const logout = async () => { await push.flush(); setAuth(null); Object.assign(S, { done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, profile: null, owner: '' }); save(); pulled = false; applyT(); route(); };
+$('#prof-x').addEventListener('click', logout);
+$('#b-acc').addEventListener('click', () => { if (AUTH) logout(); else accOpen(); });
 $('#acc-x').addEventListener('click', () => $('#acc').close());
 $('#acc-f').addEventListener('submit', async e => {
   e.preventDefault();
@@ -5155,7 +5185,7 @@ $('#acc-f').addEventListener('submit', async e => {
 });
 applyT();
 route();
-if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); accUI(); route(); stats(); })();
+if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); pulled = true; accUI(); route(); stats(); })();
 booted = true;
 }
 
