@@ -1073,14 +1073,19 @@ async function renderAdmin() {
   const within = (d, h) => d && Date.now() - new Date(d) < h * 36e5;
   const tile = (n, k) => `<div><b class="num">${n}</b><span>${t(k)}</span></div>`;
   $('#ad').innerHTML = `<div class="ad-st">${tile(ADMIN.filter(u => within(u.last_active, 24)).length, 'ad_day')}${tile(ADMIN.filter(u => within(u.last_active, 168)).length, 'ad_week')}${tile(ADMIN.length, 'ad_all')}</div><p><button class="btn ghost" id="ad-re" type="button">${t('ad_refresh')}</button></p>
-<div class="tw"><table class="terms stack"><thead><tr><th>${t('ad_name')}</th><th>${t('ad_email')}</th><th>${t('ad_last')}</th><th>XP</th><th>${t('st_lessons')}</th><th>${t('ad_joined')}</th></tr></thead><tbody>${ADMIN.map(u => `<tr><td data-l="${t('ad_name')}"><i class="ad-on${within(u.last_active, 24) ? ' on' : ''}" aria-hidden="true"></i>${esc(u.name || '—')}${u.age ? ` (${esc(u.age)})` : ''}</td><td data-l="${t('ad_email')}">${esc(u.email || '—')}</td><td data-l="${t('ad_last')}">${esc(ago(u.last_active))}</td><td data-l="XP">${u.xp}</td><td data-l="${t('st_lessons')}">${u.lessons}/${TOTAL}</td><td data-l="${t('ad_joined')}">${esc(ago(u.created_at))}</td></tr>`).join('') || `<tr><td>${t('ad_none')}</td></tr>`}</tbody></table></div>`;
+<div class="tw"><table class="terms stack ad-t"><thead><tr><th>${t('ad_name')}</th><th>${t('ad_email')}</th><th>${t('ad_last')}</th><th>XP</th><th>${t('st_lessons')}</th><th>${t('ad_joined')}</th><th></th></tr></thead><tbody>${ADMIN.map(u => `<tr><td data-l="${t('ad_name')}"><span class="ad-n"><i class="ad-on${within(u.last_active, 24) ? ' on' : ''}" aria-hidden="true"></i><span>${esc(u.name || '—')}${u.age ? ` (${esc(u.age)})` : ''}</span></span></td><td data-l="${t('ad_email')}">${esc(u.email || '—')}</td><td data-l="${t('ad_last')}">${esc(ago(u.last_active))}</td><td data-l="XP">${u.xp}</td><td data-l="${t('st_lessons')}">${u.lessons}/${TOTAL}</td><td data-l="${t('ad_joined')}">${esc(ago(u.created_at))}</td><td>${u.user_id === (AUTH && AUTH.uid) ? '' : `<button class="btn ghost ad-del" type="button" data-del="${esc(u.user_id)}" data-email="${esc(u.email || '')}">${t('ad_del')}</button>`}</td></tr>`).join('') || `<tr><td>${t('ad_none')}</td></tr>`}</tbody></table></div>`;
+  $$('.ad-del', $('#ad')).forEach(b => b.addEventListener('click', async () => {
+    if (!confirm(t('ad_del_q', {e: b.dataset.email || b.dataset.del}))) return; // the server also refuses the admin account
+    b.disabled = true;
+    try { await sbf('/rest/v1/rpc/admin_delete_user', { method: 'POST', body: JSON.stringify({ target: b.dataset.del }) }, await tok()); await loadAdmin(); renderAdmin(); } catch (e) { b.disabled = false; alert(t('ad_del_err')); }
+  }));
   $('#ad-re').addEventListener('click', async e => { e.currentTarget.disabled = true; await loadAdmin(); renderAdmin(); });
 }
 function renderProfile() {
   const P = S.profile || {}, name = P.name || t('pr_guest'), nDone = MODULES.reduce((s, m) => s + doneIn(m), 0);
   const ini = name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
   const tile = (n, k) => `<div><b class="num">${n}</b><span>${t(k)}</span></div>`;
-  $('#pr').innerHTML = `<section class="card"><div class="pr-head"><span class="pr-av" aria-hidden="true">${esc(ini)}</span><div><h2>${esc(name)}</h2>${P.age ? `<p>${t('pr_age', {n: esc(P.age)})}</p>` : ''}${AUTH && AUTH.email ? `<p>${esc(AUTH.email)}</p>` : ''}<p>${t('route')}: <b>${t(S.route ? 'r_' + S.route : 'r_all')}</b> · ${t('code_lang')}: <b>${LANG[S.lang]}</b></p></div></div>
+  $('#pr').innerHTML = `<section class="card"><div class="pr-head"><span class="pr-av" aria-hidden="true">${esc(ini)}</span><div><h2>${esc(name)}</h2>${P.age ? `<p>${t('pr_age', {n: esc(P.age)})}</p>` : ''}${AUTH && AUTH.email ? `<p>${esc(AUTH.email)}</p>` : ''}<p>${t('route')}: <b>${t(S.route ? 'r_' + S.route : 'r_all')}</b></p><p>${t('code_lang')}: <b>${LANG[S.lang]}</b></p></div></div>
 <div class="pr-row">${AUTH ? `<button class="btn ghost" id="pr-edit" type="button">${t('pr_edit')}</button><button class="btn ghost" id="pr-out" type="button">${t('acc_out')}</button>` : `<p class="small">${t('saved_local')}</p>`}</div></section>
 <div class="pr-st">${tile(S.xp, 'st_xp')}${tile(streakNow(), 'st_streak')}${tile(`${nDone}/${TOTAL}`, 'st_lessons')}${tile(`${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}`, 'st_quiz')}${tile(`${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}`, 'st_solved')}</div>
 <section class="card"><h2>${t('pr_units')}</h2><ul class="pr-u">${routeMods().map(m => `<li><a href="#unit-${m.id}">${m.id} · ${esc(mTitle(m))}</a><span class="small">${doneIn(m)}/${m.lessons.length}${passed(m.id) ? ` · ${t('pr_quiz_ok')}` : ''}</span><span class="bar" aria-hidden="true"><i style="width:${Math.round(doneIn(m) / m.lessons.length * 100)}%"></i></span></li>`).join('')}</ul></section>`;
@@ -1174,11 +1179,26 @@ let profEdit = false; // opened from the profile page to change name or age
 const needProf = () => profEdit || (GATE && AUTH && pulled && !(S.profile && S.profile.name && S.profile.age));
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
-  const g = $('#gate'), on = GATE && !AUTH, pf = needProf();
+  const g = $('#gate'), on = GATE && !AUTH, pf = needProf(), ib = on && !introSeen;
+  $('#intro').hidden = !ib; g.inert = ib; if (ib) introUI(); // first visit: Kiki's intro comes before the sign-in screen
   const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { const P = S.profile || {}; if (P.age) profAge = +P.age; requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = P.name || ((AUTH && AUTH.email) || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); $('#prof-h').textContent = profEdit ? 'Edit your profile' : 'Set up your account'; $('#prof-go').textContent = profEdit ? 'Save' : 'Start learning'; $('#prof-x').textContent = profEdit ? 'Cancel' : 'Use another account'; $('#prof-n').focus(); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
+// intro: three short screens, shown once per device before sign-in
+const INTRO = ['in1', 'in2', 'in3'], INTRO_CLIP = ['hai', 'betul', 'raikan'];
+let introI = 0, introSeen = false;
+try { introSeen = localStorage.getItem('jomkod-intro') === '1'; } catch (e) { /* storage blocked: the intro shows each visit */ }
+function introUI() {
+  const k = INTRO[introI], last = introI === INTRO.length - 1;
+  $('#in-k').innerHTML = kiki(INTRO_CLIP[introI], true); wake($('#in-k'));
+  $('#in-h').textContent = t(k + '_h'); $('#in-p').textContent = t(k + '_p');
+  $('#in-d').innerHTML = INTRO.map((_, i) => `<i${i === introI ? ' class="on"' : ''}></i>`).join('');
+  $('#in-go').textContent = t(last ? 'in_go' : 'in_next'); $('#in-skip').textContent = t('in_skip'); $('#in-skip').hidden = last;
+}
+const introDone = () => { introSeen = true; try { localStorage.setItem('jomkod-intro', '1'); } catch (e) { /* ignore */ } accUI(); };
+$('#in-go').addEventListener('click', () => { if (introI < INTRO.length - 1) { introI++; introUI(); $('#in-h').focus(); } else introDone(); });
+$('#in-skip').addEventListener('click', introDone);
 $('#gate-g').addEventListener('click', () => { location.assign(SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname)); });
 $('#gate-e').addEventListener('click', () => accOpen());
 // age ruler: a sideways scroll of ticks, 13 to 60; the tick under the pin is the value
