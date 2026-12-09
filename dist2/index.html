@@ -394,6 +394,7 @@ td code{white-space:nowrap}
   </div>
   <div class="s-foot" id="s-foot"><div class="s-fin"><div class="s-fb" id="s-fb" hidden role="status"><div class="kb"></div><div><h3 id="s-fb-t"></h3><p id="s-fb-d"></p></div></div><div class="s-btns"><button class="btn ghost" id="s-alt" hidden></button><button class="btn" id="s-btn"></button></div></div></div>
 </div>
+<div id="intro" class="gate intro" hidden role="dialog" aria-modal="true" aria-labelledby="in-h"><div class="gate-in"><div class="kbig" id="in-k"></div><h1 id="in-h" tabindex="-1"></h1><p id="in-p"></p><div class="in-dots" id="in-d" aria-hidden="true"></div><button class="btn" id="in-go" type="button"></button><button class="linkbtn" id="in-skip" type="button"></button><div class="seg uiseg" role="group" aria-label="Bahasa / Language"><button data-ui="bm" aria-pressed="true">BM</button><button data-ui="en" aria-pressed="false">EN</button></div></div></div>
 <div id="gate" class="gate" hidden><div class="gate-in"><img src="assets/kiki.png" alt="" width="120" height="120"><h1 id="gate-h" tabindex="-1"></h1><p id="gate-p"></p><button class="btn" id="gate-g" type="button"><svg class="gi" viewBox="0 0 256 262" width="20" height="20" aria-hidden="true"><path fill="#4285f4" d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"/><path fill="#34a853" d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1"/><path fill="#fbbc05" d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z"/><path fill="#eb4335" d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"/></svg><span></span></button><button class="btn ghost" id="gate-e" type="button"></button></div></div>
 <div id="prof" class="gate" hidden><form class="gate-in prof-in" id="prof-f" novalidate><img src="assets/kiki.png" alt="" width="120" height="120"><h1 id="prof-h" tabindex="-1">Set up your account</h1><p>Tell Kiki a little about you before you start.</p>
 <label class="pf-l" for="prof-n">Your name</label><input id="prof-n" type="text" autocomplete="given-name" maxlength="40" required>
@@ -455,6 +456,9 @@ h1,h2,h3{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;font-
 @media(max-width:400px){.top .in{padding:0 12px}.uiseg,.acc-b{flex:none}.uiseg button[aria-pressed=true]{display:none}.acc-b{width:44px;padding:0}.acc-b svg{display:block}.acc-b span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 .gate{position:fixed;inset:0;z-index:110;background:var(--bg);display:grid;place-items:center;padding:24px;overflow:auto}
 .gate[hidden]{display:none}
+.intro{z-index:120}.intro .kbig{width:160px;height:160px}.intro .uiseg{margin-top:4px}
+.in-dots{display:flex;gap:8px;align-items:center;height:8px}.in-dots i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:width .2s,background-color .2s}.in-dots i.on{width:24px;background:var(--key-d)}
+#in-go{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:17px;text-transform:none;letter-spacing:0}
 .gate-in{width:min(380px,100%);display:grid;gap:14px;text-align:center;justify-items:center}
 .gate-in img{width:120px;height:120px;border-radius:28px;border:3px solid var(--key);background:var(--kbg);image-rendering:pixelated}
 .gate-in h1,.gate-in p{margin:0}.gate-in .btn{width:100%}
@@ -3948,7 +3952,7 @@ deg: {
 // Interface words, Bahasa Melayu (Malaysia) and English.
 const T = {
 bm: {
-  nav_learn: 'Belajar', nav_practice: 'Latihan', nav_tools: 'Alat', nav_syllabus: 'Silibus', nav_profile: 'Profil', nav_admin: 'Admin', ad_title: 'Pengguna', ad_day: 'aktif 24 jam', ad_week: 'aktif 7 hari', ad_all: 'jumlah pengguna', ad_name: 'Nama', ad_email: 'Emel', ad_last: 'Aktif terakhir', ad_joined: 'Daftar', ad_never: 'tiada', ad_none: 'Belum ada pengguna.', ad_refresh: 'Muat semula', ad_err: 'Tak dapat muat senarai.', ad_del: 'Padam', ad_del_q: 'Padam {e} dan semua kemajuannya? Ini tidak boleh dibatalkan.', ad_del_err: 'Tak berjaya padam pengguna.', pr_title: 'Profil pelajar', pr_age: '{n} tahun', pr_edit: 'Sunting profil', pr_units: 'Kemajuan unit', pr_guest: 'Pelajar tetamu', pr_quiz_ok: 'kuiz lulus',
+  nav_learn: 'Belajar', nav_practice: 'Latihan', nav_tools: 'Alat', nav_syllabus: 'Silibus', nav_profile: 'Profil', in1_h: 'Hai, saya Kiki', in1_p: 'Saya temankan awak belajar kod untuk Matrikulasi, Asasi, Diploma dan ijazah tahun satu.', in2_h: 'Lima soalan satu pelajaran', in2_p: 'Jawab dengan betul untuk dapat XP dan sambung hari berturut. Kalau nyawa habis, rehat lima jam dulu.', in3_h: 'Pilih laluan awak', in3_p: 'Soalan ikut topik kursus universiti awak. Log masuk supaya kemajuan disimpan di mana-mana peranti.', in_next: 'Seterusnya', in_go: 'Mula', in_skip: 'Langkau', nav_admin: 'Admin', ad_title: 'Pengguna', ad_day: 'aktif 24 jam', ad_week: 'aktif 7 hari', ad_all: 'jumlah pengguna', ad_name: 'Nama', ad_email: 'Emel', ad_last: 'Aktif terakhir', ad_joined: 'Daftar', ad_never: 'tiada', ad_none: 'Belum ada pengguna.', ad_refresh: 'Muat semula', ad_err: 'Tak dapat muat senarai.', ad_del: 'Padam', ad_del_q: 'Padam {e} dan semua kemajuannya? Ini tidak boleh dibatalkan.', ad_del_err: 'Tak berjaya padam pengguna.', pr_title: 'Profil pelajar', pr_age: '{n} tahun', pr_edit: 'Sunting profil', pr_units: 'Kemajuan unit', pr_guest: 'Pelajar tetamu', pr_quiz_ok: 'kuiz lulus',
   streak: 'hari berturut', xp: 'XP', unit: 'Unit {n}', core: 'Teras', start: 'MULA', cont: 'TERUSKAN', check: 'SEMAK',
   lesson_of: 'Pelajaran {n} daripada {t}', unit_quiz: 'Kuiz unit', daily: 'Kuiz harian', daily_sub: '{n} soalan · +{x} XP', daily_done: 'Siap hari ini', review: 'Ulang kaji', review_sub: '{n} soalan campur', review_miss: '{n} yang awak salah', mix_done: 'Latihan siap', quiz_sub: '{n} soalan untuk ulang kaji unit ini',
   code_lang: 'Bahasa kod', route: 'Laluan anda', r_all: 'Semua', r_mat: 'Matrikulasi', r_fdn: 'Asasi', r_dip: 'Diploma', r_deg: 'Ijazah tahun 1',
@@ -3991,7 +3995,7 @@ bm: {
   f_desc: 'Persediaan kod untuk pelajar lepasan SPM yang menuju Sains Komputer: Matrikulasi, Asasi, Diploma dan ijazah tahun 1.', f_note: 'Pelajaran mengikut topik dalam rangka kursus yang diterbitkan untuk Matrikulasi KPM, UiTM, UTM, UM dan UniKL (lihat Silibus). Kemajuan anda disimpan dalam pelayar ini sahaja.',
 },
 en: {
-  nav_learn: 'Learn', nav_practice: 'Practice', nav_tools: 'Tools', nav_syllabus: 'Syllabus', nav_profile: 'Profile', nav_admin: 'Admin', ad_title: 'Users', ad_day: 'active in 24 h', ad_week: 'active in 7 days', ad_all: 'total users', ad_name: 'Name', ad_email: 'Email', ad_last: 'Last active', ad_joined: 'Joined', ad_never: 'never', ad_none: 'No users yet.', ad_refresh: 'Refresh', ad_err: 'Could not load the list.', ad_del: 'Delete', ad_del_q: 'Delete {e} and all their progress? This cannot be undone.', ad_del_err: 'Could not delete the user.', pr_title: 'Student profile', pr_age: '{n} years old', pr_edit: 'Edit profile', pr_units: 'Unit progress', pr_guest: 'Guest student', pr_quiz_ok: 'quiz passed',
+  nav_learn: 'Learn', nav_practice: 'Practice', nav_tools: 'Tools', nav_syllabus: 'Syllabus', nav_profile: 'Profile', in1_h: 'Hi, I am Kiki', in1_p: 'I will help you learn to code for Matriculation, Foundation, Diploma and degree year 1.', in2_h: 'Five questions a lesson', in2_p: 'Answer correctly to earn XP and keep your streak. If you run out of hearts, take a five-hour break.', in3_h: 'Choose your route', in3_p: 'Questions follow your course topics. Sign in so your progress is saved on any device.', in_next: 'Next', in_go: 'Start', in_skip: 'Skip', nav_admin: 'Admin', ad_title: 'Users', ad_day: 'active in 24 h', ad_week: 'active in 7 days', ad_all: 'total users', ad_name: 'Name', ad_email: 'Email', ad_last: 'Last active', ad_joined: 'Joined', ad_never: 'never', ad_none: 'No users yet.', ad_refresh: 'Refresh', ad_err: 'Could not load the list.', ad_del: 'Delete', ad_del_q: 'Delete {e} and all their progress? This cannot be undone.', ad_del_err: 'Could not delete the user.', pr_title: 'Student profile', pr_age: '{n} years old', pr_edit: 'Edit profile', pr_units: 'Unit progress', pr_guest: 'Guest student', pr_quiz_ok: 'quiz passed',
   streak: 'day streak', xp: 'XP', unit: 'Unit {n}', core: 'Core', start: 'START', cont: 'CONTINUE', check: 'CHECK',
   lesson_of: 'Lesson {n} of {t}', unit_quiz: 'Unit quiz', daily: 'Daily quiz', daily_sub: '{n} questions · +{x} XP', daily_done: 'Done today', review: 'Review', review_sub: '{n} mixed questions', review_miss: '{n} you got wrong', mix_done: 'Practice done', quiz_sub: '{n} questions to review this unit',
   code_lang: 'Code language', route: 'Your route', r_all: 'All', r_mat: 'Matriculation', r_fdn: 'Foundation', r_dip: 'Diploma', r_deg: 'Degree year 1',
@@ -5791,11 +5795,26 @@ let profEdit = false; // opened from the profile page to change name or age
 const needProf = () => profEdit || (GATE && AUTH && pulled && !(S.profile && S.profile.name && S.profile.age));
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
-  const g = $('#gate'), on = GATE && !AUTH, pf = needProf();
+  const g = $('#gate'), on = GATE && !AUTH, pf = needProf(), ib = on && !introSeen;
+  $('#intro').hidden = !ib; g.inert = ib; if (ib) introUI(); // first visit: Kiki's intro comes before the sign-in screen
   const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { const P = S.profile || {}; if (P.age) profAge = +P.age; requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = P.name || ((AUTH && AUTH.email) || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); $('#prof-h').textContent = profEdit ? 'Edit your profile' : 'Set up your account'; $('#prof-go').textContent = profEdit ? 'Save' : 'Start learning'; $('#prof-x').textContent = profEdit ? 'Cancel' : 'Use another account'; $('#prof-n').focus(); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
+// intro: three short screens, shown once per device before sign-in
+const INTRO = ['in1', 'in2', 'in3'], INTRO_CLIP = ['hai', 'betul', 'raikan'];
+let introI = 0, introSeen = false;
+try { introSeen = localStorage.getItem('jomkod-intro') === '1'; } catch (e) { /* storage blocked: the intro shows each visit */ }
+function introUI() {
+  const k = INTRO[introI], last = introI === INTRO.length - 1;
+  $('#in-k').innerHTML = kiki(INTRO_CLIP[introI], true); wake($('#in-k'));
+  $('#in-h').textContent = t(k + '_h'); $('#in-p').textContent = t(k + '_p');
+  $('#in-d').innerHTML = INTRO.map((_, i) => `<i${i === introI ? ' class="on"' : ''}></i>`).join('');
+  $('#in-go').textContent = t(last ? 'in_go' : 'in_next'); $('#in-skip').textContent = t('in_skip'); $('#in-skip').hidden = last;
+}
+const introDone = () => { introSeen = true; try { localStorage.setItem('jomkod-intro', '1'); } catch (e) { /* ignore */ } accUI(); };
+$('#in-go').addEventListener('click', () => { if (introI < INTRO.length - 1) { introI++; introUI(); $('#in-h').focus(); } else introDone(); });
+$('#in-skip').addEventListener('click', introDone);
 $('#gate-g').addEventListener('click', () => { location.assign(SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname)); });
 $('#gate-e').addEventListener('click', () => accOpen());
 // age ruler: a sideways scroll of ticks, 13 to 60; the tick under the pin is the value

@@ -1179,11 +1179,26 @@ let profEdit = false; // opened from the profile page to change name or age
 const needProf = () => profEdit || (GATE && AUTH && pulled && !(S.profile && S.profile.name && S.profile.age));
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
-  const g = $('#gate'), on = GATE && !AUTH, pf = needProf();
+  const g = $('#gate'), on = GATE && !AUTH, pf = needProf(), ib = on && !introSeen;
+  $('#intro').hidden = !ib; g.inert = ib; if (ib) introUI(); // first visit: Kiki's intro comes before the sign-in screen
   const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { const P = S.profile || {}; if (P.age) profAge = +P.age; requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = P.name || ((AUTH && AUTH.email) || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); $('#prof-h').textContent = profEdit ? 'Edit your profile' : 'Set up your account'; $('#prof-go').textContent = profEdit ? 'Save' : 'Start learning'; $('#prof-x').textContent = profEdit ? 'Cancel' : 'Use another account'; $('#prof-n').focus(); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
+// intro: three short screens, shown once per device before sign-in
+const INTRO = ['in1', 'in2', 'in3'], INTRO_CLIP = ['hai', 'betul', 'raikan'];
+let introI = 0, introSeen = false;
+try { introSeen = localStorage.getItem('jomkod-intro') === '1'; } catch (e) { /* storage blocked: the intro shows each visit */ }
+function introUI() {
+  const k = INTRO[introI], last = introI === INTRO.length - 1;
+  $('#in-k').innerHTML = kiki(INTRO_CLIP[introI], true); wake($('#in-k'));
+  $('#in-h').textContent = t(k + '_h'); $('#in-p').textContent = t(k + '_p');
+  $('#in-d').innerHTML = INTRO.map((_, i) => `<i${i === introI ? ' class="on"' : ''}></i>`).join('');
+  $('#in-go').textContent = t(last ? 'in_go' : 'in_next'); $('#in-skip').textContent = t('in_skip'); $('#in-skip').hidden = last;
+}
+const introDone = () => { introSeen = true; try { localStorage.setItem('jomkod-intro', '1'); } catch (e) { /* ignore */ } accUI(); };
+$('#in-go').addEventListener('click', () => { if (introI < INTRO.length - 1) { introI++; introUI(); $('#in-h').focus(); } else introDone(); });
+$('#in-skip').addEventListener('click', introDone);
 $('#gate-g').addEventListener('click', () => { location.assign(SB + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname)); });
 $('#gate-e').addEventListener('click', () => accOpen());
 // age ruler: a sideways scroll of ticks, 13 to 60; the tick under the pin is the value
