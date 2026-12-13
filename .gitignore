@@ -2,3 +2,4 @@ dist/
 test/cases.json
 node_modules/
 __pycache__/
+.hyperframes/
