@@ -169,6 +169,8 @@ const t = (k, v) => { let s = (T[S.ui] || T.en)[k] ?? T.en[k] ?? k; if (v) for (
 const LANG = {cpp: 'C++', java: 'Java', py: 'Python', pseudo: 'Pseudocode', html: 'HTML', css: 'CSS'};
 const ROUTES = {mat: {lang: 'java', core: [1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14]}, fdn: {lang: 'py', core: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]}, dip: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 10, 13]}, deg: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 9, 15]}, utp: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 15]}};
 const RK = ['mat', 'fdn', 'dip', 'deg', 'utp'];
+const LV = () => Math.max(1, Math.floor((S.xp || 0) / 100)), ROUTE_LV = 5; // 100 XP a level
+const routeLocked = () => SEQ && !!(S.profile && S.profile.route) && (S.xp || 0) < ROUTE_LV * 100; // off in the test build with SEQ
 // unit colours: navy, teal, terracotta, ochre (face, edge, lighter text colour for the dark theme)
 const UC = [['#26358f', '#1a2565', '#9fb4ff'], ['#0e6f66', '#0a4f49', '#5fd6c8'], ['#b4440e', '#8a3309', '#ff9a6b'], ['#8a5a00', '#5f3e00', '#f2c14e']];
 const MOD = id => MODULES.find(m => m.id === id);
@@ -982,8 +984,8 @@ function renderLearn() {
   $('#rail').innerHTML = `<div class="kcard"><div class="kbub">${kiki('hai', true)}</div><div class="say"><p>${S.profile && S.profile.name ? `<b>${esc(t('hi', {n: S.profile.name.split(' ')[0]}))}</b> ` : ''}${esc(!nDone && !Object.keys(S.quiz).length ? t('k_new') : up ? t('k_back', {x: upName}) : t('k_all'))}</p>${up ? `<a class="btn" href="#${up.kind === 'lesson' ? `lesson-${up.m}-${up.i}` : `quiz-${up.m}`}">${nDone ? t('cont') : t('start')}</a>` : '<a class="btn" href="#practice">' + t('nav_practice') + '</a>'}</div></div>
 ${dqTiles()}
 <div class="card set"><h3>${t('code_lang')}</h3><div class="seg full" role="group" aria-label="${t('code_lang')}">${['cpp', 'java', 'py'].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${LANG[l]}</button>`).join('')}</div>
-<h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', ...RK].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}">${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
-<p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${(n => n ? t('route_q', {n}) + ' ' : '')(Object.values(RQ[S.route] || {}).reduce((k, v) => k + v.length, 0))}${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
+<h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', ...RK].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}"${routeLocked() && k !== S.route ? ' disabled' : ''}>${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
+${routeLocked() ? `<p class="rnote">${t('route_lock', {n: ROUTE_LV, x: S.xp || 0, need: ROUTE_LV * 100})}</p>` : ''}<p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${(n => n ? t('route_q', {n}) + ' ' : '')(Object.values(RQ[S.route] || {}).reduce((k, v) => k + v.length, 0))}${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
 <div class="card stt"><div class="bar" role="img" aria-label="${nDone}/${TOTAL}"><i style="width:${Math.round(nDone / TOTAL * 100)}%"></i></div><ul class="stl"><li><span>${t('st_lessons')}</span><b>${nDone}/${TOTAL}</b></li><li><span>${t('st_quiz')}</span><b>${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}</b></li><li><span>${t('st_solved')}</span><b>${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}</b></li></ul><p class="small">${t('saved_local')}</p></div>`;
   $('#path').innerHTML = MODULES.map((m, u) => {
     if (core && !core.includes(m.id)) return ''; // a route shows only its own units
@@ -1067,7 +1069,7 @@ function renderTools() {
   $('#term-q').addEventListener('input', e => renderTerms(e.target.value));
 }
 function renderSyllabus() {
-  $('#routes4').innerHTML = RK.map(k => `<article class="card rcard"><h2>${t('r_' + k)}</h2><p>${t('rc_' + k)}</p><dl><dt>${t('dl_lang')}</dt><dd>${t('rl_' + k)}</dd><dt>${t('dl_core')}</dt><dd>${t('rcore_' + k)}</dd></dl><button class="btn ghost" data-route="${k}" data-go="1">${t('use_route')}</button></article>`).join('');
+  $('#routes4').innerHTML = RK.map(k => `<article class="card rcard"><h2>${t('r_' + k)}</h2><p>${t('rc_' + k)}</p><dl><dt>${t('dl_lang')}</dt><dd>${t('rl_' + k)}</dd><dt>${t('dl_core')}</dt><dd>${t('rcore_' + k)}</dd></dl><button class="btn ghost" data-route="${k}" data-go="1"${routeLocked() && k !== S.route ? ' disabled' : ''}>${t('use_route')}</button></article>`).join('');
   $('#courses').innerHTML = COURSES.map(c => `<article class="card course"><p class="inst">${esc(cBM('inst', c.inst))} · ${esc(cBM('levels', c.level))}</p><h3>${esc(c.code)} · ${esc(c.name)}</h3><p><b>${t('lang_label')}</b> ${esc(cBM('langs', c.lang))}</p><ul>${c.topics.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${c.next ? `<p>${esc(cBM('notes', c.next))}</p>` : ''}<p class="pl">${t('prep')}</p><div class="mchips">${c.prep.map(id => `<a class="mchip" href="#unit-${id}">${id} · ${esc(mTitle(MOD(id)))}</a>`).join('')}</div>${c.gap ? `<p class="gap">${esc(cBM('notes', c.gap))}</p>` : ''}</article>`).join('');
   $('#srcs').innerHTML = SOURCES.map(([x, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(x)}</a></li>`).join('');
   $('#u20p').innerHTML = UNI_TOPICS.map(x => `<li><b>${esc(S.ui === 'bm' ? x.bm : x.en)}</b><small>${t('u20_by')} ${esc(x.by)}</small><div class="mchips">${x.units.map(id => `<a class="mchip" href="#unit-${id}">${id} · ${esc(mTitle(MOD(id)))}</a>`).join('')}</div></li>`).join('');
@@ -1095,7 +1097,7 @@ function renderProfile() {
   const tile = (n, k) => `<div><b class="num">${n}</b><span>${t(k)}</span></div>`;
   $('#pr').innerHTML = `<section class="card"><div class="pr-head"><span class="pr-av" aria-hidden="true">${esc(ini)}</span><div><h2>${esc(name)}</h2>${P.age ? `<p>${t('pr_age', {n: esc(P.age)})}</p>` : ''}${AUTH && AUTH.email ? `<p>${esc(AUTH.email)}</p>` : ''}<p>${t('route')}: <b>${t(S.route ? 'r_' + S.route : 'r_all')}</b> · ${t('code_lang')}: <b>${LANG[S.lang]}</b></p></div></div>
 <div class="pr-row">${AUTH ? `<button class="btn ghost" id="pr-edit" type="button">${t('pr_edit')}</button><button class="btn ghost" id="pr-out" type="button">${t('acc_out')}</button>` : `<p class="small">${t('saved_local')}</p>`}</div></section>
-<div class="pr-st">${tile(S.xp, 'st_xp')}${tile(streakNow(), 'st_streak')}${tile(`${nDone}/${TOTAL}`, 'st_lessons')}${tile(`${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}`, 'st_quiz')}${tile(`${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}`, 'st_solved')}</div>
+<div class="pr-st">${tile(LV(), 'st_lv')}${tile(S.xp, 'st_xp')}${tile(streakNow(), 'st_streak')}${tile(`${nDone}/${TOTAL}`, 'st_lessons')}${tile(`${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}`, 'st_quiz')}${tile(`${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}`, 'st_solved')}</div>
 <section class="card"><h2>${t('pr_units')}</h2><ul class="pr-u">${routeMods().map(m => `<li><a href="#unit-${m.id}">${m.id} · ${esc(mTitle(m))}</a><span class="small">${doneIn(m)}/${m.lessons.length}${passed(m.id) ? ` · ${t('pr_quiz_ok')}` : ''}</span><span class="bar" aria-hidden="true"><i style="width:${Math.round(doneIn(m) / m.lessons.length * 100)}%"></i></span></li>`).join('')}</ul></section>`;
   if (AUTH) { $('#pr-edit').addEventListener('click', () => { profEdit = true; accUI(); }); $('#pr-out').addEventListener('click', logout); }
 }
@@ -1103,7 +1105,7 @@ function renderProfile() {
 /* ---------- shell ---------- */
 function stats() {
   $('#st-fire').innerHTML = `${ICON.fire}<b>${streakNow()}</b><span class="vh">${t('streak')}</span>`;
-  $('#st-xp').innerHTML = `${ICON.bolt}<b>${S.xp}</b><span class="vh">XP</span>`;
+  $('#st-xp').innerHTML = `<span class="lvl-t">Lv ${LV()}</span>${ICON.bolt}<b>${S.xp}</b><span class="vh">XP</span>`;
 }
 function applyT() {
   document.documentElement.lang = S.ui === 'bm' ? 'ms' : 'en';
@@ -1123,6 +1125,7 @@ function setLang(l) {
   if (!$('#v-learn').hidden) renderLearn();
 }
 function setRoute(k, go) {
+  if (routeLocked() && (k || 'all') !== S.profile.route) return;
   S.route = k;
   if (S.profile) S.profile.route = k || 'all';
   if (go && ROUTES[k]) S.lang = ROUTES[k].lang;
@@ -1190,7 +1193,7 @@ const needProf = () => profEdit || (GATE && AUTH && pulled && !(S.profile && S.p
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
   const g = $('#gate'), on = GATE && !AUTH, pf = needProf();
-  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { const P = S.profile || {}; if (P.age) profAge = +P.age; requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = P.name || ((AUTH && AUTH.email) || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); $('#prof-h').textContent = profEdit ? 'Edit your profile' : 'Set up your account'; $('#prof-go').textContent = profEdit ? 'Save' : 'Start learning'; $('#prof-x').textContent = profEdit ? 'Cancel' : 'Use another account'; profRoute = P.route || ''; $('#prof-r').innerHTML = ['all', ...RK].map(k => `<button type="button" class="chip" data-pr="${k}" aria-pressed="${profRoute === k}">${t(k === 'all' ? 'r_all' : 'r_' + k)}</button>`).join(''); $('#prof-n').focus(); }
+  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { const P = S.profile || {}; if (P.age) profAge = +P.age; requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = P.name || ((AUTH && AUTH.email) || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); $('#prof-h').textContent = profEdit ? 'Edit your profile' : 'Set up your account'; $('#prof-go').textContent = profEdit ? 'Save' : 'Start learning'; $('#prof-x').textContent = profEdit ? 'Cancel' : 'Use another account'; profRoute = P.route || ''; $('#prof-r').innerHTML = ['all', ...RK].map(k => `<button type="button" class="chip" data-pr="${k}" aria-pressed="${profRoute === k}"${routeLocked() && k !== P.route ? ' disabled' : ''}>${t(k === 'all' ? 'r_all' : 'r_' + k)}</button>`).join(''); $('#prof-n').focus(); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
@@ -1222,6 +1225,7 @@ $('#prof-f').addEventListener('submit', e => {
   if (name.length < 2) { $('#prof-m').textContent = 'Please enter your name.'; $('#prof-n').focus(); return; }
   if (!profRoute) { $('#prof-m').textContent = 'Please choose where you are studying.'; $('#prof-r button').focus(); return; }
     $('#prof-m').textContent = '';
+  if (routeLocked() && profRoute !== S.profile.route) profRoute = S.profile.route;
   S.profile = {name: name.slice(0, 40), age, route: profRoute};
   S.route = profRoute === 'all' ? '' : profRoute; if (ROUTES[S.route]) S.lang = ROUTES[S.route].lang;
   save(); push.flush();
