@@ -207,6 +207,7 @@ const ICON = {
   fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2s1 3.5-1.5 6.5C9.6 10.8 8 12 8 15a4 4 0 0 0 8 0c0-1.3-.5-2.3-1-3 2 .5 4 2.6 4 5.5A7 7 0 0 1 5 17.5C5 11 13 9.5 13 2z" fill="#ff8a00"/><path d="M12 13c1 1.5 2 2.3 2 3.5a2 2 0 0 1-4 0c0-1.4 1-2 2-3.5z" fill="#ffd23f"/></svg>',
   loop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2.5a5.5 5.5 0 1 1-1.6-3.9L13 11h7V4z"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 10h-6.5z" fill="#ffc83d" stroke="#e0a400" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg>',
   heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3.1 4.5 6.9 4.5c2.1 0 3.7 1.2 5.1 3 1.4-1.8 3-3 5.1-3 3.8 0 6 3.8 4.5 7.2C19.5 16.4 12 21 12 21z" fill="#e5383b"/></svg>',
 };
 
@@ -965,6 +966,12 @@ function nextUp() {
   }
   return null;
 }
+const SEQ = true; // lessons and quizzes open in order: the next one unlocks when the one before it is done
+const isOpen = (kind, mi, li) => {
+  if (!SEQ || (kind === 'lesson' ? S.done[lid(mi, li)] : passed(mi))) return true;
+  const up = nextUp();
+  return !up || (up.kind === kind && up.m === mi && (kind === 'quiz' || up.i === li));
+};
 function renderLearn() {
   const up = nextUp(), core = S.route ? ROUTES[S.route].core : null;
   const upName = up ? (up.kind === 'lesson' ? `${up.m}.${up.i} ${lTitle(MOD(up.m), up.i - 1)}` : `${t('unit_quiz')} ${up.m}`) : '';
@@ -983,7 +990,8 @@ ${dqTiles()}
       const done = it.kind === 'lesson' ? S.done[lid(m.id, it.i)] : passed(m.id);
       const cur = up && up.m === m.id && up.kind === it.kind && up.i === it.i, x = OFFS[k % OFFS.length];
       const name = it.kind === 'lesson' ? `${m.id}.${it.i} ${lTitle(m, it.i - 1)}` : `${t('unit_quiz')} ${m.id}`;
-      return `<div class="nrow" style="--x:${x}px">${cur ? `<span class="tip-start">${t('start')}</span>` : ''}<button class="node ${done ? 'done' : cur ? 'cur' : 'todo'}${it.kind === 'quiz' ? ' quiz' : ''}" data-pop="${it.kind}:${m.id}:${it.i}" aria-label="${esc(name)}" aria-expanded="false">${it.kind === 'quiz' ? ICON.trophy : done ? ICON.check : `<b>${it.i}</b>`}</button></div>`;
+      const shut = !done && !cur && !isOpen(it.kind, m.id, it.i);
+      return `<div class="nrow" style="--x:${x}px">${cur ? `<span class="tip-start">${t('start')}</span>` : ''}<button class="node ${done ? 'done' : cur ? 'cur' : 'todo'}${it.kind === 'quiz' ? ' quiz' : ''}${shut ? ' shut' : ''}" data-pop="${it.kind}:${m.id}:${it.i}" aria-label="${esc(name)}${shut ? ` (${t('locked')})` : ''}" aria-expanded="false">${shut ? ICON.lock : it.kind === 'quiz' ? ICON.trophy : done ? ICON.check : `<b>${it.i}</b>`}</button></div>`;
     }).join('')}</div></section>`;
   }).join('');
   wake($('#v-learn'));
@@ -1011,7 +1019,7 @@ function togglePop(btn) {
   const pop = document.createElement('div');
   pop.className = 'pop';
   pop.style.setProperty('--u', btn.closest('.unit').style.getPropertyValue('--u'));
-  pop.innerHTML = `<b>${esc(title)}</b><span>${sub}</span><a class="btn light" href="#${kind === 'lesson' ? `lesson-${mi}-${li}` : `quiz-${mi}`}">${t('start')} <span class="num">+${kind === 'lesson' ? 10 : qn * 3} XP</span></a>`;
+  pop.innerHTML = !isOpen(kind, +mi, +li) ? `<b>${esc(title)}</b><span>${sub}</span><span>${t('locked_msg')}</span>` : `<b>${esc(title)}</b><span>${sub}</span><a class="btn light" href="#${kind === 'lesson' ? `lesson-${mi}-${li}` : `quiz-${mi}`}">${t('start')} <span class="num">+${kind === 'lesson' ? 10 : qn * 3} XP</span></a>`;
   btn.parentElement.append(pop);
   btn.parentElement.classList.add('popped');
   btn.closest('.unit').classList.add('popped');
@@ -1130,7 +1138,8 @@ function route() {
   const h = location.hash.slice(1) || 'learn';
   let m, target = null, view = 'learn';
   if (h === 'daily' || h === 'review') { show('learn'); renderLearn(); openSession(h); return; }
-  if ((m = /^(lesson|quiz)-(\d+)(?:-(\d+))?$/.exec(h))) { show('learn'); renderLearn(); openSession(m[1], +m[2], +(m[3] || 0)); return; }
+  if ((m = /^(lesson|quiz)-(\d+)(?:-(\d+))?$/.exec(h)) && !isOpen(m[1], +m[2], +(m[3] || 0))) { location.replace('#unit-' + m[2]); return; } // a locked lesson sends you to its unit
+  if (m) { show('learn'); renderLearn(); openSession(m[1], +m[2], +(m[3] || 0)); return; }
   if (SES) hideSession();
   if (h === 'practice' || /^prob-p\d+$/.test(h)) { view = 'practice'; if (h !== 'practice' && PRACTICE.some(p => 'prob-' + p.id === h)) { target = h; S.pf = 'All'; } }
   else if (h === 'tools' || /^tool-[a-z]+$/.test(h)) { view = 'tools'; if (h !== 'tools') target = h; }
