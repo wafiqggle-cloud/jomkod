@@ -112,7 +112,7 @@ const UNI20 = [
   { q: '134', u: 'Universiti Putra Malaysia (UPM)', c: '', st: 'none', src: '' },
   { q: '134', u: 'Universiti Sains Malaysia (USM)', c: 'CPT111 Principles of Programming', st: 'name', src: 'https://cs.usm.my/images/Pdf/Senarai%20Penawaran%20Kursus%20Sidang%202025-26v8-25Aug25v8-ug.pdf' },
   { q: '153', u: 'Universiti Teknologi Malaysia (UTM)', c: 'SECJ1013 Programming Technique I (C++)', st: 'full', src: 'https://comp.utm.my/wp-content/uploads/filebase/academic_resource/SECVH-Student%20Guidebook_Undergraduate%2025-26%20Sem1.pdf' },
-  { q: '251', u: 'Universiti Teknologi PETRONAS (UTP)', c: 'TEB1013 Structured Programming', st: 'unv', src: 'https://eduadvisor.my/university/universiti-teknologi-petronas-utp/bachelor-computer-science-hons' },
+  { q: '251', u: 'Universiti Teknologi PETRONAS (UTP)', c: 'TEB1013 Structured Programming (C++)', st: 'name', src: 'https://libguides.utp.edu.my/c.php?g=498047&p=5909122' },
   { q: '253', u: "Taylor's University", c: 'Object Oriented Programming', st: 'name', src: 'https://university.taylors.edu.my/en/study/undergraduate/computing/bachelor-computer-science-hons.html' },
   { q: '269', u: 'UCSI University', c: 'Introduction to Programming', st: 'unv', src: 'https://eduadvisor.my/university/ucsi-university/bachelor-computer-science-honours' },
   { q: '410', u: 'Sunway University', c: 'Programming Principles', st: 'name', src: 'https://sunwayuniversity.edu.my/tech/bsc-comp-sc' },

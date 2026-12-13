@@ -52,8 +52,10 @@ async function pull() {
       Object.keys(r.quiz || {}).forEach(k => { if (qPct(r.quiz[k]) > qPct(S.quiz[k])) S.quiz[k] = r.quiz[k]; });
       if ((r.daily || '') > (S.daily || '')) S.daily = r.daily;
       if (r.profile && r.profile.name && !(S.profile && S.profile.name)) S.profile = r.profile;
+      if (r.profile && r.profile.route && S.profile && !S.profile.route) S.profile.route = r.profile.route;
       Object.keys(r.solved || {}).forEach(k => { if (r.solved[k] && !S.solved[k]) S.solved[k] = 1; });
     }
+    if (S.profile && S.profile.route) S.route = S.profile.route === 'all' ? '' : S.profile.route;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
     push();
   } catch (e) { /* offline: keep local */ }
@@ -165,7 +167,8 @@ document.addEventListener('pointerdown', e => {
 /* ---------- words and content in the chosen language ---------- */
 const t = (k, v) => { let s = (T[S.ui] || T.en)[k] ?? T.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 const LANG = {cpp: 'C++', java: 'Java', py: 'Python', pseudo: 'Pseudocode', html: 'HTML', css: 'CSS'};
-const ROUTES = {mat: {lang: 'java', core: [1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14]}, fdn: {lang: 'py', core: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]}, dip: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 10, 13]}, deg: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 9, 15]}};
+const ROUTES = {mat: {lang: 'java', core: [1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14]}, fdn: {lang: 'py', core: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]}, dip: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 10, 13]}, deg: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 9, 15]}, utp: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 15]}};
+const RK = ['mat', 'fdn', 'dip', 'deg', 'utp'];
 // unit colours: navy, teal, terracotta, ochre (face, edge, lighter text colour for the dark theme)
 const UC = [['#26358f', '#1a2565', '#9fb4ff'], ['#0e6f66', '#0a4f49', '#5fd6c8'], ['#b4440e', '#8a3309', '#ff9a6b'], ['#8a5a00', '#5f3e00', '#f2c14e']];
 const MOD = id => MODULES.find(m => m.id === id);
@@ -979,8 +982,8 @@ function renderLearn() {
   $('#rail').innerHTML = `<div class="kcard"><div class="kbub">${kiki('hai', true)}</div><div class="say"><p>${S.profile && S.profile.name ? `<b>${esc(t('hi', {n: S.profile.name.split(' ')[0]}))}</b> ` : ''}${esc(!nDone && !Object.keys(S.quiz).length ? t('k_new') : up ? t('k_back', {x: upName}) : t('k_all'))}</p>${up ? `<a class="btn" href="#${up.kind === 'lesson' ? `lesson-${up.m}-${up.i}` : `quiz-${up.m}`}">${nDone ? t('cont') : t('start')}</a>` : '<a class="btn" href="#practice">' + t('nav_practice') + '</a>'}</div></div>
 ${dqTiles()}
 <div class="card set"><h3>${t('code_lang')}</h3><div class="seg full" role="group" aria-label="${t('code_lang')}">${['cpp', 'java', 'py'].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${LANG[l]}</button>`).join('')}</div>
-<h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', 'mat', 'fdn', 'dip', 'deg'].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}">${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
-<p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${t('route_q', {n: Object.values(RQ[S.route] || {}).reduce((k, v) => k + v.length, 0)})} ${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
+<h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', ...RK].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}">${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
+<p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${(n => n ? t('route_q', {n}) + ' ' : '')(Object.values(RQ[S.route] || {}).reduce((k, v) => k + v.length, 0))}${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
 <div class="card stt"><div class="bar" role="img" aria-label="${nDone}/${TOTAL}"><i style="width:${Math.round(nDone / TOTAL * 100)}%"></i></div><ul class="stl"><li><span>${t('st_lessons')}</span><b>${nDone}/${TOTAL}</b></li><li><span>${t('st_quiz')}</span><b>${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}</b></li><li><span>${t('st_solved')}</span><b>${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}</b></li></ul><p class="small">${t('saved_local')}</p></div>`;
   $('#path').innerHTML = MODULES.map((m, u) => {
     if (core && !core.includes(m.id)) return ''; // a route shows only its own units
@@ -1064,7 +1067,7 @@ function renderTools() {
   $('#term-q').addEventListener('input', e => renderTerms(e.target.value));
 }
 function renderSyllabus() {
-  $('#routes4').innerHTML = ['mat', 'fdn', 'dip', 'deg'].map(k => `<article class="card rcard"><h2>${t('r_' + k)}</h2><p>${t('rc_' + k)}</p><dl><dt>${t('dl_lang')}</dt><dd>${t('rl_' + k)}</dd><dt>${t('dl_core')}</dt><dd>${t('rcore_' + k)}</dd></dl><button class="btn ghost" data-route="${k}" data-go="1">${t('use_route')}</button></article>`).join('');
+  $('#routes4').innerHTML = RK.map(k => `<article class="card rcard"><h2>${t('r_' + k)}</h2><p>${t('rc_' + k)}</p><dl><dt>${t('dl_lang')}</dt><dd>${t('rl_' + k)}</dd><dt>${t('dl_core')}</dt><dd>${t('rcore_' + k)}</dd></dl><button class="btn ghost" data-route="${k}" data-go="1">${t('use_route')}</button></article>`).join('');
   $('#courses').innerHTML = COURSES.map(c => `<article class="card course"><p class="inst">${esc(cBM('inst', c.inst))} · ${esc(cBM('levels', c.level))}</p><h3>${esc(c.code)} · ${esc(c.name)}</h3><p><b>${t('lang_label')}</b> ${esc(cBM('langs', c.lang))}</p><ul>${c.topics.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${c.next ? `<p>${esc(cBM('notes', c.next))}</p>` : ''}<p class="pl">${t('prep')}</p><div class="mchips">${c.prep.map(id => `<a class="mchip" href="#unit-${id}">${id} · ${esc(mTitle(MOD(id)))}</a>`).join('')}</div>${c.gap ? `<p class="gap">${esc(cBM('notes', c.gap))}</p>` : ''}</article>`).join('');
   $('#srcs').innerHTML = SOURCES.map(([x, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(x)}</a></li>`).join('');
   $('#u20p').innerHTML = UNI_TOPICS.map(x => `<li><b>${esc(S.ui === 'bm' ? x.bm : x.en)}</b><small>${t('u20_by')} ${esc(x.by)}</small><div class="mchips">${x.units.map(id => `<a class="mchip" href="#unit-${id}">${id} · ${esc(mTitle(MOD(id)))}</a>`).join('')}</div></li>`).join('');
@@ -1121,6 +1124,7 @@ function setLang(l) {
 }
 function setRoute(k, go) {
   S.route = k;
+  if (S.profile) S.profile.route = k || 'all';
   if (go && ROUTES[k]) S.lang = ROUTES[k].lang;
   save();
   $$('.cb').forEach(fillCB);
@@ -1182,11 +1186,11 @@ const tEn = k => T.en[k]; // sign-in screens are always English
 const GATE = true; // sign-in required before the app shows (UI gate only; the lessons are still in the page source)
 let pulled = false; // the profile screen waits for the cloud copy, so a returning user on a new device is not asked again
 let profEdit = false; // opened from the profile page to change name or age
-const needProf = () => profEdit || (GATE && AUTH && pulled && !(S.profile && S.profile.name && S.profile.age));
+const needProf = () => profEdit || (GATE && AUTH && pulled && !(S.profile && S.profile.name && S.profile.age && S.profile.route));
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
   const g = $('#gate'), on = GATE && !AUTH, pf = needProf();
-  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { const P = S.profile || {}; if (P.age) profAge = +P.age; requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = P.name || ((AUTH && AUTH.email) || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); $('#prof-h').textContent = profEdit ? 'Edit your profile' : 'Set up your account'; $('#prof-go').textContent = profEdit ? 'Save' : 'Start learning'; $('#prof-x').textContent = profEdit ? 'Cancel' : 'Use another account'; $('#prof-n').focus(); }
+  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { const P = S.profile || {}; if (P.age) profAge = +P.age; requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = P.name || ((AUTH && AUTH.email) || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); $('#prof-h').textContent = profEdit ? 'Edit your profile' : 'Set up your account'; $('#prof-go').textContent = profEdit ? 'Save' : 'Start learning'; $('#prof-x').textContent = profEdit ? 'Cancel' : 'Use another account'; profRoute = P.route || ''; $('#prof-r').innerHTML = ['all', ...RK].map(k => `<button type="button" class="chip" data-pr="${k}" aria-pressed="${profRoute === k}">${t(k === 'all' ? 'r_all' : 'r_' + k)}</button>`).join(''); $('#prof-n').focus(); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
@@ -1210,12 +1214,17 @@ $('#prof-a').addEventListener('keydown', e => {
   if (d) { e.preventDefault(); ageSet(profAge + d, true); } else if (e.key === 'Home') { e.preventDefault(); ageSet(AGE0, true); } else if (e.key === 'End') { e.preventDefault(); ageSet(AGE1, true); }
 });
 $('#prof-a').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('#prof-a').scrollLeft += e.deltaY; } }, {passive: false});
+let profRoute = '';
+$('#prof-r').addEventListener('click', e => { const b = e.target.closest('[data-pr]'); if (!b) return; profRoute = b.dataset.pr; $$('#prof-r [data-pr]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 $('#prof-f').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('#prof-n').value.replace(/\s+/g, ' ').trim(), age = String(profAge);
   if (name.length < 2) { $('#prof-m').textContent = 'Please enter your name.'; $('#prof-n').focus(); return; }
+  if (!profRoute) { $('#prof-m').textContent = 'Please choose where you are studying.'; $('#prof-r button').focus(); return; }
     $('#prof-m').textContent = '';
-  S.profile = {name: name.slice(0, 40), age}; save(); push.flush();
+  S.profile = {name: name.slice(0, 40), age, route: profRoute};
+  S.route = profRoute === 'all' ? '' : profRoute; if (ROUTES[S.route]) S.lang = ROUTES[S.route].lang;
+  save(); push.flush();
   profEdit = false; accUI(); route();
 });
 const accOpen = () => {
