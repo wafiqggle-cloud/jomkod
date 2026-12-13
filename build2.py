@@ -12,6 +12,7 @@ if arg("--pyodide"):
 if "--test" in sys.argv:
     app = app.replace("booted = true;\n}", "booted = true;\nwindow.__jk = {ses: () => SES, lessonSteps, MODULES, S, orderOK, indep, lineInfo, sfx, SFX, audio: () => ({AC, master})};\n}")
     app = app.replace("const GATE = true;", "const GATE = false;")
+    app = app.replace("const SEQ = true;", "const SEQ = false;")  # the UI test opens lessons out of order
     assert "__jk" in app
 if "--localfonts" in sys.argv:  # test builds: same fonts, served from node_modules so the layout matches what Google serves
     import re as _re
