@@ -10,6 +10,9 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'jomkod-v1';
 const S = {sfx: true, music: false, ui: 'bm', lang: 'cpp', route: '', lock: 0, done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, pf: 'All', py: null};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked: progress lasts this visit */ }
+// the UTP route was removed: anyone on it picks a route again in the profile form
+const dropUtp = () => { if (S.route === 'utp') S.route = ''; if (S.profile && S.profile.route === 'utp') delete S.profile.route; };
+dropUtp();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } push(); };
 // --- account: Supabase email link, plain fetch (no library). Progress rows are protected by RLS on the server.
 const SB = 'https://zwzkpyqyoxzerpubenee.supabase.co', SBK = 'sb_publishable_uWplUwMup5PgpT5X5M1DRg_x_IYxnpr', AK = 'jomkod-auth';
@@ -55,6 +58,7 @@ async function pull() {
       if (r.profile && r.profile.route && S.profile && !S.profile.route) S.profile.route = r.profile.route;
       Object.keys(r.solved || {}).forEach(k => { if (r.solved[k] && !S.solved[k]) S.solved[k] = 1; });
     }
+    dropUtp();
     if (S.profile && S.profile.route) S.route = S.profile.route === 'all' ? '' : S.profile.route;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
     push();
@@ -167,8 +171,8 @@ document.addEventListener('pointerdown', e => {
 /* ---------- words and content in the chosen language ---------- */
 const t = (k, v) => { let s = (T[S.ui] || T.en)[k] ?? T.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 const LANG = {cpp: 'C++', java: 'Java', py: 'Python', pseudo: 'Pseudocode', html: 'HTML', css: 'CSS'};
-const ROUTES = {mat: {lang: 'java', core: [1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14]}, fdn: {lang: 'py', core: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]}, dip: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 10, 13]}, deg: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 9, 15]}, utp: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 15]}};
-const RK = ['mat', 'fdn', 'dip', 'deg', 'utp'];
+const ROUTES = {mat: {lang: 'java', core: [1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14]}, fdn: {lang: 'py', core: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]}, dip: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 10, 13]}, deg: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 9, 15]}};
+const RK = ['mat', 'fdn', 'dip', 'deg'];
 const LV = () => Math.max(1, Math.floor((S.xp || 0) / 100)), ROUTE_LV = 5; // 100 XP a level
 const routeLocked = () => SEQ && !!(S.profile && S.profile.route) && (S.xp || 0) < ROUTE_LV * 100; // off in the test build with SEQ
 // unit colours: navy, teal, terracotta, ochre (face, edge, lighter text colour for the dark theme)
