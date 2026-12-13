@@ -241,9 +241,16 @@ textarea{resize:vertical;line-height:1.55;tab-size:4}
 .mchips{display:flex;flex-wrap:wrap;gap:6px}
 .mchip{font-size:14px;font-weight:600;padding:4px 10px;border-radius:10px;border:2px solid var(--blue);color:var(--blue-t);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .mchip:hover{background:var(--blue-l)}
+.u20p{list-style:none;counter-reset:u;margin:12px 0 32px;padding:0;display:grid;gap:0;max-width:760px}
+.u20p li{counter-increment:u;display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.u20p li::before{content:counter(u);grid-row:1/4;font:600 15px var(--mono);color:var(--mut);padding-top:2px}
+.u20p b{font-weight:600;color:var(--ink2)}.u20p small{font-size:13px;color:var(--mut)}
+.u20t td:first-child{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+.u20t .st{white-space:nowrap;font-size:13px}.u20t .st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px;background:var(--c)}
+.st-full{--c:var(--green)}.st-name{--c:var(--blue-t)}.st-unv{--c:var(--gold-d)}.st-none{--c:var(--line)}
 .srcs{font-size:14px;padding-left:1.2em;max-width:80ch}.srcs li{margin:6px 0;overflow-wrap:anywhere}
 </style>
-<section id="v-syllabus" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="s_title"></h1><p class="lede" data-t="s_lede"></p><div class="routes4" id="routes4"></div><h2 data-t="course_by"></h2><p class="small" data-t="topics_note"></p><div class="courses" id="courses"></div><h2 data-t="sources"></h2><ul class="srcs" id="srcs"></ul><p class="small" data-t="s_note"></p></div></section>
+<section id="v-syllabus" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="s_title"></h1><p class="lede" data-t="s_lede"></p><div class="routes4" id="routes4"></div><h2 data-t="u20_h"></h2><p class="lede" data-t="u20_lede"></p><h3 data-t="u20_path"></h3><ol class="u20p" id="u20p"></ol><h3 data-t="u20_list"></h3><div class="tw"><table class="u20t stack" id="u20t"></table></div><p class="small" data-t="u20_note"></p><h2 data-t="course_by"></h2><p class="small" data-t="topics_note"></p><div class="courses" id="courses"></div><h2 data-t="sources"></h2><ul class="srcs" id="srcs"></ul><p class="small" data-t="s_note"></p></div></section>
 <section id="v-admin" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="ad_title"></h1><div id="ad"></div></div></section>
 <section id="v-profile" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="pr_title"></h1><div id="pr"></div></div></section>
 </main>
@@ -3229,6 +3236,45 @@ const SOURCES = [
   ["Taylor's Foundation in Computing", 'https://college.taylors.edu.my/en/study/explore-all-programmes/school-of-pre-university-studies/foundation/foundation-in-computing.html'],
 ];
 
+/* General university syllabus: the first-year programming course at the top 20 Malaysian universities (QS World University Rankings 2026, local institutions only).
+   st: 'full' official page with topics or synopsis, 'name' official page with the course name only, 'unv' third-party or old copy only, 'none' no source could be read.
+   Checked December 2026. */
+const UNI20 = [
+  { q: '58', u: 'Universiti Malaya (UM)', c: 'WIX1002 Fundamentals of Programming', st: 'full', src: 'https://fsktm.um.edu.my/fsktm/doc/undergraduate/UGHB-BI-2122.pdf' },
+  { q: '126', u: 'Universiti Kebangsaan Malaysia (UKM)', c: '', st: 'none', src: '' },
+  { q: '134', u: 'Universiti Putra Malaysia (UPM)', c: '', st: 'none', src: '' },
+  { q: '134', u: 'Universiti Sains Malaysia (USM)', c: 'CPT111 Principles of Programming', st: 'name', src: 'https://cs.usm.my/images/Pdf/Senarai%20Penawaran%20Kursus%20Sidang%202025-26v8-25Aug25v8-ug.pdf' },
+  { q: '153', u: 'Universiti Teknologi Malaysia (UTM)', c: 'SECJ1013 Programming Technique I (C++)', st: 'full', src: 'https://comp.utm.my/wp-content/uploads/filebase/academic_resource/SECVH-Student%20Guidebook_Undergraduate%2025-26%20Sem1.pdf' },
+  { q: '251', u: 'Universiti Teknologi PETRONAS (UTP)', c: 'TEB1013 Structured Programming', st: 'unv', src: 'https://eduadvisor.my/university/universiti-teknologi-petronas-utp/bachelor-computer-science-hons' },
+  { q: '253', u: "Taylor's University", c: 'Object Oriented Programming', st: 'name', src: 'https://university.taylors.edu.my/en/study/undergraduate/computing/bachelor-computer-science-hons.html' },
+  { q: '269', u: 'UCSI University', c: 'Introduction to Programming', st: 'unv', src: 'https://eduadvisor.my/university/ucsi-university/bachelor-computer-science-honours' },
+  { q: '410', u: 'Sunway University', c: 'Programming Principles', st: 'name', src: 'https://sunwayuniversity.edu.my/tech/bsc-comp-sc' },
+  { q: '491', u: 'Universiti Utara Malaysia (UUM)', c: 'STIAK1013 Programming I', st: 'unv', src: 'https://learning5.uum.edu.my/ss2425/course/info.php?id=3412' },
+  { q: '509', u: 'INTI International University', c: 'Programming Techniques', st: 'name', src: 'https://newinti.edu.my/?p=139' },
+  { q: '542', u: 'Universiti Teknologi MARA (UiTM)', c: 'CSC402 Programming I', st: 'full', src: 'https://aims.uitm.edu.my/index.cfm/page/module/moduleId/151705' },
+  { q: '551', u: 'Universiti Tenaga Nasional (UNITEN)', c: 'Programming 1', st: 'unv', src: 'https://uniten.edu.my/programme/undergraduate/bachelor-in-software-engineering-honours/' },
+  { q: '597', u: 'Asia Pacific University (APU)', c: 'Introduction to C Programming', st: 'unv', src: 'https://www.easyuni.my/en/malaysia/asia-pacific-university-of-technology-and-innovation-apu-8/bsc-hons-in-computer-science-272072' },
+  { q: '597', u: 'Management and Science University (MSU)', c: 'Principles of Programming', st: 'name', src: 'https://www.msu.edu.my/faculty-information-sciences-engineering/bachelor-computer-science.php' },
+  { q: '609', u: 'Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)', c: 'Problem Solving → Programming Techniques', st: 'name', src: 'https://fk.umpsa.edu.my/index.php/academic/undergraduate/ug-program/bcs' },
+  { q: '613', u: 'International Islamic University Malaysia (IIUM)', c: 'CSC 1100 Elements of Programming (C++)', st: 'unv', src: 'https://www.slideshare.net/muhammadzawawi1/csc1100-elements-of-programming-revised-july-2014-120lh2student' },
+  { q: '638', u: 'Lincoln University College', c: 'BCSNT 6013 Principles of Programming', st: 'name', src: 'https://www.lincoln.edu.my/?p=1363' },
+  { q: '731–740', u: 'SEGi University', c: 'Programming Fundamentals', st: 'name', src: 'https://university.segi.edu.my/?p=28461' },
+  { q: '791–800', u: 'Universiti Tunku Abdul Rahman (UTAR)', c: 'Programming Concepts and Practices', st: 'name', src: 'https://study.utar.edu.my/programme-structure-computer-science.php' },
+];
+
+/* The common first-year path these courses share. by: universities whose official topics or synopsis name it. */
+const UNI_TOPICS = [
+  { en: 'Problem solving: algorithms, pseudocode and flowcharts', bm: 'Penyelesaian masalah: algoritma, pseudokod dan carta alir', by: 'UM, UTM, UiTM, UMPSA', units: [2] },
+  { en: 'Program basics: data types, variables, operators, input and output', bm: 'Asas atur cara: jenis data, pemboleh ubah, operator, input dan output', by: 'UM, UTM', units: [3] },
+  { en: 'Selection: if and switch', bm: 'Pilihan: if dan switch', by: 'UM, UTM', units: [4] },
+  { en: 'Repetition: for, while and do-while', bm: 'Ulangan: for, while dan do-while', by: 'UM, UTM', units: [5] },
+  { en: 'Functions', bm: 'Fungsi', by: 'UM, UTM', units: [6] },
+  { en: 'Arrays and strings', bm: 'Tatasusunan dan rentetan', by: 'UM, UTM', units: [7] },
+  { en: 'Text files, pointers and structures', bm: 'Fail teks, penunjuk dan struktur', by: 'UM, UTM', units: [15] },
+  { en: 'Object-oriented programming, usually the second programming course in year 1', bm: 'Pengaturcaraan berorientasikan objek, biasanya kursus pengaturcaraan kedua dalam tahun 1', by: "UM, UTM, Taylor's, Sunway, INTI, MSU, UMPSA, Lincoln", units: [8] },
+  { en: 'Year-1 companions: computer organisation, discrete maths, databases, systems analysis, networking', bm: 'Kursus tahun 1 lain: organisasi komputer, matematik diskret, pangkalan data, analisis sistem, rangkaian', by: "Taylor's, Sunway, INTI, MSU, UTAR, SEGi", units: [1, 9, 13, 14, 11] },
+];
+
 // Units 11-15: syllabus topics beyond programming basics (SC015, UTM SECJ1013, UM WIX1002). Generated by tools/gen_units.py.
 MODULES.push(
 {
@@ -4047,7 +4093,7 @@ bm: {
   s_title: 'Silibus mana yang anda tuju?', s_lede: 'Tempat anda belajar menentukan bahasa pengaturcaraan pertama yang anda temui. Pilih laluan untuk menandakan unit teras, kemudian semak kad kursus di bawah. Topik diambil daripada rangka kursus dan halaman program yang diterbitkan.',
   rc_mat: 'Biasanya setahun di bawah KPM. Sains Komputer ialah subjek aliran sains: SC015 pada semester 1 dan SC025 pada semester 2.', rc_fdn: 'Kira-kira setahun di IPTA atau IPTS. Jangka asas pengkomputeran, Introduction to Programming dan pembangunan web.', rc_dip: 'Kira-kira tiga tahun. CSC128 UiTM mengajar penyelesaian masalah dalam C++; Diploma IT UniKL beralih ke Java dan PHP.', rc_deg: 'Ijazah IPTA dan IPTS bermula dengan kursus pengaturcaraan dalam C++ (UTM) atau Java (UM), kemudian OOP dan struktur data.',
   rl_mat: 'Java', rl_fdn: 'Selalunya Python', rl_dip: 'C++ atau Java', rl_deg: 'C++ atau Java', rcore_mat: 'Unit 1–7, 9 dan 11–14', rcore_fdn: 'Unit 1–7, 10, 11 dan 12', rcore_dip: 'Unit 1–8, 10 dan 13', rcore_deg: 'Unit 1–9 dan 15',
-  dl_lang: 'Bahasa', dl_core: 'Unit teras', use_route: 'Guna laluan ini', course_by: 'Kursus demi kursus', lang_label: 'Bahasa:', prep: 'Sediakan diri dengan unit ini', sources: 'Sumber',
+  dl_lang: 'Bahasa', dl_core: 'Unit teras', use_route: 'Guna laluan ini', u20_h: 'Silibus umum universiti', u20_lede: 'Kursus pengaturcaraan pertama di 20 universiti tempatan teratas (QS World University Rankings 2026) mengikut laluan yang hampir sama. Ini laluan umum tu, dengan unit JomKod untuk setiap topik.', u20_path: 'Laluan umum tahun 1', u20_by: 'Disebut oleh:', u20_list: '20 universiti dan kursus pertamanya', u20_rank: 'QS', u20_uni: 'Universiti', u20_course: 'Kursus pengaturcaraan pertama', u20_status: 'Status', u20_none: 'Tiada data', st_full: 'Rasmi, ada topik', st_name: 'Rasmi, nama sahaja', st_unv: 'Belum disahkan', st_none: 'Tiada sumber', u20_src: 'sumber', u20_note: 'Disemak Disember 2026. "Rasmi" bermaksud diambil daripada laman atau dokumen universiti itu sendiri. "Belum disahkan" bermaksud hanya ditemui di laman pihak ketiga atau salinan lama. Bagi UKM dan UPM, tiada sumber yang dapat dibaca. Kebanyakan universiti tidak menyatakan bahasa pengaturcaraan di laman rasmi; yang ada ialah C++ (UTM, UiTM, IIUM).', course_by: 'Kursus demi kursus', lang_label: 'Bahasa:', prep: 'Sediakan diri dengan unit ini', sources: 'Sumber',
   s_note: 'Kod kursus, topik dan bahasa berubah antara pengambilan. Sentiasa semak rangka kursus yang anda terima semasa mendaftar. UiTM, UTM dan UM disemak dengan laman atau buku panduan rasmi universiti. UiTM hanya menyenaraikan hasil pembelajaran, jadi butiran topiknya lebih halus daripada laman rasmi. Bahasa Java bagi UM tidak dinyatakan dalam sinopsis rasmi. Matrikulasi dan UniKL belum disahkan dengan dokumen rasmi.', topics_note: 'Topik ditulis seperti dalam rangka kursus rasmi.',
   f_desc: 'Persediaan kod untuk pelajar lepasan SPM yang menuju Sains Komputer: Matrikulasi, Asasi, Diploma dan ijazah tahun 1.', f_note: 'Pelajaran mengikut topik dalam rangka kursus yang diterbitkan untuk Matrikulasi KPM, UiTM, UTM, UM dan UniKL (lihat Silibus). Kemajuan anda disimpan dalam pelayar ini sahaja.',
 },
@@ -4090,7 +4136,7 @@ en: {
   s_title: 'Which syllabus are you heading into?', s_lede: 'Where you study decides which programming language you meet first. Choose your route to mark its core units, then check the course cards below. Topics come from published course outlines and programme pages.',
   rc_mat: 'Usually one year with KPM. Computer Science is a science-stream subject: SC015 in semester 1 and SC025 in semester 2.', rc_fdn: 'About one year at an IPTA or IPTS. Expect computing basics, Introduction to Programming and web development.', rc_dip: "About three years. UiTM's CSC128 teaches problem solving in C++; UniKL's Diploma in IT moves on to Java and PHP.", rc_deg: 'IPTA and IPTS degrees open with a programming course in C++ (UTM) or Java (UM), then object-oriented programming and data structures.',
   rl_mat: 'Java', rl_fdn: 'Often Python', rl_dip: 'C++ or Java', rl_deg: 'C++ or Java', rcore_mat: 'Units 1–7, 9 and 11–14', rcore_fdn: 'Units 1–7, 10, 11 and 12', rcore_dip: 'Units 1–8, 10 and 13', rcore_deg: 'Units 1–9 and 15',
-  dl_lang: 'Language', dl_core: 'Core units', use_route: 'Use this route', course_by: 'Course by course', lang_label: 'Language:', prep: 'Prepare with these units', sources: 'Sources',
+  dl_lang: 'Language', dl_core: 'Core units', use_route: 'Use this route', u20_h: 'General university syllabus', u20_lede: 'The first programming course at the top 20 local universities (QS World University Rankings 2026) follows much the same path. This is that common path, with the JomKod unit for each topic.', u20_path: 'The common year-1 path', u20_by: 'Named by:', u20_list: '20 universities and their first course', u20_rank: 'QS', u20_uni: 'University', u20_course: 'First programming course', u20_status: 'Status', u20_none: 'No data', st_full: 'Official, with topics', st_name: 'Official, name only', st_unv: 'Not confirmed', st_none: 'No source', u20_src: 'source', u20_note: 'Checked December 2026. "Official" means taken from the university\'s own page or document. "Not confirmed" means found only on a third-party site or an old copy. For UKM and UPM no source could be read. Most universities do not name the programming language on their official pages; where they do, it is C++ (UTM, UiTM, IIUM).', course_by: 'Course by course', lang_label: 'Language:', prep: 'Prepare with these units', sources: 'Sources',
   s_note: 'Course codes, topics and languages change between intakes. Always check the course outline you receive when you register. UiTM, UTM and UM were checked against official university pages or guidebooks. UiTM lists only learning outcomes, so its topic detail is finer than the official page. Java for UM is not stated in the official synopsis. Matriculation and UniKL are not yet confirmed against official documents.', topics_note: '',
   f_desc: 'Coding prep for post-SPM Computer Science students: Matriculation, Foundation, Diploma and degree year 1.', f_note: 'Lessons follow the topics in published course outlines for KPM Matriculation, UiTM, UTM, UM and UniKL (see Syllabus). Your progress is saved in this browser only.',
 },
@@ -5732,6 +5778,8 @@ function renderSyllabus() {
   $('#routes4').innerHTML = ['mat', 'fdn', 'dip', 'deg'].map(k => `<article class="card rcard"><h2>${t('r_' + k)}</h2><p>${t('rc_' + k)}</p><dl><dt>${t('dl_lang')}</dt><dd>${t('rl_' + k)}</dd><dt>${t('dl_core')}</dt><dd>${t('rcore_' + k)}</dd></dl><button class="btn ghost" data-route="${k}" data-go="1">${t('use_route')}</button></article>`).join('');
   $('#courses').innerHTML = COURSES.map(c => `<article class="card course"><p class="inst">${esc(cBM('inst', c.inst))} · ${esc(cBM('levels', c.level))}</p><h3>${esc(c.code)} · ${esc(c.name)}</h3><p><b>${t('lang_label')}</b> ${esc(cBM('langs', c.lang))}</p><ul>${c.topics.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${c.next ? `<p>${esc(cBM('notes', c.next))}</p>` : ''}<p class="pl">${t('prep')}</p><div class="mchips">${c.prep.map(id => `<a class="mchip" href="#unit-${id}">${id} · ${esc(mTitle(MOD(id)))}</a>`).join('')}</div>${c.gap ? `<p class="gap">${esc(cBM('notes', c.gap))}</p>` : ''}</article>`).join('');
   $('#srcs').innerHTML = SOURCES.map(([x, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(x)}</a></li>`).join('');
+  $('#u20p').innerHTML = UNI_TOPICS.map(x => `<li><b>${esc(S.ui === 'bm' ? x.bm : x.en)}</b><small>${t('u20_by')} ${esc(x.by)}</small><div class="mchips">${x.units.map(id => `<a class="mchip" href="#unit-${id}">${id} · ${esc(mTitle(MOD(id)))}</a>`).join('')}</div></li>`).join('');
+  $('#u20t').innerHTML = `<thead><tr><th>${t('u20_rank')}</th><th>${t('u20_uni')}</th><th>${t('u20_course')}</th><th>${t('u20_status')}</th><th>${t('sources')}</th></tr></thead><tbody>${UNI20.map(x => `<tr><td data-l="${t('u20_rank')}">${esc(x.q)}</td><td data-l="${t('u20_uni')}">${esc(x.u)}</td><td data-l="${t('u20_course')}">${esc(x.c || t('u20_none'))}</td><td data-l="${t('u20_status')}"><span class="st st-${x.st}">${t('st_' + x.st)}</span></td><td data-l="${t('sources')}">${x.src ? `<a href="${esc(x.src)}" rel="noopener">${t('u20_src')}</a>` : '–'}</td></tr>`).join('')}</tbody>`;
 }
 
 // admin: the list comes from a server function that only answers the admin account; anyone else gets an error and never sees the tab

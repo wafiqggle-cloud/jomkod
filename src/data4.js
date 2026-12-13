@@ -102,3 +102,42 @@ const SOURCES = [
   ['UniKL ISB10103 Principles of Computer Programming', 'https://ir.unikl.edu.my/jspui/handle/123456789/19786'],
   ["Taylor's Foundation in Computing", 'https://college.taylors.edu.my/en/study/explore-all-programmes/school-of-pre-university-studies/foundation/foundation-in-computing.html'],
 ];
+
+/* General university syllabus: the first-year programming course at the top 20 Malaysian universities (QS World University Rankings 2026, local institutions only).
+   st: 'full' official page with topics or synopsis, 'name' official page with the course name only, 'unv' third-party or old copy only, 'none' no source could be read.
+   Checked December 2026. */
+const UNI20 = [
+  { q: '58', u: 'Universiti Malaya (UM)', c: 'WIX1002 Fundamentals of Programming', st: 'full', src: 'https://fsktm.um.edu.my/fsktm/doc/undergraduate/UGHB-BI-2122.pdf' },
+  { q: '126', u: 'Universiti Kebangsaan Malaysia (UKM)', c: '', st: 'none', src: '' },
+  { q: '134', u: 'Universiti Putra Malaysia (UPM)', c: '', st: 'none', src: '' },
+  { q: '134', u: 'Universiti Sains Malaysia (USM)', c: 'CPT111 Principles of Programming', st: 'name', src: 'https://cs.usm.my/images/Pdf/Senarai%20Penawaran%20Kursus%20Sidang%202025-26v8-25Aug25v8-ug.pdf' },
+  { q: '153', u: 'Universiti Teknologi Malaysia (UTM)', c: 'SECJ1013 Programming Technique I (C++)', st: 'full', src: 'https://comp.utm.my/wp-content/uploads/filebase/academic_resource/SECVH-Student%20Guidebook_Undergraduate%2025-26%20Sem1.pdf' },
+  { q: '251', u: 'Universiti Teknologi PETRONAS (UTP)', c: 'TEB1013 Structured Programming', st: 'unv', src: 'https://eduadvisor.my/university/universiti-teknologi-petronas-utp/bachelor-computer-science-hons' },
+  { q: '253', u: "Taylor's University", c: 'Object Oriented Programming', st: 'name', src: 'https://university.taylors.edu.my/en/study/undergraduate/computing/bachelor-computer-science-hons.html' },
+  { q: '269', u: 'UCSI University', c: 'Introduction to Programming', st: 'unv', src: 'https://eduadvisor.my/university/ucsi-university/bachelor-computer-science-honours' },
+  { q: '410', u: 'Sunway University', c: 'Programming Principles', st: 'name', src: 'https://sunwayuniversity.edu.my/tech/bsc-comp-sc' },
+  { q: '491', u: 'Universiti Utara Malaysia (UUM)', c: 'STIAK1013 Programming I', st: 'unv', src: 'https://learning5.uum.edu.my/ss2425/course/info.php?id=3412' },
+  { q: '509', u: 'INTI International University', c: 'Programming Techniques', st: 'name', src: 'https://newinti.edu.my/?p=139' },
+  { q: '542', u: 'Universiti Teknologi MARA (UiTM)', c: 'CSC402 Programming I', st: 'full', src: 'https://aims.uitm.edu.my/index.cfm/page/module/moduleId/151705' },
+  { q: '551', u: 'Universiti Tenaga Nasional (UNITEN)', c: 'Programming 1', st: 'unv', src: 'https://uniten.edu.my/programme/undergraduate/bachelor-in-software-engineering-honours/' },
+  { q: '597', u: 'Asia Pacific University (APU)', c: 'Introduction to C Programming', st: 'unv', src: 'https://www.easyuni.my/en/malaysia/asia-pacific-university-of-technology-and-innovation-apu-8/bsc-hons-in-computer-science-272072' },
+  { q: '597', u: 'Management and Science University (MSU)', c: 'Principles of Programming', st: 'name', src: 'https://www.msu.edu.my/faculty-information-sciences-engineering/bachelor-computer-science.php' },
+  { q: '609', u: 'Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)', c: 'Problem Solving → Programming Techniques', st: 'name', src: 'https://fk.umpsa.edu.my/index.php/academic/undergraduate/ug-program/bcs' },
+  { q: '613', u: 'International Islamic University Malaysia (IIUM)', c: 'CSC 1100 Elements of Programming (C++)', st: 'unv', src: 'https://www.slideshare.net/muhammadzawawi1/csc1100-elements-of-programming-revised-july-2014-120lh2student' },
+  { q: '638', u: 'Lincoln University College', c: 'BCSNT 6013 Principles of Programming', st: 'name', src: 'https://www.lincoln.edu.my/?p=1363' },
+  { q: '731–740', u: 'SEGi University', c: 'Programming Fundamentals', st: 'name', src: 'https://university.segi.edu.my/?p=28461' },
+  { q: '791–800', u: 'Universiti Tunku Abdul Rahman (UTAR)', c: 'Programming Concepts and Practices', st: 'name', src: 'https://study.utar.edu.my/programme-structure-computer-science.php' },
+];
+
+/* The common first-year path these courses share. by: universities whose official topics or synopsis name it. */
+const UNI_TOPICS = [
+  { en: 'Problem solving: algorithms, pseudocode and flowcharts', bm: 'Penyelesaian masalah: algoritma, pseudokod dan carta alir', by: 'UM, UTM, UiTM, UMPSA', units: [2] },
+  { en: 'Program basics: data types, variables, operators, input and output', bm: 'Asas atur cara: jenis data, pemboleh ubah, operator, input dan output', by: 'UM, UTM', units: [3] },
+  { en: 'Selection: if and switch', bm: 'Pilihan: if dan switch', by: 'UM, UTM', units: [4] },
+  { en: 'Repetition: for, while and do-while', bm: 'Ulangan: for, while dan do-while', by: 'UM, UTM', units: [5] },
+  { en: 'Functions', bm: 'Fungsi', by: 'UM, UTM', units: [6] },
+  { en: 'Arrays and strings', bm: 'Tatasusunan dan rentetan', by: 'UM, UTM', units: [7] },
+  { en: 'Text files, pointers and structures', bm: 'Fail teks, penunjuk dan struktur', by: 'UM, UTM', units: [15] },
+  { en: 'Object-oriented programming, usually the second programming course in year 1', bm: 'Pengaturcaraan berorientasikan objek, biasanya kursus pengaturcaraan kedua dalam tahun 1', by: "UM, UTM, Taylor's, Sunway, INTI, MSU, UMPSA, Lincoln", units: [8] },
+  { en: 'Year-1 companions: computer organisation, discrete maths, databases, systems analysis, networking', bm: 'Kursus tahun 1 lain: organisasi komputer, matematik diskret, pangkalan data, analisis sistem, rangkaian', by: "Taylor's, Sunway, INTI, MSU, UTAR, SEGi", units: [1, 9, 13, 14, 11] },
+];
