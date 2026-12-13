@@ -983,7 +983,7 @@ ${dqTiles()}
       const done = it.kind === 'lesson' ? S.done[lid(m.id, it.i)] : passed(m.id);
       const cur = up && up.m === m.id && up.kind === it.kind && up.i === it.i, x = OFFS[k % OFFS.length];
       const name = it.kind === 'lesson' ? `${m.id}.${it.i} ${lTitle(m, it.i - 1)}` : `${t('unit_quiz')} ${m.id}`;
-      return `<div class="nrow" style="--x:${x}px">${cur ? `<span class="tip-start">${t('start')}</span>` : ''}<button class="node ${done ? 'done' : cur ? 'cur' : 'todo'}${it.kind === 'quiz' ? ' quiz' : ''}" data-pop="${it.kind}:${m.id}:${it.i}" aria-label="${esc(name)}" aria-expanded="false">${it.kind === 'quiz' ? ICON.trophy : done ? ICON.check : `<b>${it.i}</b>`}</button>${cur ? `<div class="kside ${x > 0 ? 'l' : 'r'}">${kiki('hai', true)}</div>` : ''}</div>`;
+      return `<div class="nrow" style="--x:${x}px">${cur ? `<span class="tip-start">${t('start')}</span>` : ''}<button class="node ${done ? 'done' : cur ? 'cur' : 'todo'}${it.kind === 'quiz' ? ' quiz' : ''}" data-pop="${it.kind}:${m.id}:${it.i}" aria-label="${esc(name)}" aria-expanded="false">${it.kind === 'quiz' ? ICON.trophy : done ? ICON.check : `<b>${it.i}</b>`}</button></div>`;
     }).join('')}</div></section>`;
   }).join('');
   wake($('#v-learn'));
