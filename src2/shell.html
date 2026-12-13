@@ -241,9 +241,16 @@ textarea{resize:vertical;line-height:1.55;tab-size:4}
 .mchips{display:flex;flex-wrap:wrap;gap:6px}
 .mchip{font-size:14px;font-weight:600;padding:4px 10px;border-radius:10px;border:2px solid var(--blue);color:var(--blue-t);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .mchip:hover{background:var(--blue-l)}
+.u20p{list-style:none;counter-reset:u;margin:12px 0 32px;padding:0;display:grid;gap:0;max-width:760px}
+.u20p li{counter-increment:u;display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.u20p li::before{content:counter(u);grid-row:1/4;font:600 15px var(--mono);color:var(--mut);padding-top:2px}
+.u20p b{font-weight:600;color:var(--ink2)}.u20p small{font-size:13px;color:var(--mut)}
+.u20t td:first-child{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+.u20t .st{white-space:nowrap;font-size:13px}.u20t .st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px;background:var(--c)}
+.st-full{--c:var(--green)}.st-name{--c:var(--blue-t)}.st-unv{--c:var(--gold-d)}.st-none{--c:var(--line)}
 .srcs{font-size:14px;padding-left:1.2em;max-width:80ch}.srcs li{margin:6px 0;overflow-wrap:anywhere}
 </style>
-<section id="v-syllabus" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="s_title"></h1><p class="lede" data-t="s_lede"></p><div class="routes4" id="routes4"></div><h2 data-t="course_by"></h2><p class="small" data-t="topics_note"></p><div class="courses" id="courses"></div><h2 data-t="sources"></h2><ul class="srcs" id="srcs"></ul><p class="small" data-t="s_note"></p></div></section>
+<section id="v-syllabus" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="s_title"></h1><p class="lede" data-t="s_lede"></p><div class="routes4" id="routes4"></div><h2 data-t="u20_h"></h2><p class="lede" data-t="u20_lede"></p><h3 data-t="u20_path"></h3><ol class="u20p" id="u20p"></ol><h3 data-t="u20_list"></h3><div class="tw"><table class="u20t stack" id="u20t"></table></div><p class="small" data-t="u20_note"></p><h2 data-t="course_by"></h2><p class="small" data-t="topics_note"></p><div class="courses" id="courses"></div><h2 data-t="sources"></h2><ul class="srcs" id="srcs"></ul><p class="small" data-t="s_note"></p></div></section>
 <section id="v-admin" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="ad_title"></h1><div id="ad"></div></div></section>
 <section id="v-profile" class="view" hidden><div class="page"><h1 tabindex="-1" data-t="pr_title"></h1><div id="pr"></div></div></section>
 </main>
