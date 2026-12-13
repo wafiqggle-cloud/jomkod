@@ -1226,5 +1226,17 @@ $('#acc-f').addEventListener('submit', async e => {
 applyT();
 route();
 if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); pulled = true; accUI(); await loadAdmin(); route(); stats(); })();
+// app-open intro: once per browser session; a tap, a key or the clip's end closes it
+let seen = true; try { seen = sessionStorage.getItem('intro'); sessionStorage.setItem('intro', 1); } catch (e) { /* storage blocked: skip it */ }
+if (!seen && !RM && !navigator.webdriver) {
+  const d = document.createElement('div'); d.className = 'intro'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = '<video src="assets/kiki-intro.mp4" muted playsinline autoplay></video>';
+  const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 300); removeEventListener('keydown', close); };
+  d.onclick = close; addEventListener('keydown', close);
+  const v = d.firstChild; v.muted = true; // the property, not just the attribute, is what lets phones autoplay
+  v.onended = v.onerror = () => setTimeout(close, 400);
+  document.body.append(d);
+  const pl = v.play(); if (pl) pl.catch(close); // autoplay refused (e.g. battery saver): skip rather than leave a blank screen
+}
 booted = true;
 }

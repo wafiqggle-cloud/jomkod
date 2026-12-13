@@ -214,6 +214,51 @@ face(2.50, "blink", "grin");
 face(2.58, "happy", "grin");
 """)
 
+# intro: Kiki drops in, then "types" the JomKod wordmark, squashing like a pressed key on each letter
+LETTERS = {
+    "J": ["XXXXX", "...X.", "...X.", "...X.", "...X.", "X..X.", ".XX.."],
+    "o": [".....", ".....", ".XXX.", "X...X", "X...X", "X...X", ".XXX."],
+    "m": [".....", ".....", "XX.X.", "X.X.X", "X.X.X", "X.X.X", "X...X"],
+    "K": ["X...X", "X..X.", "X.X..", "XX...", "X.X..", "X..X.", "X...X"],
+    "d": ["....X", "....X", ".XXXX", "X...X", "X...X", "X...X", ".XXXX"],
+}
+COL["B"] = "#26358F"
+WL, WT = 100, 44  # wordmark left/top; 6 letters at a 48px pitch, 8px cells
+word = "".join(
+    f'<svg id="intro-l{i}" class="fx" style="left:{WL + i * 48}px;top:{WT}px" width="40" height="56" viewBox="0 0 5 7" shape-rendering="crispEdges" aria-hidden="true">'
+    f'{grid([r.replace("X", "B" if i < 3 else "D") for r in LETTERS[ch]])}</svg>' for i, ch in enumerate("JomKod"))
+word += f'<div id="intro-caret" class="fx" style="left:{WL}px;top:{WT + 48}px;width:40px;height:8px;background:#1E2140"></div>'
+
+SCENES["intro"] = (3.0, word, """
+for (let i = 0; i < 6; i++) tl.set(P + "l" + i, { scale: 0, opacity: 0, transformOrigin: "50% 100%" }, 0);
+tl.set(P + "caret", { x: 0, opacity: 1 }, 0);
+tl.set(W, { y: -420 }, 0);
+tl.set(SH, { scaleX: 0.2, opacity: 0.3 }, 0);
+face(0, "open", "o");
+larm(0, 40, 0.01);
+rarm(0, -40, 0.01);
+go(0.05, 0.4, { y: 0 }, "power2.in");
+shadow(0.05, 0.4, 1);
+larm(0.40, 0, 0.2);
+rarm(0.40, 0, 0.2);
+land(0.45, 0.14);
+face(0.52, "happy", "grin");
+for (let i = 0; i < 6; i++) {
+  const t = 0.8 + i * 0.12;
+  go(t, 0.05, { scaleY: 0.93, scaleX: 1.04 }, "power1.out");
+  go(t + 0.05, 0.1, { scaleY: 1, scaleX: 1 }, "back.out(2)");
+  tl.fromTo(P + "l" + i, { scale: 0, opacity: 1, y: 6 }, { scale: 1, y: 0, duration: 0.14, ease: "back.out(3)" }, t);
+  tl.set(P + "caret", { x: (i + 1) * 48 }, t);
+}
+for (let i = 0; i < 6; i++) tl.set(P + "caret", { opacity: i % 2 ? 1 : 0 }, 1.6 + i * 0.25);
+rarm(1.55, -135, 0.22, "back.out(2)");
+for (let i = 0; i < 2; i++) { rarm(1.78 + i * 0.3, -105, 0.15, "sine.inOut"); rarm(1.93 + i * 0.3, -145, 0.15, "sine.inOut"); }
+rarm(2.40, 0, 0.3, "power2.inOut");
+face(2.45, "open", "smile");
+face(2.70, "blink", "smile");
+face(2.80, "open", "smile");
+""")
+
 def scene(name, dur, extra, js):
     return f"""<template>
 <style>{CSS}</style>
