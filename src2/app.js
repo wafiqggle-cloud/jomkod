@@ -984,8 +984,7 @@ function renderLearn() {
   $('#rail').innerHTML = `<div class="kcard"><div class="kbub">${kiki('hai', true)}</div><div class="say"><p>${S.profile && S.profile.name ? `<b>${esc(t('hi', {n: S.profile.name.split(' ')[0]}))}</b> ` : ''}${esc(!nDone && !Object.keys(S.quiz).length ? t('k_new') : up ? t('k_back', {x: upName}) : t('k_all'))}</p>${up ? `<a class="btn" href="#${up.kind === 'lesson' ? `lesson-${up.m}-${up.i}` : `quiz-${up.m}`}">${nDone ? t('cont') : t('start')}</a>` : '<a class="btn" href="#practice">' + t('nav_practice') + '</a>'}</div></div>
 ${dqTiles()}
 <div class="card set"><h3>${t('code_lang')}</h3><div class="seg full" role="group" aria-label="${t('code_lang')}">${['cpp', 'java', 'py'].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${LANG[l]}</button>`).join('')}</div>
-<h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', ...RK].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}"${routeLocked() && k !== S.route ? ' disabled' : ''}>${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
-${routeLocked() ? `<p class="rnote">${t('route_lock', {n: ROUTE_LV, x: S.xp || 0, need: ROUTE_LV * 100})}</p>` : ''}<p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${(n => n ? t('route_q', {n}) + ' ' : '')(Object.values(RQ[S.route] || {}).reduce((k, v) => k + v.length, 0))}${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
+<h3>${t('route')}</h3><p class="rnote"><b>${t(S.route ? 'r_' + S.route : 'r_all')}</b> · ${routeLocked() ? t('route_lock', {n: ROUTE_LV, x: S.xp || 0, need: ROUTE_LV * 100}) : `<a href="#profile">${t('route_prof')}</a>`}</p><p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${(n => n ? t('route_q', {n}) + ' ' : '')(Object.values(RQ[S.route] || {}).reduce((k, v) => k + v.length, 0))}${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
 <div class="card stt"><div class="bar" role="img" aria-label="${nDone}/${TOTAL}"><i style="width:${Math.round(nDone / TOTAL * 100)}%"></i></div><ul class="stl"><li><span>${t('st_lessons')}</span><b>${nDone}/${TOTAL}</b></li><li><span>${t('st_quiz')}</span><b>${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}</b></li><li><span>${t('st_solved')}</span><b>${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}</b></li></ul><p class="small">${t('saved_local')}</p></div>`;
   $('#path').innerHTML = MODULES.map((m, u) => {
     if (core && !core.includes(m.id)) return ''; // a route shows only its own units
@@ -1069,7 +1068,7 @@ function renderTools() {
   $('#term-q').addEventListener('input', e => renderTerms(e.target.value));
 }
 function renderSyllabus() {
-  $('#routes4').innerHTML = RK.map(k => `<article class="card rcard"><h2>${t('r_' + k)}</h2><p>${t('rc_' + k)}</p><dl><dt>${t('dl_lang')}</dt><dd>${t('rl_' + k)}</dd><dt>${t('dl_core')}</dt><dd>${t('rcore_' + k)}</dd></dl><button class="btn ghost" data-route="${k}" data-go="1"${routeLocked() && k !== S.route ? ' disabled' : ''}>${t('use_route')}</button></article>`).join('');
+  $('#routes4').innerHTML = RK.map(k => `<article class="card rcard"><h2>${t('r_' + k)}</h2><p>${t('rc_' + k)}</p><dl><dt>${t('dl_lang')}</dt><dd>${t('rl_' + k)}</dd><dt>${t('dl_core')}</dt><dd>${t('rcore_' + k)}</dd></dl></article>`).join('');
   $('#courses').innerHTML = COURSES.map(c => `<article class="card course"><p class="inst">${esc(cBM('inst', c.inst))} · ${esc(cBM('levels', c.level))}</p><h3>${esc(c.code)} · ${esc(c.name)}</h3><p><b>${t('lang_label')}</b> ${esc(cBM('langs', c.lang))}</p><ul>${c.topics.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${c.next ? `<p>${esc(cBM('notes', c.next))}</p>` : ''}<p class="pl">${t('prep')}</p><div class="mchips">${c.prep.map(id => `<a class="mchip" href="#unit-${id}">${id} · ${esc(mTitle(MOD(id)))}</a>`).join('')}</div>${c.gap ? `<p class="gap">${esc(cBM('notes', c.gap))}</p>` : ''}</article>`).join('');
   $('#srcs').innerHTML = SOURCES.map(([x, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(x)}</a></li>`).join('');
   $('#u20p').innerHTML = UNI_TOPICS.map(x => `<li><b>${esc(S.ui === 'bm' ? x.bm : x.en)}</b><small>${t('u20_by')} ${esc(x.by)}</small><div class="mchips">${x.units.map(id => `<a class="mchip" href="#unit-${id}">${id} · ${esc(mTitle(MOD(id)))}</a>`).join('')}</div></li>`).join('');
@@ -1124,15 +1123,6 @@ function setLang(l) {
   $$('[data-lang]').forEach(b => { if (b.closest('.seg')) b.setAttribute('aria-pressed', b.dataset.lang === l); });
   if (!$('#v-learn').hidden) renderLearn();
 }
-function setRoute(k, go) {
-  if (routeLocked() && (k || 'all') !== S.profile.route) return;
-  S.route = k;
-  if (S.profile) S.profile.route = k || 'all';
-  if (go && ROUTES[k]) S.lang = ROUTES[k].lang;
-  save();
-  $$('.cb').forEach(fillCB);
-  if (go) location.hash = 'learn'; else renderLearn();
-}
 const VIEWS = ['learn', 'practice', 'tools', 'syllabus', 'profile', 'admin'];
 let curView = '';
 function show(name) {
@@ -1171,7 +1161,6 @@ document.addEventListener('click', e => {
   else if (b.dataset.act === 'run') runBlock(cb, b);
   else if (b.dataset.act === 'open') { const d = CBM.get(+cb.dataset.cb); S.py = {code: d.code.py, in: stdinOf(runOf(d.opt, 'py'))}; save(); toolsOn = ''; closeSession(); location.hash = 'tool-python'; }
   else if (b.dataset.pop) togglePop(b);
-  else if ('route' in b.dataset) setRoute(b.dataset.route, b.dataset.go);
   else if (b.dataset.pf) { S.pf = b.dataset.pf; save(); renderPractice(); }
   else if (b.matches('.opt, .wchip, .chipc')) pick(b);
 });
