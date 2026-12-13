@@ -104,12 +104,12 @@ function tone(n, at, dur, type, vol, to) {
 let NB = null;
 const noiseBuf = () => NB || (NB = (() => { const b = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })());
 // filtered noise whose filter sweeps from f0 to f1: clicks, swooshes, thuds
-function noise(at, dur, type, f0, f1, vol, q) {
+function noise(at, dur, type, f0, f1, vol, q, to) {
   const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
   s.buffer = noiseBuf(); f.type = type; f.Q.value = q || 1;
   f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + dur);
   g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  s.connect(f); f.connect(g); g.connect(master); s.start(at); s.stop(at + dur + 0.05);
+  s.connect(f); f.connect(g); g.connect(to || master); s.start(at); s.stop(at + dur + 0.05);
 }
 // a struck bell: the note plus two inharmonic overtones that die away faster
 function bell(n, at, dur, vol) {
@@ -121,34 +121,54 @@ function bell(n, at, dur, vol) {
   });
 }
 // a note that glides from n0 to n1 through a low-pass filter: buzzers and the sad trombone
-function slide(n0, n1, at, dur, type, vol, lp) {
+function slide(n0, n1, at, dur, type, vol, lp, to) {
   const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
   o.type = type; f.type = 'lowpass'; f.frequency.value = lp;
   o.frequency.setValueAtTime(midi(n0), at); o.frequency.exponentialRampToValueAtTime(midi(n1), at + dur);
   g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.02); g.gain.setValueAtTime(vol, at + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  o.connect(f); f.connect(g); g.connect(master); o.start(at); o.stop(at + dur + 0.05);
+  o.connect(f); f.connect(g); g.connect(to || master); o.start(at); o.stop(at + dur + 0.05);
 }
+// a drum kick: a sine that drops fast in pitch
+function kick(at, vol, to) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(160, at); o.frequency.exponentialRampToValueAtTime(42, at + 0.12);
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+  o.connect(g); g.connect(to || master); o.start(at); o.stop(at + 0.35);
+}
+const clap = (at, vol, to) => [0, 0.012, 0.024].forEach(d => noise(at + d, 0.12, 'bandpass', 1500, 1100, vol, 1.5, to));
+const hat = (at, vol, to) => noise(at, 0.05, 'highpass', 8000, 9000, vol, 0.7, to);
+// a bright arcade blip: square wave with a quick pitch flick up
+const blip = (n, at, dur, vol, to) => slide(n - 0.4, n, at, dur, 'square', vol, 4200, to);
 const SFX = {
-  tap: at => { noise(at, 0.03, 'bandpass', 3200, 2600, 0.35, 1.2); tone(52, at, 0.05, 'sine', 0.22); },
-  swoosh: at => noise(at, 0.3, 'bandpass', 500, 3800, 0.3, 0.7),
-  ok: at => { bell(79, at, 0.5, 0.22); bell(84, at + 0.11, 0.9, 0.25); },
-  bad: at => { slide(46, 40, at, 0.38, 'sawtooth', 0.16, 700); slide(46.3, 40.3, at, 0.38, 'square', 0.08, 600); noise(at, 0.12, 'lowpass', 400, 200, 0.3, 0.5); },
-  done: at => { [72, 76, 79, 84].forEach((n, i) => bell(n, at + i * 0.1, 0.7, 0.2)); bell(88, at + 0.45, 1.2, 0.22); noise(at + 0.4, 0.5, 'highpass', 5000, 9000, 0.1, 0.5); },
-  fail: at => { [[57, 55, 0], [55, 53, 0.3], [53, 50, 0.6], [50, 44, 0.9]].forEach(([a, b, d], i) => slide(a, b, at + d, i === 3 ? 0.7 : 0.28, 'sawtooth', 0.14, 900)); },
+  tap: at => { blip(84, at, 0.05, 0.07); noise(at, 0.025, 'bandpass', 4200, 3000, 0.25, 1.2); },
+  swoosh: at => { noise(at, 0.25, 'bandpass', 600, 5200, 0.28, 0.8); slide(60, 84, at, 0.22, 'triangle', 0.08, 3000); },
+  ok: at => { blip(83, at, 0.07, 0.1); blip(88, at + 0.07, 0.3, 0.11); bell(95, at + 0.07, 0.6, 0.12); kick(at, 0.35); },
+  bad: at => { blip(60, at, 0.1, 0.1); slide(56, 49, at + 0.1, 0.28, 'sawtooth', 0.13, 900); noise(at, 0.1, 'lowpass', 500, 200, 0.25, 0.5); },
+  done: at => {
+    kick(at, 0.5); clap(at, 0.3);
+    [72, 76, 79, 84, 88, 91].forEach((n, i) => blip(n, at + i * 0.06, 0.12, 0.08));
+    [72, 76, 79, 84].forEach(n => slide(n, n, at + 0.4, 0.9, 'sawtooth', 0.05, 2600));
+    kick(at + 0.4, 0.5); bell(96, at + 0.4, 1.2, 0.15); noise(at + 0.4, 0.8, 'highpass', 6000, 11000, 0.12, 0.5);
+  },
+  fail: at => { [[64, 63], [62, 61], [60, 59], [59, 47]].forEach(([a, b], i) => slide(a, b, at + i * 0.18, i === 3 ? 0.6 : 0.16, 'square', 0.08, 1400)); },
 };
 function sfx(name) {
   if (!S.sfx || !ac()) return;
   SFX[name](AC.currentTime + 0.01);
 }
-// calm loop: C, Am, F, G, an eighth-note arpeggio and a soft bass
-const BAR = [[48, [0, 4, 7]], [45, [0, 3, 7]], [41, [0, 4, 7]], [43, [0, 4, 7]]], ARP = [0, 1, 2, 1, 0, 1, 2, 1], EIGHTH = 0.32;
+// upbeat dance-pop loop at 124 BPM: Am, F, C, G with four-on-the-floor kick, offbeat bass and hats
+const BAR = [[45, [0, 3, 7]], [41, [0, 4, 7]], [48, [0, 4, 7]], [43, [0, 4, 7]]], ARP = [0, 1, 2, 3, 2, 1, 0, 2], SIX = 60 / 124 / 4;
 const MUS = {timer: 0, step: 0, next: 0};
 function musicTick() {
   while (MUS.next < AC.currentTime + 0.4) {
-    const [root, ch] = BAR[Math.floor(MUS.step / 8) % 4], i = MUS.step % 8;
-    tone(root + 12 + ch[ARP[i]], MUS.next, 0.3, 'triangle', 0.07, musG);
-    if (i % 4 === 0) tone(root - 12, MUS.next, 0.6, 'sine', 0.12, musG);
-    MUS.next += EIGHTH; MUS.step++;
+    const [root, ch] = BAR[Math.floor(MUS.step / 16) % 4], i = MUS.step % 16, at = MUS.next;
+    if (i % 4 === 0) kick(at, 0.5, musG);
+    if (i === 4 || i === 12) clap(at, 0.16, musG);
+    if (i % 4 === 2) { hat(at, 0.09, musG); slide(root - 12, root - 12, at, SIX * 1.6, 'sawtooth', 0.09, 500, musG); }
+    else if (i % 2) hat(at, 0.035, musG);
+    if (i % 2 === 0) { const n = root + 24 + (ARP[i / 2] === 3 ? 12 : ch[ARP[i / 2]]); tone(n, at, SIX * 1.5, 'square', 0.025, musG); }
+    if (i === 0 || i === 6 || i === 10) ch.forEach(c => tone(root + 12 + c, at, SIX * 2.5, 'triangle', 0.03, musG));
+    MUS.next += SIX; MUS.step++;
   }
 }
 function startMusic() {
