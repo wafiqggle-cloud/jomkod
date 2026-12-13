@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="lib/gsap.min.js"></script>
+    <style>
+      :root {
+        --ink: #f4f1ff;
+        --claude: #d97757;
+        --panel: #1d1a33;
+        --line: #3a3560;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0d0b1c; }
+      #root { position: relative; width: 1080px; height: 1920px; font-family: Nunito, sans-serif; }
+      #stage { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+      .cap {
+        position: absolute; left: 140px; right: 140px; top: 520px; z-index: 20;
+        text-align: center; color: var(--ink); font-weight: 700; font-size: 58px; line-height: 1.2;
+        text-shadow: 0 3px 18px rgba(0, 0, 0, 0.85);
+      }
+      .cap b { color: #ffb38f; font-weight: 800; }
+      .cap .who { display: block; font-size: 30px; font-weight: 700; letter-spacing: 0.02em; color: #b9b2e6; margin-bottom: 8px; }
+      .cap .who.c { color: var(--claude); }
+
+      /* phone UI overlays */
+      .phone-scene { z-index: 10; }
+      .dim { position: absolute; inset: 0; background: rgba(8, 6, 20, 0.62); }
+      .phone {
+        position: absolute; left: 250px; top: 700px; width: 580px; height: 1080px;
+        border-radius: 70px; background: #0b0a14; padding: 22px;
+        box-shadow: 0 0 0 4px #2b2846, 0 40px 120px rgba(0, 0, 0, 0.7), 0 0 160px rgba(140, 120, 255, 0.25);
+      }
+      .screen { width: 100%; height: 100%; border-radius: 50px; background: #1a1726; overflow: hidden; position: relative; color: #ece9f6; }
+      .bar { display: flex; align-items: center; gap: 16px; padding: 40px 34px 22px; border-bottom: 2px solid #2b2840; }
+      .dot { width: 46px; height: 46px; border-radius: 12px; background: var(--claude); position: relative; }
+      .dot::before, .dot::after { content: ""; position: absolute; top: 14px; width: 7px; height: 12px; background: #1a1726; }
+      .dot::before { left: 12px; } .dot::after { right: 12px; }
+      .bar .t1 { font-size: 28px; font-weight: 800; }
+      .bar .t2 { font-size: 21px; color: #9d97c2; font-family: "JetBrains Mono", monospace; }
+      .live { margin-left: auto; font-size: 20px; font-weight: 700; color: #7ee2a8; display: flex; align-items: center; gap: 8px; }
+      .live i { width: 12px; height: 12px; border-radius: 50%; background: #7ee2a8; display: block; }
+      .msgs { padding: 30px 30px; display: flex; flex-direction: column; gap: 22px; }
+      .me { align-self: flex-end; background: #4b43a8; padding: 18px 24px; border-radius: 26px 26px 8px 26px; font-size: 27px; font-weight: 700; max-width: 85%; }
+      .ai { font-size: 25px; line-height: 1.4; color: #d9d5ee; }
+      .ai .tool { font-family: "JetBrains Mono", monospace; font-size: 21px; color: #a59fd0; display: block; }
+      .ai .ok { color: #7ee2a8; }
+      .ask { margin-top: 10px; border: 2px solid #4a4480; border-radius: 24px; padding: 24px; background: #221e38; }
+      .ask .q { font-size: 27px; font-weight: 800; margin-bottom: 18px; }
+      .ask .q code { font-family: "JetBrains Mono", monospace; font-size: 24px; color: #ffcfb8; }
+      .btns { display: flex; gap: 14px; }
+      .btn { padding: 14px 26px; border-radius: 16px; font-size: 24px; font-weight: 800; border: 2px solid #4a4480; color: #d9d5ee; }
+      .btn.allow { background: #5b52e0; border-color: #5b52e0; color: #fff; }
+      .input { position: absolute; left: 26px; right: 26px; bottom: 30px; border: 2px solid #34305a; border-radius: 26px; padding: 22px 26px; font-size: 24px; color: #8f89b8; background: #211d33; }
+      .finger { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: rgba(255, 230, 215, 0.55); border: 4px solid rgba(255, 255, 255, 0.85); z-index: 12; }
+
+      /* end card */
+      #endcard { z-index: 30; background: radial-gradient(circle at 50% 40%, #2a2456 0%, #0d0b1c 70%); }
+      .end-inner { position: absolute; left: 0; right: 0; top: 430px; display: flex; flex-direction: column; align-items: center; }
+      .avatar { width: 380px; height: 380px; border-radius: 50%; border: 8px solid var(--claude); background: #fff url(assets/avatar.png) center/cover; box-shadow: 0 0 100px rgba(217, 119, 87, 0.45); }
+      .end-t { margin-top: 56px; font-size: 72px; font-weight: 900; color: var(--ink); letter-spacing: -0.01em; }
+      .end-s { margin-top: 14px; font-size: 40px; font-weight: 700; color: #ffb38f; }
+      .end-cmd { margin-top: 44px; font-family: "JetBrains Mono", monospace; font-size: 34px; color: #cfc9f2; background: #1d1a33; border: 2px solid #3a3560; padding: 18px 30px; border-radius: 18px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="37" data-width="1080" data-height="1920">
+      <canvas id="stage" class="clip" data-start="0" data-duration="37" data-track-index="0"></canvas>
+
+      <!-- captions -->
+      <div data-track-kind="captions">
+        <div id="c1" class="cap clip" data-start="0.3" data-duration="3.1" data-track-index="1"><span class="who">me</span>I want to code tonight.</div>
+        <div id="c2" class="cap clip" data-start="3.6" data-duration="3.3" data-track-index="1"><span class="who">me</span>But the desk... the chair...</div>
+        <div id="c3" class="cap clip" data-start="7.1" data-duration="2.8" data-track-index="1"><span class="who">me</span>I don't want to sit at the computer.</div>
+        <div id="c4" class="cap clip" data-start="10.3" data-duration="2.6" data-track-index="1"><span class="who c">Claude</span>Then don't.</div>
+        <div id="c5" class="cap clip" data-start="13.1" data-duration="2.3" data-track-index="1"><span class="who">me</span>...Huh?</div>
+        <div id="c6" class="cap clip" data-start="15.6" data-duration="3.8" data-track-index="1"><span class="who c">Claude</span>Turn on <b>Remote Control</b>.<br />Then use me from your phone.</div>
+        <div id="c7" class="cap clip" data-start="19.6" data-duration="4.3" data-track-index="1"><span class="who c">Claude</span>Same session. Now in your hand.</div>
+        <div id="c8" class="cap clip" data-start="24.1" data-duration="3.8" data-track-index="1"><span class="who">me</span>Coding... from bed?</div>
+        <div id="c9" class="cap clip" data-start="28.1" data-duration="2.3" data-track-index="1"><span class="who">me</span>Allow.</div>
+        <div id="c10" class="cap clip" data-start="30.6" data-duration="3.3" data-track-index="1"><span class="who">me</span>Best. Night. Ever.</div>
+      </div>
+
+      <!-- phone: chat -->
+      <div id="ph1" class="clip phone-scene" data-start="19.5" data-duration="4.5" data-track-index="2" style="position:absolute;inset:0">
+        <div class="dim"></div>
+        <div class="phone" id="ph1-body">
+          <div class="screen">
+            <div class="bar"><div class="dot"></div><div><div class="t1">Claude Code</div><div class="t2">~/jomkod</div></div><div class="live"><i></i>Remote</div></div>
+            <div class="msgs">
+              <div class="me" id="ph1-me">add dark mode to my site</div>
+              <div class="ai" id="ph1-a1"><span class="tool">● Read src/styles.css</span></div>
+              <div class="ai" id="ph1-a2"><span class="tool">● Edited src/styles.css (+24 -3)</span></div>
+              <div class="ai" id="ph1-a3"><span class="ok">Done.</span> Dark mode follows your system setting now.</div>
+            </div>
+            <div class="input">Ask Claude...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- phone: permission -->
+      <div id="ph2" class="clip phone-scene" data-start="28" data-duration="2.5" data-track-index="2" style="position:absolute;inset:0">
+        <div class="dim"></div>
+        <div class="phone">
+          <div class="screen">
+            <div class="bar"><div class="dot"></div><div><div class="t1">Claude Code</div><div class="t2">~/jomkod</div></div><div class="live"><i></i>Remote</div></div>
+            <div class="msgs">
+              <div class="me">now run the tests</div>
+              <div class="ask">
+                <div class="q">Allow <code>npm test</code>?</div>
+                <div class="btns"><div class="btn allow" id="ph2-allow">Allow</div><div class="btn">Always</div><div class="btn">Deny</div></div>
+              </div>
+              <div class="ai" id="ph2-ok"><span class="tool">● npm test</span><span class="ok">12 passed</span></div>
+            </div>
+            <div class="input">Ask Claude...</div>
+          </div>
+          <div class="finger" id="ph2-finger" style="left:40px;top:560px"></div>
+        </div>
+      </div>
+
+      <!-- end card -->
+      <div id="endcard" class="clip" data-start="34" data-duration="3" data-track-index="3" style="position:absolute;inset:0">
+        <div class="end-inner" id="end-inner">
+          <div class="avatar"></div>
+          <div class="end-t">Code from bed.</div>
+          <div class="end-s">Claude Code · Remote Control</div>
+          <div class="end-cmd">&gt; /remote-control</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      // captions: soft rise in
+      for (let i = 1; i <= 10; i++) {
+        const el = document.getElementById("c" + i);
+        tl.fromTo(el, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, +el.dataset.start);
+      }
+      // phone 1
+      tl.fromTo("#ph1-body", { y: 260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 19.5);
+      tl.fromTo("#ph1-me", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, 20.1);
+      tl.fromTo("#ph1-a1", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 20.9);
+      tl.fromTo("#ph1-a2", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 21.3);
+      tl.fromTo("#ph1-a3", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3 }, 21.9);
+      // phone 2: finger taps Allow
+      tl.fromTo("#ph2-finger", { opacity: 0, x: 120, y: 160 }, { opacity: 1, x: 0, y: 0, duration: 0.45, ease: "power2.out" }, 28.4);
+      tl.to("#ph2-finger", { scale: 0.8, duration: 0.1 }, 28.95);
+      tl.to("#ph2-allow", { scale: 0.92, background: "#8a82ff", duration: 0.1 }, 28.95);
+      tl.to("#ph2-finger", { scale: 1, opacity: 0, duration: 0.25 }, 29.1);
+      tl.fromTo("#ph2-ok", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 29.2);
+      // end card
+      tl.fromTo("#end-inner", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 34.1);
+      window.__timelines["main"] = tl;
+    </script>
+
+    <script type="module">
+      import * as THREE from "./lib/three.module.min.js";
+
+      const W = 1080, H = 1920;
+      const canvas = document.getElementById("stage");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H, false);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.35;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x14112b);
+      scene.fog = new THREE.Fog(0x14112b, 9, 20);
+      const camera = new THREE.PerspectiveCamera(42, W / H, 0.05, 60);
+      const fill = new THREE.PointLight(0xc9c0ff, 1.4, 6, 1.2); fill.position.set(0, 0.3, 0); camera.add(fill); scene.add(camera); // soft key from the lens so faces read
+
+      const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: 0.85, ...o });
+      function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        m.castShadow = m.receiveShadow = true;
+        parent.add(m);
+        return m;
+      }
+      const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+      // seeded hash, never Math.random
+      const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+      // ---------- room ----------
+      mesh(box(9, 0.1, 9), M(0x2b2752), 0, -0.05, 0);
+      mesh(box(9, 5, 0.1), M(0x25214a), 0, 2.5, -3.05);
+      mesh(box(0.1, 5, 9), M(0x221e45), -3.55, 2.5, 0);
+      mesh(box(3, 0.02, 2.2), M(0x3b3170), 0.6, 0.01, 0.2); // rug
+
+      // window with night sky
+      const win = mesh(box(1.6, 1.3, 0.05), M(0x1a2a6a, { emissive: 0x2b3d9a, emissiveIntensity: 0.8 }), -0.6, 2.6, -3.0);
+      mesh(box(1.7, 0.08, 0.12), M(0x3a3266), -0.6, 1.92, -2.97);
+      mesh(box(0.06, 1.3, 0.08), M(0x3a3266), -0.6, 2.6, -2.97);
+      mesh(box(1.6, 0.06, 0.08), M(0x3a3266), -0.6, 2.6, -2.97);
+      for (let i = 0; i < 14; i++) mesh(box(0.025, 0.025, 0.01), M(0xffffff, { emissive: 0xffffff }), -1.35 + rnd(i) * 1.5, 2.0 + rnd(i + 50) * 1.15, -2.97);
+      mesh(new THREE.IcosahedronGeometry(0.13, 0), M(0xfff4d0, { emissive: 0xfff0c0, emissiveIntensity: 1.2 }), -0.15, 3.0, -2.96);
+
+      // string lights across the back wall
+      const bulbs = [];
+      for (let i = 0; i < 16; i++) {
+        const u = i / 15, x = -3.3 + u * 6.4, y = 4.1 - Math.sin(u * Math.PI) * 0.45 - (i % 2) * 0.05;
+        bulbs.push(mesh(new THREE.SphereGeometry(0.045, 6, 4), M(0xffe2a8, { emissive: 0xffc878, emissiveIntensity: 2.2 }), x, y, -2.95));
+      }
+      const fairy = new THREE.PointLight(0xffb870, 3, 6, 1.6); fairy.position.set(0, 3.7, -2.4); scene.add(fairy);
+
+      // bookshelf over desk
+      mesh(box(1.8, 0.07, 0.35), M(0x6b3e2c), 1.7, 2.35, -2.82);
+      const bookCols = [0x5b7bd6, 0xd66a5b, 0xe2c25b, 0x6cc29a, 0x9a7be0, 0xe08fb4, 0x4fa3c9, 0xd9905a];
+      let bx = 0.92;
+      for (let i = 0; i < 14; i++) {
+        const w = 0.07 + rnd(i + 9) * 0.05, h = 0.3 + rnd(i + 3) * 0.16;
+        mesh(box(w, h, 0.26), M(bookCols[i % bookCols.length]), bx + w / 2, 2.39 + h / 2, -2.82);
+        bx += w + 0.012;
+      }
+
+      // desk, chair, laptop, lamp, mug
+      const deskMat = M(0x4a3a8a);
+      mesh(box(2.0, 0.08, 0.9), deskMat, 1.6, 0.78, -2.5);
+      for (const [x, z] of [[0.7, -2.1], [2.5, -2.1], [0.7, -2.9], [2.5, -2.9]]) mesh(box(0.07, 0.78, 0.07), deskMat, x, 0.39, z);
+      const chair = new THREE.Group(); chair.position.set(1.55, 0, -1.75); scene.add(chair);
+      mesh(box(0.6, 0.07, 0.6), M(0x2f2a62), 0, 0.5, 0, chair);
+      mesh(box(0.6, 0.7, 0.07), M(0x2f2a62), 0, 0.88, 0.28, chair);
+      mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 6), M(0x1b1838), 0, 0.25, 0, chair);
+      mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 6), M(0x1b1838), 0, 0.03, 0, chair);
+
+      const laptop = new THREE.Group(); laptop.position.set(1.55, 0.82, -2.45); scene.add(laptop);
+      mesh(box(0.8, 0.035, 0.55), M(0x8c8fb0, { roughness: 0.5 }), 0, 0.02, 0, laptop);
+      const lid = new THREE.Group(); lid.position.set(0, 0.035, -0.27); lid.rotation.x = -0.25; laptop.add(lid);
+      mesh(box(0.8, 0.5, 0.03), M(0x8c8fb0, { roughness: 0.5 }), 0, 0.25, -0.01, lid);
+      const scr = document.createElement("canvas"); scr.width = 768; scr.height = 480;
+      const sctx = scr.getContext("2d");
+      const scrTex = new THREE.CanvasTexture(scr); scrTex.colorSpace = THREE.SRGBColorSpace;
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.45), new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false }));
+      screen.position.set(0, 0.25, 0.007); lid.add(screen);
+      const screenLight = new THREE.PointLight(0x8f9cff, 1.6, 3.5, 1.5); screenLight.position.set(0, 0.3, 0.4); lid.add(screenLight);
+
+      mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.03, 8), M(0x222033), 2.35, 0.84, -2.7);
+      mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.45, 5), M(0x222033), 2.35, 1.06, -2.7);
+      mesh(new THREE.ConeGeometry(0.16, 0.18, 8, 1, true), M(0xffd48a, { emissive: 0xffb050, emissiveIntensity: 0.9, side: THREE.DoubleSide }), 2.3, 1.28, -2.62);
+      const lamp = new THREE.PointLight(0xffb060, 4, 4, 1.4); lamp.position.set(2.3, 1.15, -2.5); lamp.castShadow = true; scene.add(lamp);
+      mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.13, 8), M(0xe9e4ff), 0.9, 0.88, -2.4);
+
+      // bed against the left wall
+      mesh(box(2.0, 0.35, 2.9), M(0x3a2f6e), -2.5, 0.175, -1.4);
+      mesh(box(1.92, 0.2, 2.8), M(0xdcd6f2), -2.5, 0.45, -1.4);
+      const blanket = mesh(box(1.96, 0.08, 1.7), M(0x5468c9), -2.5, 0.57, -0.75);
+      mesh(box(0.9, 0.18, 0.5), M(0xf1eefc), -2.5, 0.64, -2.5); // pillow
+      mesh(box(2.0, 0.9, 0.1), M(0x3a2f6e), -2.5, 0.45, -2.85); // headboard
+      mesh(box(0.5, 0.5, 0.5), M(0x2f2a62), -1.15, 0.25, -2.65); // nightstand
+
+      // lights
+      scene.add(new THREE.HemisphereLight(0x9a8cff, 0x2a2040, 0.75));
+      const moon = new THREE.DirectionalLight(0x8fa6ff, 1.1);
+      moon.position.set(-1, 5, 4); moon.castShadow = true;
+      moon.shadow.mapSize.set(2048, 2048);
+      Object.assign(moon.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 });
+      scene.add(moon);
+
+      // ---------- the main character (chibi, from the avatar) ----------
+      const skin = M(0xf7e1d6), red = M(0xc8102e), black = M(0x1a1416, { roughness: 0.6 }), white = M(0xf4f4f8), pants = M(0x22223a);
+      const mc = new THREE.Group(); scene.add(mc);
+      const torso = new THREE.Group(); mc.add(torso); // pivot at hips
+      mesh(new THREE.CylinderGeometry(0.19, 0.23, 0.58, 7), red, 0, 0.29, 0, torso);
+      mesh(box(0.05, 0.4, 0.02), white, -0.2, 0.27, 0.13, torso).rotation.z = 0.25;
+      mesh(box(0.05, 0.4, 0.02), white, 0.2, 0.27, 0.13, torso).rotation.z = -0.25;
+      const collar = mesh(new THREE.ConeGeometry(0.08, 0.14, 3), white, 0, 0.52, 0.17, torso); collar.rotation.x = Math.PI;
+      const headPivot = new THREE.Group(); headPivot.position.y = 0.58; torso.add(headPivot);
+      const head = mesh(new THREE.IcosahedronGeometry(0.42, 1), skin, 0, 0.36, 0, headPivot); head.scale.set(1.05, 0.95, 0.95);
+      mesh(new THREE.IcosahedronGeometry(0.5, 1), black, 0, 0.5, -0.04, headPivot).scale.set(1.1, 0.85, 1.0); // hair cap
+      // messy spikes all over the top and back
+      for (let i = 0; i < 34; i++) {
+        const th = rnd(i) * Math.PI * 2, ph = 0.15 + rnd(i + 99) * 1.25;
+        const dir = new THREE.Vector3(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th));
+        if (dir.z > 0.55 && dir.y < 0.6) continue; // keep the face clear
+        const c = mesh(new THREE.ConeGeometry(0.1 + rnd(i + 7) * 0.06, 0.3 + rnd(i + 13) * 0.22, 4), black, 0, 0, 0, headPivot);
+        c.position.copy(dir.clone().multiplyScalar(0.44)).add(new THREE.Vector3(0, 0.45, -0.05));
+        c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      }
+      // bangs over the forehead
+      for (let i = 0; i < 9; i++) {
+        const x = -0.36 + i * 0.09;
+        const c = mesh(new THREE.ConeGeometry(0.1, 0.3, 4), black, x, 0.64, 0.36 - Math.abs(x) * 0.3, headPivot);
+        c.rotation.x = Math.PI - 0.35; c.rotation.z = -x * 0.9 + (rnd(i + 21) - 0.5) * 0.4;
+      }
+      // eyes
+      const eyes = [];
+      for (const s of [-1, 1]) {
+        const g = new THREE.Group(); g.position.set(s * 0.16, 0.3, 0.36); headPivot.add(g);
+        mesh(new THREE.SphereGeometry(0.085, 10, 8), M(0x2b201f, { roughness: 0.3 }), 0, 0, 0, g).scale.set(0.9, 1.1, 0.4);
+        mesh(new THREE.SphereGeometry(0.025, 6, 4), M(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.6 }), s * -0.02, 0.035, 0.03, g);
+        mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0xffa3a3, { transparent: true, opacity: 0.55 }), s * 0.06, -0.12, -0.02, g).scale.set(1, 0.45, 0.3);
+        eyes.push(g);
+      }
+      const mouthFrown = mesh(new THREE.TorusGeometry(0.035, 0.009, 4, 8, Math.PI), M(0x4a2626), 0, 0.15, 0.39, headPivot);
+      const mouthSmile = mesh(new THREE.TorusGeometry(0.05, 0.011, 4, 8, Math.PI), M(0x4a2626), 0, 0.17, 0.39, headPivot); mouthSmile.rotation.z = Math.PI;
+      const mouthO = mesh(new THREE.SphereGeometry(0.03, 8, 6), M(0x4a2626), 0, 0.15, 0.385, headPivot); mouthO.scale.z = 0.4;
+      for (const s of [-1, 1]) {
+        mesh(new THREE.SphereGeometry(0.07, 6, 5), skin, s * 0.43, 0.27, 0.02, headPivot);
+        mesh(box(0.018, 0.11, 0.018), white, s * 0.45, 0.13, 0.04, headPivot);
+        mesh(box(0.06, 0.018, 0.018), white, s * 0.45, 0.15, 0.04, headPivot);
+      }
+      // arms (pivot at shoulder) and legs (pivot at hip)
+      const arms = [], legs = [];
+      for (const s of [-1, 1]) {
+        const a = new THREE.Group(); a.position.set(s * 0.24, 0.5, 0); torso.add(a);
+        mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.24, 6), red, 0, -0.1, 0, a);
+        mesh(new THREE.CylinderGeometry(0.04, 0.037, 0.2, 6), skin, 0, -0.3, 0, a);
+        mesh(new THREE.SphereGeometry(0.05, 6, 5), skin, 0, -0.42, 0, a);
+        arms.push(a);
+        const l = new THREE.Group(); l.position.set(s * 0.1, 0, 0); mc.add(l);
+        mesh(new THREE.CylinderGeometry(0.07, 0.062, 0.32, 6), pants, 0, -0.16, 0, l);
+        const knee = new THREE.Group(); knee.position.y = -0.32; l.add(knee);
+        mesh(new THREE.CylinderGeometry(0.06, 0.052, 0.3, 6), pants, 0, -0.15, 0, knee);
+        mesh(box(0.11, 0.07, 0.2), white, 0, -0.32, 0.05, knee);
+        legs.push({ l, knee });
+      }
+      // phone in the right hand
+      const phone = new THREE.Group(); arms[1].add(phone); phone.position.set(0, -0.45, 0.08);
+      mesh(box(0.13, 0.25, 0.018), M(0x15131f), 0, 0, 0, phone);
+      const phoneScr = mesh(new THREE.PlaneGeometry(0.115, 0.23), new THREE.MeshBasicMaterial({ color: 0x8f86ff, toneMapped: false }), 0, 0, -0.0095, phone);
+      phoneScr.rotation.y = Math.PI;
+      const phoneLight = new THREE.PointLight(0x9d94ff, 0, 1.4, 1.5); phoneLight.position.set(0, 0, -0.15); phone.add(phoneLight);
+      mc.scale.setScalar(0.85);
+
+      // ---------- Claude (blocky, orange) ----------
+      const cl = new THREE.Group(); scene.add(cl);
+      const clBody = new THREE.Group(); cl.add(clBody);
+      const orange = M(0xd97757);
+      mesh(box(0.72, 0.5, 0.5), orange, 0, 0.37, 0, clBody);
+      const clEyes = [];
+      for (const s of [-1, 1]) clEyes.push(mesh(box(0.07, 0.12, 0.02), M(0x111111), s * 0.16, 0.42, 0.255, clBody));
+      for (const s of [-1, 1]) mesh(box(0.12, 0.1, 0.16), orange, s * 0.42, 0.32, 0, clBody);
+      const clLegs = [];
+      for (let i = 0; i < 4; i++) clLegs.push(mesh(box(0.07, 0.13, 0.12), orange, -0.25 + i * 0.167, 0.06, 0, cl));
+      cl.scale.setScalar(0.85);
+
+      // ---------- helpers ----------
+      const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+      // terminal on the laptop
+      function drawScreen(t) {
+        const g = sctx;
+        g.fillStyle = "#14121f"; g.fillRect(0, 0, 768, 480);
+        g.fillStyle = "#24213a"; g.fillRect(0, 0, 768, 40);
+        g.fillStyle = "#9d97c2"; g.font = "bold 22px JetBrains Mono, monospace"; g.fillText("claude  ~/jomkod", 22, 28);
+        g.font = "26px JetBrains Mono, monospace";
+        const lines = [];
+        lines.push(["#d97757", "✻ Welcome to Claude Code"]);
+        lines.push(["#6f6a95", ""]);
+        const cmd = "/remote-control";
+        const typed = Math.floor(clamp((t - 16.0) / 1.0) * cmd.length);
+        lines.push(["#ece9f6", "> " + cmd.slice(0, typed) + (t > 15.6 && t < 17.6 && Math.floor(t * 3) % 2 ? "▌" : "")]);
+        if (t > 17.3) { lines.push(["#7ee2a8", "● Remote Control is on"]); lines.push(["#b9b2e6", "  Open this session on your phone."]); }
+        if (t > 24) { lines.push(["#6f6a95", ""]); lines.push(["#b9b2e6", "● Edited src/styles.css"]); }
+        if (t > 29.3) lines.push(["#7ee2a8", "● npm test  12 passed"]);
+        lines.forEach(([c, s], i) => { g.fillStyle = c; g.fillText(s, 26, 92 + i * 44); });
+        scrTex.needsUpdate = true;
+      }
+
+      // MC poses
+      function poseSit(t, slump) {
+        mc.position.set(-1.65, 0.58, -1.05);
+        mc.rotation.set(0, Math.PI / 2 - 0.25, 0);
+        torso.rotation.set(-0.05 - slump * 0.3, 0, 0);
+        for (const { l, knee } of legs) { l.rotation.x = -Math.PI / 2; knee.rotation.x = Math.PI / 2 - 0.1; }
+        // phone held in lap
+        arms[0].rotation.set(-0.7, 0, 0.15); arms[1].rotation.set(-0.9, 0, -0.15);
+        phone.rotation.set(-0.6, 0, 0);
+      }
+      function poseLie() {
+        mc.position.set(-2.5, 0.72, -1.75);
+        mc.rotation.set(-Math.PI / 2, 0, 0); // on his back, head to the pillow
+        torso.rotation.set(0, 0, 0);
+        headPivot.rotation.set(0.25, 0, 0);
+        for (const { l, knee } of legs) { l.rotation.x = 0; knee.rotation.x = 0; }
+        legs[0].l.rotation.set(0, 0, 0); legs[1].l.rotation.set(0.15, 0, 0);
+        arms[0].rotation.set(-2.2, 0, -0.2); arms[1].rotation.set(-2.3, 0, 0.25);
+        phone.rotation.set(0.6, 0, 0);
+      }
+      function face(state, blink) {
+        mouthFrown.visible = state === "pout";
+        mouthSmile.visible = state === "smile";
+        mouthO.visible = state === "o";
+        const big = state === "o" ? 1.18 : 1;
+        for (const e of eyes) e.scale.set(big, big * (state === "tired" ? 0.45 : 1) * blink, big);
+      }
+      const blinkAt = (t) => { const b = [1.7, 5.2, 8.9, 12.4, 21.0, 26.2, 31.8]; for (const x of b) if (t > x && t < x + 0.14) return 0.12; return 1; };
+
+      // shots: [start, end, camFrom, camTo, lookFrom, lookTo, fov]
+      const shots = [
+        [0, 3.5, V(1.9, 2.1, 2.5), V(1.5, 2.0, 2.0), V(-1.4, 1.1, -1.2), V(-1.5, 1.1, -1.25), 45],
+        [3.5, 7, V(-3.2, 2.25, -1.3), V(-3.0, 2.15, -1.45), V(1.55, 0.95, -2.45), V(1.55, 0.95, -2.45), 40],
+        [7, 10, V(0.55, 1.6, -0.35), V(0.3, 1.55, -0.45), V(-1.6, 1.35, -1.0), V(-1.6, 1.35, -1.0), 40],
+        [10, 13, V(2.3, 1.9, -0.2), V(2.0, 1.8, -0.35), V(-1.8, 1.0, -0.65), V(-1.8, 1.0, -0.65), 40],
+        [13, 15.5, V(0.55, 1.55, -0.45), V(0.3, 1.55, -0.55), V(-1.6, 1.35, -1.0), V(-1.6, 1.35, -1.0), 36],
+        [15.5, 19.5, V(1.55, 1.4, -0.45), V(1.55, 1.35, -0.6), V(1.55, 1.28, -2.6), V(1.55, 1.28, -2.6), 40],
+        [19.5, 24, V(-0.6, 2.4, 0.4), V(-0.7, 2.3, 0.2), V(-2.4, 0.8, -1.6), V(-2.4, 0.8, -1.6), 44],
+        [24, 28, V(-0.5, 4.3, 3.6), V(-0.5, 4.1, 3.3), V(-0.5, 0.7, -1.9), V(-0.5, 0.7, -1.9), 60],
+        [28, 30.5, V(-0.6, 2.4, 0.4), V(-0.6, 2.4, 0.4), V(-2.4, 0.8, -1.6), V(-2.4, 0.8, -1.6), 44],
+        [30.5, 37, V(-2.5, 2.9, -1.35), V(-2.5, 2.7, -1.5), V(-2.5, 0.75, -2.5), V(-2.5, 0.75, -2.5), 40],
+      ];
+
+      function renderAt(t) {
+        let shot = shots[shots.length - 1];
+        for (const s of shots) if (t >= s[0] && t < s[1]) { shot = s; break; }
+        const k = ease((t - shot[0]) / (shot[1] - shot[0]));
+        camera.position.lerpVectors(shot[2], shot[3], k);
+        camera.lookAt(new THREE.Vector3().lerpVectors(shot[4], shot[5], k));
+        camera.fov = shot[6]; camera.updateProjectionMatrix();
+
+        const breathe = Math.sin(t * 2.2) * 0.012;
+        const lying = t >= 19.5;
+        headPivot.rotation.set(0, 0, 0);
+        if (!lying) {
+          const slump = t < 3.5 ? 0 : t < 7 ? ease((t - 4) / 2) * 0.6 : t < 10 ? 1 : t < 13 ? 1 - ease((t - 10.6) / 0.6) : 0;
+          poseSit(t, slump);
+          torso.position.y = breathe;
+          // look at desk in shot 2, at Claude in 4-5
+          if (t >= 3.5 && t < 7) headPivot.rotation.set(0.05, -0.1, 0);
+          if (t >= 7 && t < 10) headPivot.rotation.set(0.12, 0.15, 0.08);
+          if (t >= 10.6 && t < 13) headPivot.rotation.set(-0.05, 0.5 * ease((t - 10.6) / 0.4), 0);
+          if (t >= 13 && t < 15.5) headPivot.rotation.set(-0.05, 0.1, 0.22 * ease((t - 13) / 0.3));
+          const st = t < 3.5 ? "pout" : t < 10.6 ? "tired" : t < 15.5 ? "o" : "pout";
+          face(st, blinkAt(t));
+          phoneLight.intensity = 0.12;
+        } else {
+          poseLie();
+          torso.position.y = 0;
+          headPivot.rotation.x = 0.25 + breathe;
+          face(t > 29.3 ? "smile" : "pout", blinkAt(t));
+          phoneLight.intensity = 1.0;
+        }
+        phoneScr.material.color.setHex(lying ? 0xb8b0ff : 0x6a62c8);
+
+        // Claude: hops onto the bed at 10s, walks to the chair at 19.5s
+        cl.visible = t >= 10;
+        clBody.scale.set(1, 1, 1);
+        if (t < 19.5) {
+          const hop = clamp((t - 10) / 0.55);
+          const x = lerp(-0.2, -1.95, hop), z = lerp(0.8, -0.25, hop);
+          const y = lerp(0, 0.55, hop) + Math.sin(hop * Math.PI) * 0.55;
+          cl.position.set(x, y, z);
+          cl.rotation.set(0, lerp(-0.6, 0.55, hop), 0);
+          const land = clamp((t - 10.55) / 0.25);
+          if (land > 0 && land < 1) { const sq = Math.sin(land * Math.PI) * 0.22; clBody.scale.set(1 + sq, 1 - sq, 1 + sq); }
+          if (t > 13.1 && t < 14.2) cl.rotation.z = Math.sin((t - 13.1) * 9) * 0.06; // shrug
+          clBody.position.y = Math.sin(t * 3) * 0.01;
+        } else {
+          cl.position.set(1.55, 0.54, -1.8);
+          cl.rotation.set(0, Math.PI, 0);
+          clBody.position.y = Math.abs(Math.sin(t * 9)) * 0.03; // busy typing bob
+          cl.rotation.z = 0;
+        }
+        const clBlink = (t % 3.1) < 0.12 ? 0.15 : 1;
+        for (const e of clEyes) e.scale.y = clBlink;
+        clLegs.forEach((l, i) => (l.position.y = 0.06 + (t >= 10 && t < 10.6 ? Math.sin(t * 30 + i) * 0.02 : 0)));
+
+        for (let i = 0; i < bulbs.length; i++) bulbs[i].material.emissiveIntensity = 1.8 + 0.6 * Math.sin(t * 1.5 + i * 1.7);
+        screenLight.intensity = t >= 15.5 ? 2.2 : 1.2;
+        drawScreen(t);
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      renderAt(0);
+    </script>
+  </body>
+</html>
