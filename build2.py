@@ -26,7 +26,6 @@ assert "</script" not in data + app, "a closing script tag would end the inline 
 html = html.replace("/*DATA*/", data).replace("/*APP*/", app)
 (out / "assets").mkdir(parents=True, exist_ok=True)
 (out / "index.html").write_text(html)
-shutil.copy(root / "src2" / "kerjaya.html", out / "kerjaya.html")
 for f in (root / "kiki" / "clips").iterdir():
     shutil.copy(f, out / "assets" / f.name)
 (out / "manifest.webmanifest").write_text('{"name":"JomKod","short_name":"JomKod","start_url":"./","display":"browser","background_color":"#fff8e8","theme_color":"#26358f","icons":[{"src":"assets/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/icon-512.png","sizes":"512x512","type":"image/png"}]}')
