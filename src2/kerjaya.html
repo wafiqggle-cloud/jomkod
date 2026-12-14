@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kerjaya di sebalik setiap unit · JomKod</title>
+<meta name="description" content="Lihat kerja sebenar yang menggunakan setiap unit Sains Komputer tahun pertama, dari pembangun perisian hingga penganalisis keselamatan siber.">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<meta name="theme-color" content="#26358f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..700&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* Direction (shared with the JomKod app)
+   PRODUCT  shows post-SPM CS students which jobs use each unit they study
+   CHARACTER  plain, honest, a little playful
+   WORLD  a keyboard: each unit is a key, a career lights the keys it needs
+   MOMENT  the unit keyboard and the career's terminal-style first task
+   SIGNATURE  key yellow means "lit": selected career, keys in use, main action */
+:root{color-scheme:light dark;--bg:light-dark(#fafaf7,#141519);--card:light-dark(#fff,#1b1c22);--ink:light-dark(#3d4050,#d4d5dc);--ink2:light-dark(#1c1e2b,#f4f3ee);--mut:light-dark(#63667a,#9a9cab);--line:light-dark(#e4e2dc,#2c2e38);--soft:light-dark(#f2f1ec,#1f2027);--edge:light-dark(#1c1e2b,#5a5c6a);--key:#ffd43b;--key-d:#c98a0a;--on-key:#1e2140;--blue:#26358f;--blue-t:light-dark(#26358f,#9fc0ff);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{color:var(--ink2);margin:0;font-weight:600;line-height:1.1;text-wrap:balance}
+p{margin:0}
+a{color:var(--blue-t)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue-t);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* nav */
+nav{display:flex;align-items:center;gap:24px;height:64px}
+.logo{font:700 22px/1 "Pixelify Sans",monospace;color:var(--ink2);text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo img{width:28px;height:28px;border-radius:6px;image-rendering:pixelated}
+nav .links{margin-left:auto;display:flex;gap:24px;align-items:center}
+nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
+nav .links a:hover{color:var(--ink2)}
+
+/* keycap button: the product's key, lit = yellow */
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:10px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink2);font-weight:500;text-decoration:none;box-shadow:0 3px 0 var(--edge);transition:transform .12s var(--ease),box-shadow .12s var(--ease),background-color .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--edge)}
+.btn.lit{background:var(--key);color:var(--on-key);border-color:var(--on-key);box-shadow:0 3px 0 var(--on-key)}
+nav .btn{height:36px;padding:0 14px;font-size:15px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:center;padding:56px 0 80px;min-height:calc(100svh - 64px)}
+.eyebrow{font:500 13px/1 var(--mono);color:var(--mut);margin-bottom:16px}
+h1{font-size:clamp(36px,5vw,56px);letter-spacing:-.02em}
+h1 mark{background:linear-gradient(transparent 62%,var(--key) 62%);color:inherit;padding:0 2px}
+.lede{color:var(--mut);font-size:18px;max-width:44ch;margin:20px 0 32px}
+.acts{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.acts a.quiet{color:var(--ink);text-decoration:none;font-weight:500}
+.acts a.quiet:hover{text-decoration:underline}
+
+/* the board: unit keys */
+.board{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 12px 32px -16px rgb(20 20 30 / .25)}
+.board-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.pickc select{font:500 16px "Bricolage Grotesque",sans-serif;color:var(--ink2);background:var(--soft);border:1px solid var(--line);border-radius:8px;height:36px;padding:0 32px 0 12px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 16px,calc(100% - 11px) 16px;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.board-head span{font:400 13px var(--mono);color:var(--mut)}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.k{position:relative;text-align:left;min-height:76px;padding:8px 10px 12px;border-radius:10px;border:1.5px solid var(--edge);background:var(--card);box-shadow:0 3px 0 var(--edge);transition:background-color .2s var(--ease),transform .12s var(--ease),box-shadow .12s var(--ease),opacity .2s;display:flex;flex-direction:column;justify-content:space-between}
+.k small{font:500 11px/1 var(--mono);color:var(--mut)}
+.k span{font-size:13px;line-height:1.2;color:var(--ink2)}
+.k:hover{background:var(--soft)}
+.k:active{transform:translateY(3px);box-shadow:0 0 0 var(--edge)}
+.k.on{background:var(--key);border-color:var(--on-key);box-shadow:0 3px 0 var(--on-key)}
+.k.on small,.k.on span{color:var(--on-key)}
+.k.pick{transform:translateY(3px);box-shadow:0 0 0 var(--on-key)}
+.keys.dim .k:not(.on){opacity:.45}
+.board-foot{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);min-height:52px}
+.board-foot b{color:var(--ink2);font-weight:500}
+.linkbtn{background:none;border:0;padding:0;color:var(--blue-t);text-decoration:underline;font-size:14px}
+
+/* careers section */
+section{padding:80px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:32px;flex-wrap:wrap}
+h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.015em}
+.sec-head p{color:var(--mut);max-width:48ch;margin-top:12px}
+.filter{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--ink);transition:background-color .15s,border-color .15s}
+.chip:hover{border-color:var(--edge)}
+.chip[aria-pressed=true]{background:var(--ink2);color:var(--bg);border-color:var(--ink2)}
+
+.split{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+.list{display:flex;flex-direction:column;gap:4px;position:sticky;top:16px}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;height:52px;padding:0 16px;border-radius:10px;border:1px solid transparent;background:none;text-align:left;transition:background-color .15s,border-color .15s}
+.row:hover{background:var(--soft)}
+.row .n{color:var(--ink2);font-weight:500}
+.row .c{font:400 12px var(--mono);color:var(--mut)}
+.row[aria-selected=true]{background:var(--card);border-color:var(--line);box-shadow:inset 3px 0 0 var(--key)}
+.row[hidden]{display:none}
+
+.detail{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px;min-height:520px}
+.detail .top{display:flex;justify-content:space-between;gap:16px;align-items:start;margin-bottom:12px}
+.detail h3{font-size:30px;letter-spacing:-.01em}
+.detail .en{font:400 13px var(--mono);color:var(--mut);margin-top:6px}
+.detail .what{font-size:17px;max-width:60ch;margin:16px 0 28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.label{font-size:14px;color:var(--mut);margin-bottom:10px}
+.units{display:flex;flex-wrap:wrap;gap:6px}
+.u{font-size:13px;padding:4px 10px;border-radius:6px;background:var(--soft);color:var(--ink2);border:1px solid var(--line)}
+.u b{font:500 11px var(--mono);color:var(--mut);margin-right:6px}
+ul.plain{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+ul.plain li{padding-left:16px;position:relative}
+ul.plain li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:1px;background:var(--mut)}
+.term{margin-top:28px;border-radius:12px;background:#1c1e2b;color:#e8e6df;font:400 14px/1.65 var(--mono);overflow:hidden}
+.term .bar{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-bottom:1px solid rgb(255 255 255 / .08);color:#9a9cab;font-size:12px}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:#3a3c48}
+.term pre{margin:0;padding:16px;white-space:pre-wrap}
+.term .p{color:var(--key)}
+.term .m{color:#9a9cab}
+.where{margin-top:24px;font-size:14px;color:var(--mut)}
+.where b{color:var(--ink);font-weight:500}
+.fade{animation:in .28s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+
+/* quiz strip */
+.quiz{background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.qbox{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:center}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qopts .btn{height:auto;min-height:64px;padding:12px 16px;justify-content:flex-start;text-align:left;font-weight:400}
+.qopts .btn[aria-pressed=true]{background:var(--key);color:var(--on-key);border-color:var(--on-key);box-shadow:0 0 0 var(--on-key);transform:translateY(3px)}
+.qres{margin-top:20px;min-height:28px;color:var(--ink)}
+.qres b{color:var(--ink2);font-weight:500}
+.qstep{font:400 13px var(--mono);color:var(--mut);margin-bottom:12px}
+
+footer{padding:48px 0;color:var(--mut);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .hero,.qbox{grid-template-columns:1fr;gap:40px;min-height:0;padding-top:32px}
+  .split{grid-template-columns:1fr}
+  .list{position:static;flex-direction:row;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+  .row{flex:none;scroll-snap-align:start}
+  .row .c{display:none}
+  .grid2{grid-template-columns:1fr}
+  .detail{padding:24px;min-height:0}
+  section{padding:56px 0}
+}
+@media (max-width:560px){
+  nav .links a:not(.btn){display:none}
+  .keys{grid-template-columns:repeat(3,1fr)}
+  .qopts{grid-template-columns:1fr}
+  h1{font-size:36px}
+  .detail h3{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Utama">
+    <a class="logo" href="./"><img src="assets/icon-192.png" alt="">JomKod</a>
+    <div class="links">
+      <a href="#kerjaya">Kerjaya</a>
+      <a href="#kuiz">Cari padanan</a>
+      <a class="btn lit" href="./">Mula belajar</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Sains Komputer · tahun pertama</p>
+      <h1>Setiap unit yang kamu belajar ialah <mark>kerja seseorang</mark></h1>
+      <p class="lede">Pilih satu kerjaya, dan lihat unit mana yang digunakannya setiap hari. Atau tekan satu unit untuk melihat kerja yang memerlukannya.</p>
+      <div class="acts">
+        <a class="btn lit" href="#kerjaya">Terokai kerjaya</a>
+        <a class="quiet" href="#kuiz">Cari padanan dalam 3 soalan</a>
+      </div>
+    </div>
+
+    <div class="board" aria-label="Papan unit">
+      <div class="board-head"><label class="pickc"><span class="vh">Kerjaya</span><select id="csel"></select></label><span id="hint">tekan satu kunci</span></div>
+      <div class="keys" id="keys"></div>
+      <div class="board-foot" id="foot" aria-live="polite"></div>
+    </div>
+  </header>
+</div>
+
+<section id="kerjaya">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Sepuluh kerja, satu asas</h2>
+        <p>Semuanya bermula dengan unit yang sama. Yang membezakan ialah unit mana yang kamu dalami.</p>
+      </div>
+      <div class="filter" id="filter" role="group" aria-label="Tapis mengikut bidang"></div>
+    </div>
+    <div class="split">
+      <div class="list" id="list" role="tablist" aria-label="Senarai kerjaya"></div>
+      <article class="detail" id="detail" role="tabpanel" aria-live="polite"></article>
+    </div>
+  </div>
+</section>
+
+<section id="kuiz" class="quiz">
+  <div class="wrap qbox">
+    <div>
+      <h2>Tak pasti nak mula dari mana</h2>
+      <p class="lede">Tiga soalan tentang apa yang kamu suka buat. Jawapan kamu menyusun kerjaya yang paling dekat.</p>
+    </div>
+    <div>
+      <p class="qstep" id="qstep"></p>
+      <h3 id="qq" style="font-size:22px;margin-bottom:16px"></h3>
+      <div class="qopts" id="qopts"></div>
+      <p class="qres" id="qres" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span>JomKod · persediaan Sains Komputer selepas SPM</span>
+    <a href="./">Buka aplikasi</a>
+  </footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const UNITS = {1: 'Komputer & sistem nombor', 2: 'Penyelesaian masalah & algoritma', 3: 'Asas atur cara', 4: 'Pilihan', 5: 'Ulangan', 6: 'Fungsi & kaedah', 7: 'Tatasusunan & rentetan', 8: 'Pengaturcaraan berorientasikan objek', 9: 'Get logik & algebra Boolean', 10: 'Asas web: HTML & CSS', 11: 'Internet & multimedia', 12: 'Etika & keselamatan komputer', 13: 'Pangkalan data', 14: 'Pembangunan sistem (SDLC)', 15: 'Fail, penuding & struct'};
+const SHORT = {1: 'Sistem nombor', 2: 'Algoritma', 3: 'Asas atur cara', 4: 'Pilihan', 5: 'Ulangan', 6: 'Fungsi', 7: 'Tatasusunan', 8: 'OOP', 9: 'Get logik', 10: 'HTML & CSS', 11: 'Internet', 12: 'Keselamatan', 13: 'Pangkalan data', 14: 'SDLC', 15: 'Penuding'};
+const FIELDS = {all: 'Semua', bina: 'Membina', data: 'Data', infra: 'Rangkaian & keselamatan', reka: 'Reka bentuk'};
+// tags feed the quiz: b=build, d=data, s=secure, p=people, v=visual, h=hardware
+const CAREERS = [
+  {id: 'swe', n: 'Pembangun perisian', en: 'Software developer', f: 'bina', tags: 'b', u: [2,3,4,5,6,7,8,14,15],
+   what: 'Menulis dan menyelenggara atur cara yang digunakan orang lain, dari sistem dalaman bank hingga aplikasi telefon.',
+   skills: ['Memecah masalah besar kepada fungsi kecil', 'Membaca kod orang lain', 'Menulis ujian untuk kod sendiri'],
+   task: ['$ git checkout -b betulkan-jumlah', '# Laporan menunjukkan jumlah salah bila senarai kosong', '# Cari gelung yang bermula dari indeks 1, bukan 0', '$ npm test', '# 42 ujian lulus'],
+   where: 'syarikat perisian, bank, syarikat telekomunikasi, agensi kerajaan'},
+  {id: 'web', n: 'Pembangun web', en: 'Web developer', f: 'bina', tags: 'bv', u: [3,4,5,6,7,10,11,13],
+   what: 'Membina laman dan aplikasi web: apa yang pengguna nampak di pelayar, dan data di belakangnya.',
+   skills: ['HTML, CSS dan JavaScript', 'Menyambung borang kepada pangkalan data', 'Menguji di telefon dan komputer'],
+   task: ['# Borang pendaftaran tak muncul elok di telefon', '$ buka index.html di saiz 375px', '# Tukar grid dua lajur kepada satu lajur bawah 600px', '# Semak semula: butang hantar kini kelihatan'],
+   where: 'agensi digital, e-dagang, syarikat permulaan, jabatan IT universiti'},
+  {id: 'mob', n: 'Pembangun aplikasi mudah alih', en: 'Mobile developer', f: 'bina', tags: 'bv', u: [3,4,5,6,7,8,11,14],
+   what: 'Membina aplikasi Android dan iOS, termasuk skrin, notifikasi dan penyimpanan dalam telefon.',
+   skills: ['Kelas dan objek untuk setiap skrin', 'Mengendalikan rangkaian yang perlahan', 'Menerbitkan ke gedung aplikasi'],
+   task: ['# Pengguna mengadu aplikasi beku semasa muat naik gambar', '# Pindahkan muat naik keluar dari benang utama', '# Tunjukkan bar kemajuan 0 hingga 100%', '$ jalankan pada telefon ujian'],
+   where: 'syarikat e-dompet, penghantaran makanan, bank digital'},
+  {id: 'game', n: 'Pembangun permainan', en: 'Game developer', f: 'bina', tags: 'bv', u: [2,3,4,5,6,7,8,11,15],
+   what: 'Menulis logik permainan: pergerakan watak, pelanggaran, skor dan menu.',
+   skills: ['Gelung permainan dan masa bingkai', 'Matematik koordinat', 'Struktur data untuk objek dalam babak'],
+   task: ['# Watak boleh menembusi dinding pada kelajuan tinggi', '# Semak pelanggaran setiap langkah kecil, bukan sekali sebingkai', '$ main semula tahap 3', '# Watak berhenti di dinding'],
+   where: 'studio permainan, studio animasi, syarikat simulasi latihan'},
+  {id: 'data', n: 'Penganalisis data', en: 'Data analyst', f: 'data', tags: 'dp', u: [1,2,3,5,6,7,13],
+   what: 'Menjawab soalan perniagaan dengan data: siapa membeli, bila, dan kenapa jualan berubah.',
+   skills: ['Pertanyaan SQL', 'Python untuk membersihkan data', 'Menerangkan carta kepada pengurus'],
+   task: ['SELECT negeri, COUNT(*) AS pesanan', 'FROM pesanan', "WHERE tarikh >= '2026-11-01'", 'GROUP BY negeri ORDER BY pesanan DESC;', '# Selangor 1 240, Johor 860, Pulau Pinang 610'],
+   where: 'peruncit, syarikat insurans, bank, syarikat logistik'},
+  {id: 'dba', n: 'Jurutera pangkalan data', en: 'Database engineer', f: 'data', tags: 'd', u: [1,3,7,13,14,15],
+   what: 'Mereka bentuk jadual, menjaga sandaran dan memastikan pertanyaan berjalan pantas walaupun data berjuta baris.',
+   skills: ['Normalisasi jadual', 'Indeks dan pelan pertanyaan', 'Sandaran dan pemulihan'],
+   task: ['# Laporan bulanan ambil 40 saat', 'EXPLAIN SELECT * FROM pelajar WHERE ic = ?;', '# Imbasan penuh jadual. Tambah indeks pada lajur ic', '# Kini 0.02 saat'],
+   where: 'bank, hospital, agensi kerajaan, penyedia awan'},
+  {id: 'net', n: 'Jurutera rangkaian', en: 'Network engineer', f: 'infra', tags: 'h', u: [1,9,11,12],
+   what: 'Memasang dan menjaga rangkaian yang menyambungkan pejabat, kampus dan pusat data ke Internet.',
+   skills: ['Alamat IP dan subnet', 'Penghala dan suis', 'Menjejak punca sambungan putus'],
+   task: ['$ ping 10.0.4.1', '# Request timed out', '$ traceroute 10.0.4.1', '# Berhenti di suis tingkat 3. Port 12 dimatikan', '# Hidupkan semula port, sambungan pulih'],
+   where: 'syarikat telekomunikasi, ISP, universiti, pusat data'},
+  {id: 'sec', n: 'Penganalisis keselamatan siber', en: 'Cybersecurity analyst', f: 'infra', tags: 'sh', u: [1,9,11,12,13,15],
+   what: 'Memantau sistem untuk serangan, menyiasat amaran dan menutup kelemahan sebelum ia digunakan.',
+   skills: ['Membaca log pelayan', 'Memahami cara serangan biasa berlaku', 'Menulis laporan insiden yang jelas'],
+   task: ['# Amaran: 300 cubaan log masuk gagal dalam 5 minit', '$ grep "failed" auth.log | sort | uniq -c', '# Semua dari satu alamat IP', '# Sekat IP, paksa tukar kata laluan akaun sasaran'],
+   where: 'bank, syarikat keselamatan, agensi kerajaan, telekomunikasi'},
+  {id: 'sa', n: 'Penganalisis sistem', en: 'Systems analyst', f: 'reka', tags: 'p', u: [2,13,14],
+   what: 'Bercakap dengan pengguna, menulis keperluan dan menterjemahkannya kepada reka bentuk yang pembangun boleh bina.',
+   skills: ['Menemu bual pengguna', 'Rajah aliran dan rajah ERD', 'Menulis dokumen keperluan'],
+   task: ['# Mesyuarat dengan unit kewangan: proses tuntutan ambil 2 minggu', '# Lukis carta alir proses semasa', '# Kenal pasti 3 langkah kelulusan yang bertindih', '# Cadangkan borang dalam talian dengan satu kelulusan'],
+   where: 'firma perundingan IT, jabatan IT syarikat besar, sektor awam'},
+  {id: 'ux', n: 'Pereka UI/UX', en: 'UI/UX designer', f: 'reka', tags: 'vp', u: [2,10,11,14],
+   what: 'Mereka bentuk cara aplikasi kelihatan dan digunakan, kemudian menguji reka bentuk itu dengan pengguna sebenar.',
+   skills: ['Prototaip dan wireframe', 'Ujian kebolehgunaan', 'Asas HTML dan CSS untuk bercakap dengan pembangun'],
+   task: ['# 5 pengguna cuba bayar bil dalam prototaip', '# 3 tak jumpa butang sahkan', '# Alih butang ke bawah skrin, besarkan kepada 48px', '# Ujian semula: 5 daripada 5 berjaya'],
+   where: 'bank digital, agensi reka bentuk, syarikat produk perisian'}
+];
+const QUIZ = [
+  {q: 'Projek sekolah, kamu paling suka bahagian…', o: [['b', 'Membina benda yang berfungsi'], ['d', 'Mengira dan menyusun maklumat'], ['v', 'Menjadikannya cantik dan mudah'], ['p', 'Berbincang dan merancang']]},
+  {q: 'Bila sesuatu rosak, kamu…', o: [['b', 'Cuba betulkan sendiri'], ['s', 'Nak tahu siapa atau apa puncanya'], ['h', 'Buka dan tengok bahagian dalam'], ['d', 'Cari corak bila ia berlaku']]},
+  {q: 'Kerja yang paling memuaskan ialah…', o: [['v', 'Orang guna dan suka'], ['s', 'Sistem selamat, tiada siapa ceroboh'], ['b', 'Kod berjalan tanpa ralat'], ['p', 'Masalah orang lain selesai']]}
+];
+
+let cur = 'swe', unit = null, field = 'all';
+const byId = id => CAREERS.find(c => c.id === id);
+const esc = s => s.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'})[c]);
+
+// keyboard
+$('#keys').innerHTML = Object.keys(UNITS).map(i => `<button class="k" data-u="${i}" aria-pressed="false" title="${UNITS[i]}"><small>${String(i).padStart(2, '0')}</small><span>${SHORT[i]}</span></button>`).join('');
+function paintKeys() {
+  const lit = unit ? [unit] : byId(cur).u;
+  document.querySelectorAll('.k').forEach(k => {
+    const n = +k.dataset.u, on = lit.includes(n);
+    k.classList.toggle('on', on);
+    k.classList.toggle('pick', unit === n);
+    k.setAttribute('aria-pressed', unit === n);
+  });
+  $('#keys').classList.add('dim');
+  if (unit) {
+    const used = CAREERS.filter(c => c.u.includes(unit));
+    $('#hint').textContent = `unit ${unit}`;
+    $('#foot').innerHTML = `<span><b>${UNITS[unit]}</b> digunakan dalam ${used.length} daripada ${CAREERS.length} kerjaya</span><button class="linkbtn" id="clr">Kosongkan</button>`;
+    $('#clr').onclick = () => { unit = null; render(); };
+  } else {
+    const c = byId(cur);
+    $('#hint').textContent = 'tekan satu kunci';
+    $('#foot').innerHTML = `<span><b>${c.n}</b> menggunakan ${c.u.length} unit</span><a class="linkbtn" href="#kerjaya">Lihat kerja ini</a>`;
+  }
+}
+$('#keys').onclick = e => {
+  const k = e.target.closest('.k'); if (!k) return;
+  const n = +k.dataset.u;
+  unit = unit === n ? null : n;
+  if (unit && !byId(cur).u.includes(unit)) cur = CAREERS.find(c => c.u.includes(unit)).id;
+  render();
+};
+
+$('#csel').innerHTML = CAREERS.map(c => `<option value="${c.id}">${c.n}</option>`).join('');
+$('#csel').onchange = e => { cur = e.target.value; unit = null; field = 'all'; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.f === 'all')); render(); };
+
+// filter chips
+$('#filter').innerHTML = Object.entries(FIELDS).map(([k, v]) => `<button class="chip" data-f="${k}" aria-pressed="${k === field}">${v}</button>`).join('');
+$('#filter').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  field = b.dataset.f;
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+  const vis = CAREERS.filter(c => field === 'all' || c.f === field);
+  if (!vis.some(c => c.id === cur)) cur = vis[0].id;
+  render();
+};
+
+// career list + detail
+function render() {
+  const vis = c => (field === 'all' || c.f === field) && (!unit || c.u.includes(unit));
+  $('#list').innerHTML = CAREERS.map(c => `<button class="row" role="tab" data-id="${c.id}" aria-selected="${c.id === cur}" ${vis(c) ? '' : 'hidden'}><span class="n">${c.n}</span><span class="c">${c.u.length} unit</span></button>`).join('');
+  if (!vis(byId(cur))) cur = (CAREERS.find(vis) || CAREERS[0]).id;
+  document.querySelectorAll('.row').forEach(r => r.setAttribute('aria-selected', r.dataset.id === cur));
+  const c = byId(cur);
+  $('#detail').innerHTML = `<div class="fade">
+    <div class="top"><div><h3>${c.n}</h3><p class="en">${c.en}</p></div></div>
+    <p class="what">${c.what}</p>
+    <div class="grid2">
+      <div><p class="label">Unit JomKod yang digunakan</p><div class="units">${c.u.map(i => `<span class="u"><b>${String(i).padStart(2, '0')}</b>${SHORT[i]}</span>`).join('')}</div></div>
+      <div><p class="label">Kemahiran harian</p><ul class="plain">${c.skills.map(s => `<li>${s}</li>`).join('')}</ul></div>
+    </div>
+    <div class="term" aria-label="Contoh tugasan"><div class="bar"><i></i><i></i><i></i><span>contoh tugasan minggu pertama</span></div>
+      <pre>${c.task.map(l => l.startsWith('#') ? `<span class="m">${esc(l)}</span>` : l.startsWith('$') ? `<span class="p">$</span>${esc(l.slice(1))}` : esc(l)).join('\n')}</pre></div>
+    <p class="where">Biasanya bekerja di <b>${c.where}</b></p>
+  </div>`;
+  $('#csel').value = cur;
+  paintKeys();
+}
+$('#list').onclick = e => {
+  const r = e.target.closest('.row'); if (!r) return;
+  cur = r.dataset.id; unit = null; render();
+};
+$('#list').onkeydown = e => {
+  if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+  const rows = [...document.querySelectorAll('.row:not([hidden])')], i = rows.findIndex(r => r.dataset.id === cur);
+  const next = rows[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : rows.length - 1)) % rows.length];
+  e.preventDefault(); cur = next.dataset.id; unit = null; render();
+  document.querySelector(`.row[data-id="${cur}"]`).focus();
+};
+
+// quiz: each answer adds a tag; careers are ranked by how many of their tags were picked
+let step = 0, picks = [];
+function quiz() {
+  if (step === QUIZ.length) {
+    const score = c => picks.filter(t => c.tags.includes(t)).length;
+    const top = CAREERS.map(c => [c, score(c)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+    $('#qstep').textContent = 'keputusan';
+    $('#qq').textContent = 'Kerjaya paling dekat dengan jawapan kamu';
+    $('#qopts').innerHTML = top.map((c, i) => `<button class="btn${i ? '' : ' lit'}" data-go="${c.id}">${c.n}</button>`).join('');
+    $('#qres').innerHTML = 'Tekan satu untuk melihat unit yang ia perlukan. <button class="linkbtn" data-redo>Jawab semula</button>';
+    return;
+  }
+  const s = QUIZ[step];
+  $('#qstep').textContent = `soalan ${step + 1} daripada ${QUIZ.length}`;
+  $('#qq').textContent = s.q;
+  $('#qopts').innerHTML = s.o.map(([t, l]) => `<button class="btn" data-t="${t}" aria-pressed="false">${l}</button>`).join('');
+  $('#qres').textContent = '';
+}
+$('#qres').onclick = e => { if (e.target.closest('[data-redo]')) { step = 0; picks = []; quiz(); } };
+$('#qopts').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.go) { cur = b.dataset.go; unit = null; field = 'all'; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.f === 'all')); render(); $('#kerjaya').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); return; }
+  if ('redo' in b.dataset) { step = 0; picks = []; return quiz(); }
+  b.setAttribute('aria-pressed', 'true'); picks.push(b.dataset.t);
+  setTimeout(() => { step++; quiz(); }, 180);
+};
+
+render(); quiz();
+// self-check: every career points at real units and the quiz tags exist on some career
+console.assert(CAREERS.every(c => c.u.every(i => UNITS[i])), 'unknown unit id');
+console.assert(QUIZ.every(s => s.o.every(([t]) => CAREERS.some(c => c.tags.includes(t)))), 'quiz tag with no career');
+</script>
+</body>
+</html>
