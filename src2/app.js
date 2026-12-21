@@ -10,6 +10,9 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'jomkod-v1';
 const S = {sfx: true, music: false, ui: 'bm', lang: 'cpp', route: '', lock: 0, done: {}, quiz: {}, solved: {}, xp: 0, streak: 0, day: '', daily: '', miss: {}, pf: 'All', py: null};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked: progress lasts this visit */ }
+// the UTP route was removed: anyone on it picks a route again in the profile form
+const dropUtp = () => { if (S.route === 'utp') S.route = ''; if (S.profile && S.profile.route === 'utp') delete S.profile.route; };
+dropUtp();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } push(); };
 // --- account: Supabase email link, plain fetch (no library). Progress rows are protected by RLS on the server.
 const SB = 'https://zwzkpyqyoxzerpubenee.supabase.co', SBK = 'sb_publishable_uWplUwMup5PgpT5X5M1DRg_x_IYxnpr', AK = 'jomkod-auth';
@@ -52,8 +55,11 @@ async function pull() {
       Object.keys(r.quiz || {}).forEach(k => { if (qPct(r.quiz[k]) > qPct(S.quiz[k])) S.quiz[k] = r.quiz[k]; });
       if ((r.daily || '') > (S.daily || '')) S.daily = r.daily;
       if (r.profile && r.profile.name && !(S.profile && S.profile.name)) S.profile = r.profile;
+      if (r.profile && r.profile.route && S.profile && !S.profile.route) S.profile.route = r.profile.route;
       Object.keys(r.solved || {}).forEach(k => { if (r.solved[k] && !S.solved[k]) S.solved[k] = 1; });
     }
+    dropUtp();
+    if (S.profile && S.profile.route) S.route = S.profile.route === 'all' ? '' : S.profile.route;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
     push();
   } catch (e) { /* offline: keep local */ }
@@ -98,12 +104,12 @@ function tone(n, at, dur, type, vol, to) {
 let NB = null;
 const noiseBuf = () => NB || (NB = (() => { const b = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })());
 // filtered noise whose filter sweeps from f0 to f1: clicks, swooshes, thuds
-function noise(at, dur, type, f0, f1, vol, q) {
+function noise(at, dur, type, f0, f1, vol, q, to) {
   const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
   s.buffer = noiseBuf(); f.type = type; f.Q.value = q || 1;
   f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + dur);
   g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  s.connect(f); f.connect(g); g.connect(master); s.start(at); s.stop(at + dur + 0.05);
+  s.connect(f); f.connect(g); g.connect(to || master); s.start(at); s.stop(at + dur + 0.05);
 }
 // a struck bell: the note plus two inharmonic overtones that die away faster
 function bell(n, at, dur, vol) {
@@ -115,34 +121,54 @@ function bell(n, at, dur, vol) {
   });
 }
 // a note that glides from n0 to n1 through a low-pass filter: buzzers and the sad trombone
-function slide(n0, n1, at, dur, type, vol, lp) {
+function slide(n0, n1, at, dur, type, vol, lp, to) {
   const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
   o.type = type; f.type = 'lowpass'; f.frequency.value = lp;
   o.frequency.setValueAtTime(midi(n0), at); o.frequency.exponentialRampToValueAtTime(midi(n1), at + dur);
   g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.02); g.gain.setValueAtTime(vol, at + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  o.connect(f); f.connect(g); g.connect(master); o.start(at); o.stop(at + dur + 0.05);
+  o.connect(f); f.connect(g); g.connect(to || master); o.start(at); o.stop(at + dur + 0.05);
 }
+// a drum kick: a sine that drops fast in pitch
+function kick(at, vol, to) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(160, at); o.frequency.exponentialRampToValueAtTime(42, at + 0.12);
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+  o.connect(g); g.connect(to || master); o.start(at); o.stop(at + 0.35);
+}
+const clap = (at, vol, to) => [0, 0.012, 0.024].forEach(d => noise(at + d, 0.12, 'bandpass', 1500, 1100, vol, 1.5, to));
+const hat = (at, vol, to) => noise(at, 0.05, 'highpass', 8000, 9000, vol, 0.7, to);
+// a bright arcade blip: square wave with a quick pitch flick up
+const blip = (n, at, dur, vol, to) => slide(n - 0.4, n, at, dur, 'square', vol, 4200, to);
 const SFX = {
-  tap: at => { noise(at, 0.03, 'bandpass', 3200, 2600, 0.35, 1.2); tone(52, at, 0.05, 'sine', 0.22); },
-  swoosh: at => noise(at, 0.3, 'bandpass', 500, 3800, 0.3, 0.7),
-  ok: at => { bell(79, at, 0.5, 0.22); bell(84, at + 0.11, 0.9, 0.25); },
-  bad: at => { slide(46, 40, at, 0.38, 'sawtooth', 0.16, 700); slide(46.3, 40.3, at, 0.38, 'square', 0.08, 600); noise(at, 0.12, 'lowpass', 400, 200, 0.3, 0.5); },
-  done: at => { [72, 76, 79, 84].forEach((n, i) => bell(n, at + i * 0.1, 0.7, 0.2)); bell(88, at + 0.45, 1.2, 0.22); noise(at + 0.4, 0.5, 'highpass', 5000, 9000, 0.1, 0.5); },
-  fail: at => { [[57, 55, 0], [55, 53, 0.3], [53, 50, 0.6], [50, 44, 0.9]].forEach(([a, b, d], i) => slide(a, b, at + d, i === 3 ? 0.7 : 0.28, 'sawtooth', 0.14, 900)); },
+  tap: at => { blip(84, at, 0.05, 0.07); noise(at, 0.025, 'bandpass', 4200, 3000, 0.25, 1.2); },
+  swoosh: at => { noise(at, 0.25, 'bandpass', 600, 5200, 0.28, 0.8); slide(60, 84, at, 0.22, 'triangle', 0.08, 3000); },
+  ok: at => { blip(83, at, 0.07, 0.1); blip(88, at + 0.07, 0.3, 0.11); bell(95, at + 0.07, 0.6, 0.12); kick(at, 0.35); },
+  bad: at => { blip(60, at, 0.1, 0.1); slide(56, 49, at + 0.1, 0.28, 'sawtooth', 0.13, 900); noise(at, 0.1, 'lowpass', 500, 200, 0.25, 0.5); },
+  done: at => {
+    kick(at, 0.5); clap(at, 0.3);
+    [72, 76, 79, 84, 88, 91].forEach((n, i) => blip(n, at + i * 0.06, 0.12, 0.08));
+    [72, 76, 79, 84].forEach(n => slide(n, n, at + 0.4, 0.9, 'sawtooth', 0.05, 2600));
+    kick(at + 0.4, 0.5); bell(96, at + 0.4, 1.2, 0.15); noise(at + 0.4, 0.8, 'highpass', 6000, 11000, 0.12, 0.5);
+  },
+  fail: at => { [[64, 63], [62, 61], [60, 59], [59, 47]].forEach(([a, b], i) => slide(a, b, at + i * 0.18, i === 3 ? 0.6 : 0.16, 'square', 0.08, 1400)); },
 };
 function sfx(name) {
   if (!S.sfx || !ac()) return;
   SFX[name](AC.currentTime + 0.01);
 }
-// calm loop: C, Am, F, G, an eighth-note arpeggio and a soft bass
-const BAR = [[48, [0, 4, 7]], [45, [0, 3, 7]], [41, [0, 4, 7]], [43, [0, 4, 7]]], ARP = [0, 1, 2, 1, 0, 1, 2, 1], EIGHTH = 0.32;
+// upbeat dance-pop loop at 124 BPM: Am, F, C, G with four-on-the-floor kick, offbeat bass and hats
+const BAR = [[45, [0, 3, 7]], [41, [0, 4, 7]], [48, [0, 4, 7]], [43, [0, 4, 7]]], ARP = [0, 1, 2, 3, 2, 1, 0, 2], SIX = 60 / 124 / 4;
 const MUS = {timer: 0, step: 0, next: 0};
 function musicTick() {
   while (MUS.next < AC.currentTime + 0.4) {
-    const [root, ch] = BAR[Math.floor(MUS.step / 8) % 4], i = MUS.step % 8;
-    tone(root + 12 + ch[ARP[i]], MUS.next, 0.3, 'triangle', 0.07, musG);
-    if (i % 4 === 0) tone(root - 12, MUS.next, 0.6, 'sine', 0.12, musG);
-    MUS.next += EIGHTH; MUS.step++;
+    const [root, ch] = BAR[Math.floor(MUS.step / 16) % 4], i = MUS.step % 16, at = MUS.next;
+    if (i % 4 === 0) kick(at, 0.5, musG);
+    if (i === 4 || i === 12) clap(at, 0.16, musG);
+    if (i % 4 === 2) { hat(at, 0.09, musG); slide(root - 12, root - 12, at, SIX * 1.6, 'sawtooth', 0.09, 500, musG); }
+    else if (i % 2) hat(at, 0.035, musG);
+    if (i % 2 === 0) { const n = root + 24 + (ARP[i / 2] === 3 ? 12 : ch[ARP[i / 2]]); tone(n, at, SIX * 1.5, 'square', 0.025, musG); }
+    if (i === 0 || i === 6 || i === 10) ch.forEach(c => tone(root + 12 + c, at, SIX * 2.5, 'triangle', 0.03, musG));
+    MUS.next += SIX; MUS.step++;
   }
 }
 function startMusic() {
@@ -166,6 +192,9 @@ document.addEventListener('pointerdown', e => {
 const t = (k, v) => { let s = (T[S.ui] || T.en)[k] ?? T.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 const LANG = {cpp: 'C++', java: 'Java', py: 'Python', pseudo: 'Pseudocode', html: 'HTML', css: 'CSS'};
 const ROUTES = {mat: {lang: 'java', core: [1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14]}, fdn: {lang: 'py', core: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]}, dip: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 10, 13]}, deg: {lang: 'cpp', core: [1, 2, 3, 4, 5, 6, 7, 8, 9, 15]}};
+const RK = ['mat', 'fdn', 'dip', 'deg'];
+const LV = () => Math.max(1, Math.floor((S.xp || 0) / 100)), ROUTE_LV = 5; // 100 XP a level
+const routeLocked = () => SEQ && !!(S.profile && S.profile.route) && (S.xp || 0) < ROUTE_LV * 100; // off in the test build with SEQ
 // unit colours: navy, teal, terracotta, ochre (face, edge, lighter text colour for the dark theme)
 const UC = [['#26358f', '#1a2565', '#9fb4ff'], ['#0e6f66', '#0a4f49', '#5fd6c8'], ['#b4440e', '#8a3309', '#ff9a6b'], ['#8a5a00', '#5f3e00', '#f2c14e']];
 const MOD = id => MODULES.find(m => m.id === id);
@@ -207,6 +236,7 @@ const ICON = {
   fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2s1 3.5-1.5 6.5C9.6 10.8 8 12 8 15a4 4 0 0 0 8 0c0-1.3-.5-2.3-1-3 2 .5 4 2.6 4 5.5A7 7 0 0 1 5 17.5C5 11 13 9.5 13 2z" fill="#ff8a00"/><path d="M12 13c1 1.5 2 2.3 2 3.5a2 2 0 0 1-4 0c0-1.4 1-2 2-3.5z" fill="#ffd23f"/></svg>',
   loop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2.5a5.5 5.5 0 1 1-1.6-3.9L13 11h7V4z"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 10h-6.5z" fill="#ffc83d" stroke="#e0a400" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg>',
   heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3.1 4.5 6.9 4.5c2.1 0 3.7 1.2 5.1 3 1.4-1.8 3-3 5.1-3 3.8 0 6 3.8 4.5 7.2C19.5 16.4 12 21 12 21z" fill="#e5383b"/></svg>',
 };
 
@@ -965,6 +995,12 @@ function nextUp() {
   }
   return null;
 }
+const SEQ = true; // lessons and quizzes open in order: the next one unlocks when the one before it is done
+const isOpen = (kind, mi, li) => {
+  if (!SEQ || (kind === 'lesson' ? S.done[lid(mi, li)] : passed(mi))) return true;
+  const up = nextUp();
+  return !up || (up.kind === kind && up.m === mi && (kind === 'quiz' || up.i === li));
+};
 function renderLearn() {
   const up = nextUp(), core = S.route ? ROUTES[S.route].core : null;
   const upName = up ? (up.kind === 'lesson' ? `${up.m}.${up.i} ${lTitle(MOD(up.m), up.i - 1)}` : `${t('unit_quiz')} ${up.m}`) : '';
@@ -972,8 +1008,7 @@ function renderLearn() {
   $('#rail').innerHTML = `<div class="kcard"><div class="kbub">${kiki('hai', true)}</div><div class="say"><p>${S.profile && S.profile.name ? `<b>${esc(t('hi', {n: S.profile.name.split(' ')[0]}))}</b> ` : ''}${esc(!nDone && !Object.keys(S.quiz).length ? t('k_new') : up ? t('k_back', {x: upName}) : t('k_all'))}</p>${up ? `<a class="btn" href="#${up.kind === 'lesson' ? `lesson-${up.m}-${up.i}` : `quiz-${up.m}`}">${nDone ? t('cont') : t('start')}</a>` : '<a class="btn" href="#practice">' + t('nav_practice') + '</a>'}</div></div>
 ${dqTiles()}
 <div class="card set"><h3>${t('code_lang')}</h3><div class="seg full" role="group" aria-label="${t('code_lang')}">${['cpp', 'java', 'py'].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${LANG[l]}</button>`).join('')}</div>
-<h3>${t('route')}</h3><div class="chips" role="group" aria-label="${t('route')}">${['', 'mat', 'fdn', 'dip', 'deg'].map(k => `<button class="chip" data-route="${k}" aria-pressed="${S.route === k}">${t(k ? 'r_' + k : 'r_all')}</button>`).join('')}</div>
-<p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${t('route_q', {n: Object.values(RQ[S.route] || {}).reduce((k, v) => k + v.length, 0)})} ${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
+<h3>${t('route')}</h3><p class="rnote"><b>${t(S.route ? 'r_' + S.route : 'r_all')}</b> · ${routeLocked() ? t('route_lock', {n: ROUTE_LV, x: S.xp || 0, need: ROUTE_LV * 100}) : `<a href="#profile">${t('route_prof')}</a>`}</p><p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${(n => n ? t('route_q', {n}) + ' ' : '')(Object.values(RQ[S.route] || {}).reduce((k, v) => k + v.length, 0))}${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
 <div class="card stt"><div class="bar" role="img" aria-label="${nDone}/${TOTAL}"><i style="width:${Math.round(nDone / TOTAL * 100)}%"></i></div><ul class="stl"><li><span>${t('st_lessons')}</span><b>${nDone}/${TOTAL}</b></li><li><span>${t('st_quiz')}</span><b>${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}</b></li><li><span>${t('st_solved')}</span><b>${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}</b></li></ul><p class="small">${t('saved_local')}</p></div>`;
   $('#path').innerHTML = MODULES.map((m, u) => {
     if (core && !core.includes(m.id)) return ''; // a route shows only its own units
@@ -983,7 +1018,8 @@ ${dqTiles()}
       const done = it.kind === 'lesson' ? S.done[lid(m.id, it.i)] : passed(m.id);
       const cur = up && up.m === m.id && up.kind === it.kind && up.i === it.i, x = OFFS[k % OFFS.length];
       const name = it.kind === 'lesson' ? `${m.id}.${it.i} ${lTitle(m, it.i - 1)}` : `${t('unit_quiz')} ${m.id}`;
-      return `<div class="nrow" style="--x:${x}px">${cur ? `<span class="tip-start">${t('start')}</span>` : ''}<button class="node ${done ? 'done' : cur ? 'cur' : 'todo'}${it.kind === 'quiz' ? ' quiz' : ''}" data-pop="${it.kind}:${m.id}:${it.i}" aria-label="${esc(name)}" aria-expanded="false">${it.kind === 'quiz' ? ICON.trophy : done ? ICON.check : `<b>${it.i}</b>`}</button>${cur ? `<div class="kside ${x > 0 ? 'l' : 'r'}">${kiki('hai', true)}</div>` : ''}</div>`;
+      const shut = !done && !cur && !isOpen(it.kind, m.id, it.i);
+      return `<div class="nrow" style="--x:${x}px">${cur ? `<span class="tip-start">${t('start')}</span>` : ''}<button class="node ${done ? 'done' : cur ? 'cur' : 'todo'}${it.kind === 'quiz' ? ' quiz' : ''}${shut ? ' shut' : ''}" data-pop="${it.kind}:${m.id}:${it.i}" aria-label="${esc(name)}${shut ? ` (${t('locked')})` : ''}" aria-expanded="false">${shut ? ICON.lock : it.kind === 'quiz' ? ICON.trophy : done ? ICON.check : `<b>${it.i}</b>`}</button></div>`;
     }).join('')}</div></section>`;
   }).join('');
   wake($('#v-learn'));
@@ -1011,7 +1047,7 @@ function togglePop(btn) {
   const pop = document.createElement('div');
   pop.className = 'pop';
   pop.style.setProperty('--u', btn.closest('.unit').style.getPropertyValue('--u'));
-  pop.innerHTML = `<b>${esc(title)}</b><span>${sub}</span><a class="btn light" href="#${kind === 'lesson' ? `lesson-${mi}-${li}` : `quiz-${mi}`}">${t('start')} <span class="num">+${kind === 'lesson' ? 10 : qn * 3} XP</span></a>`;
+  pop.innerHTML = !isOpen(kind, +mi, +li) ? `<b>${esc(title)}</b><span>${sub}</span><span>${t('locked_msg')}</span>` : `<b>${esc(title)}</b><span>${sub}</span><a class="btn light" href="#${kind === 'lesson' ? `lesson-${mi}-${li}` : `quiz-${mi}`}">${t('start')} <span class="num">+${kind === 'lesson' ? 10 : qn * 3} XP</span></a>`;
   btn.parentElement.append(pop);
   btn.parentElement.classList.add('popped');
   btn.closest('.unit').classList.add('popped');
@@ -1056,9 +1092,11 @@ function renderTools() {
   $('#term-q').addEventListener('input', e => renderTerms(e.target.value));
 }
 function renderSyllabus() {
-  $('#routes4').innerHTML = ['mat', 'fdn', 'dip', 'deg'].map(k => `<article class="card rcard"><h2>${t('r_' + k)}</h2><p>${t('rc_' + k)}</p><dl><dt>${t('dl_lang')}</dt><dd>${t('rl_' + k)}</dd><dt>${t('dl_core')}</dt><dd>${t('rcore_' + k)}</dd></dl><button class="btn ghost" data-route="${k}" data-go="1">${t('use_route')}</button></article>`).join('');
+  $('#routes4').innerHTML = RK.map(k => `<article class="card rcard"><h2>${t('r_' + k)}</h2><p>${t('rc_' + k)}</p><dl><dt>${t('dl_lang')}</dt><dd>${t('rl_' + k)}</dd><dt>${t('dl_core')}</dt><dd>${t('rcore_' + k)}</dd></dl></article>`).join('');
   $('#courses').innerHTML = COURSES.map(c => `<article class="card course"><p class="inst">${esc(cBM('inst', c.inst))} · ${esc(cBM('levels', c.level))}</p><h3>${esc(c.code)} · ${esc(c.name)}</h3><p><b>${t('lang_label')}</b> ${esc(cBM('langs', c.lang))}</p><ul>${c.topics.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${c.next ? `<p>${esc(cBM('notes', c.next))}</p>` : ''}<p class="pl">${t('prep')}</p><div class="mchips">${c.prep.map(id => `<a class="mchip" href="#unit-${id}">${id} · ${esc(mTitle(MOD(id)))}</a>`).join('')}</div>${c.gap ? `<p class="gap">${esc(cBM('notes', c.gap))}</p>` : ''}</article>`).join('');
   $('#srcs').innerHTML = SOURCES.map(([x, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(x)}</a></li>`).join('');
+  $('#u20p').innerHTML = UNI_TOPICS.map(x => `<li><b>${esc(S.ui === 'bm' ? x.bm : x.en)}</b><small>${t('u20_by')} ${esc(x.by)}</small><div class="mchips">${x.units.map(id => `<a class="mchip" href="#unit-${id}">${id} · ${esc(mTitle(MOD(id)))}</a>`).join('')}</div></li>`).join('');
+  $('#u20t').innerHTML = `<thead><tr><th>${t('u20_rank')}</th><th>${t('u20_uni')}</th><th>${t('u20_course')}</th><th>${t('u20_status')}</th><th>${t('sources')}</th></tr></thead><tbody>${UNI20.map(x => `<tr><td data-l="${t('u20_rank')}">${esc(x.q)}</td><td data-l="${t('u20_uni')}">${esc(x.u)}</td><td data-l="${t('u20_course')}">${esc(x.c || t('u20_none'))}</td><td data-l="${t('u20_status')}"><span class="st st-${x.st}">${t('st_' + x.st)}</span></td><td data-l="${t('sources')}">${x.src ? `<a href="${esc(x.src)}" rel="noopener">${t('u20_src')}</a>` : '–'}</td></tr>`).join('')}</tbody>`;
 }
 
 // admin: the list comes from a server function that only answers the admin account; anyone else gets an error and never sees the tab
@@ -1087,7 +1125,7 @@ function renderProfile() {
   const tile = (n, k) => `<div><b class="num">${n}</b><span>${t(k)}</span></div>`;
   $('#pr').innerHTML = `<section class="card"><div class="pr-head"><span class="pr-av" aria-hidden="true">${esc(ini)}</span><div><h2>${esc(name)}</h2>${P.age ? `<p>${t('pr_age', {n: esc(P.age)})}</p>` : ''}${AUTH && AUTH.email ? `<p>${esc(AUTH.email)}</p>` : ''}<p>${t('route')}: <b>${t(S.route ? 'r_' + S.route : 'r_all')}</b></p><p>${t('code_lang')}: <b>${LANG[S.lang]}</b></p></div></div>
 <div class="pr-row">${AUTH ? `<button class="btn ghost" id="pr-edit" type="button">${t('pr_edit')}</button><button class="btn ghost" id="pr-out" type="button">${t('acc_out')}</button>` : `<p class="small">${t('saved_local')}</p>`}</div></section>
-<div class="pr-st">${tile(S.xp, 'st_xp')}${tile(streakNow(), 'st_streak')}${tile(`${nDone}/${TOTAL}`, 'st_lessons')}${tile(`${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}`, 'st_quiz')}${tile(`${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}`, 'st_solved')}</div>
+<div class="pr-st">${tile(LV(), 'st_lv')}${tile(S.xp, 'st_xp')}${tile(streakNow(), 'st_streak')}${tile(`${nDone}/${TOTAL}`, 'st_lessons')}${tile(`${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}`, 'st_quiz')}${tile(`${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}`, 'st_solved')}</div>
 <section class="card"><h2>${t('pr_units')}</h2><ul class="pr-u">${routeMods().map(m => `<li><a href="#unit-${m.id}">${m.id} · ${esc(mTitle(m))}</a><span class="small">${doneIn(m)}/${m.lessons.length}${passed(m.id) ? ` · ${t('pr_quiz_ok')}` : ''}</span><span class="bar" aria-hidden="true"><i style="width:${Math.round(doneIn(m) / m.lessons.length * 100)}%"></i></span></li>`).join('')}</ul></section>`;
   if (AUTH) { $('#pr-edit').addEventListener('click', () => { profEdit = true; accUI(); }); $('#pr-out').addEventListener('click', logout); }
 }
@@ -1095,7 +1133,7 @@ function renderProfile() {
 /* ---------- shell ---------- */
 function stats() {
   $('#st-fire').innerHTML = `${ICON.fire}<b>${streakNow()}</b><span class="vh">${t('streak')}</span>`;
-  $('#st-xp').innerHTML = `${ICON.bolt}<b>${S.xp}</b><span class="vh">XP</span>`;
+  $('#st-xp').innerHTML = `<span class="lvl-t">Lv ${LV()}</span>${ICON.bolt}<b>${S.xp}</b><span class="vh">XP</span>`;
 }
 function applyT() {
   document.documentElement.lang = S.ui === 'bm' ? 'ms' : 'en';
@@ -1114,13 +1152,6 @@ function setLang(l) {
   $$('[data-lang]').forEach(b => { if (b.closest('.seg')) b.setAttribute('aria-pressed', b.dataset.lang === l); });
   if (!$('#v-learn').hidden) renderLearn();
 }
-function setRoute(k, go) {
-  S.route = k;
-  if (go && ROUTES[k]) S.lang = ROUTES[k].lang;
-  save();
-  $$('.cb').forEach(fillCB);
-  if (go) location.hash = 'learn'; else renderLearn();
-}
 const VIEWS = ['learn', 'practice', 'tools', 'syllabus', 'profile', 'admin'];
 let curView = '';
 function show(name) {
@@ -1133,7 +1164,8 @@ function route() {
   const h = location.hash.slice(1) || 'learn';
   let m, target = null, view = 'learn';
   if (h === 'daily' || h === 'review') { show('learn'); renderLearn(); openSession(h); return; }
-  if ((m = /^(lesson|quiz)-(\d+)(?:-(\d+))?$/.exec(h))) { show('learn'); renderLearn(); openSession(m[1], +m[2], +(m[3] || 0)); return; }
+  if ((m = /^(lesson|quiz)-(\d+)(?:-(\d+))?$/.exec(h)) && !isOpen(m[1], +m[2], +(m[3] || 0))) { location.replace('#unit-' + m[2]); return; } // a locked lesson sends you to its unit
+  if (m) { show('learn'); renderLearn(); openSession(m[1], +m[2], +(m[3] || 0)); return; }
   if (SES) hideSession();
   if (h === 'practice' || /^prob-p\d+$/.test(h)) { view = 'practice'; if (h !== 'practice' && PRACTICE.some(p => 'prob-' + p.id === h)) { target = h; S.pf = 'All'; } }
   else if (h === 'tools' || /^tool-[a-z]+$/.test(h)) { view = 'tools'; if (h !== 'tools') target = h; }
@@ -1158,7 +1190,6 @@ document.addEventListener('click', e => {
   else if (b.dataset.act === 'run') runBlock(cb, b);
   else if (b.dataset.act === 'open') { const d = CBM.get(+cb.dataset.cb); S.py = {code: d.code.py, in: stdinOf(runOf(d.opt, 'py'))}; save(); toolsOn = ''; closeSession(); location.hash = 'tool-python'; }
   else if (b.dataset.pop) togglePop(b);
-  else if ('route' in b.dataset) setRoute(b.dataset.route, b.dataset.go);
   else if (b.dataset.pf) { S.pf = b.dataset.pf; save(); renderPractice(); }
   else if (b.matches('.opt, .wchip, .chipc')) pick(b);
 });
@@ -1176,12 +1207,12 @@ const tEn = k => T.en[k]; // sign-in screens are always English
 const GATE = true; // sign-in required before the app shows (UI gate only; the lessons are still in the page source)
 let pulled = false; // the profile screen waits for the cloud copy, so a returning user on a new device is not asked again
 let profEdit = false; // opened from the profile page to change name or age
-const needProf = () => profEdit || (GATE && AUTH && pulled && !(S.profile && S.profile.name && S.profile.age));
+const needProf = () => profEdit || (GATE && AUTH && pulled && !(S.profile && S.profile.name && S.profile.age && S.profile.route));
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
   const g = $('#gate'), on = GATE && !AUTH, pf = needProf(), ib = on && !introSeen;
   $('#intro').hidden = !ib; g.inert = ib; if (ib) introUI(); // first visit: Kiki's intro comes before the sign-in screen
-  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { const P = S.profile || {}; if (P.age) profAge = +P.age; requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = P.name || ((AUTH && AUTH.email) || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); $('#prof-h').textContent = profEdit ? 'Edit your profile' : 'Set up your account'; $('#prof-go').textContent = profEdit ? 'Save' : 'Start learning'; $('#prof-x').textContent = profEdit ? 'Cancel' : 'Use another account'; $('#prof-n').focus(); }
+  const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { const P = S.profile || {}; if (P.age) profAge = +P.age; requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = P.name || ((AUTH && AUTH.email) || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); $('#prof-h').textContent = profEdit ? 'Edit your profile' : 'Set up your account'; $('#prof-go').textContent = profEdit ? 'Save' : 'Start learning'; $('#prof-x').textContent = profEdit ? 'Cancel' : 'Use another account'; profRoute = P.route || ''; $('#prof-r').innerHTML = ['all', ...RK].map(k => `<button type="button" class="chip" data-pr="${k}" aria-pressed="${profRoute === k}"${routeLocked() && k !== P.route ? ' disabled' : ''}>${t(k === 'all' ? 'r_all' : 'r_' + k)}</button>`).join(''); $('#prof-n').focus(); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
@@ -1219,12 +1250,18 @@ $('#prof-a').addEventListener('keydown', e => {
   if (d) { e.preventDefault(); ageSet(profAge + d, true); } else if (e.key === 'Home') { e.preventDefault(); ageSet(AGE0, true); } else if (e.key === 'End') { e.preventDefault(); ageSet(AGE1, true); }
 });
 $('#prof-a').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('#prof-a').scrollLeft += e.deltaY; } }, {passive: false});
+let profRoute = '';
+$('#prof-r').addEventListener('click', e => { const b = e.target.closest('[data-pr]'); if (!b) return; profRoute = b.dataset.pr; $$('#prof-r [data-pr]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 $('#prof-f').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('#prof-n').value.replace(/\s+/g, ' ').trim(), age = String(profAge);
   if (name.length < 2) { $('#prof-m').textContent = 'Please enter your name.'; $('#prof-n').focus(); return; }
+  if (!profRoute) { $('#prof-m').textContent = 'Please choose where you are studying.'; $('#prof-r button').focus(); return; }
     $('#prof-m').textContent = '';
-  S.profile = {name: name.slice(0, 40), age}; save(); push.flush();
+  if (routeLocked() && profRoute !== S.profile.route) profRoute = S.profile.route;
+  S.profile = {name: name.slice(0, 40), age, route: profRoute};
+  S.route = profRoute === 'all' ? '' : profRoute; if (ROUTES[S.route]) S.lang = ROUTES[S.route].lang;
+  save(); push.flush();
   profEdit = false; accUI(); route();
 });
 const accOpen = () => {
@@ -1246,5 +1283,17 @@ $('#acc-f').addEventListener('submit', async e => {
 applyT();
 route();
 if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); pulled = true; accUI(); await loadAdmin(); route(); stats(); })();
+// app-open intro: once per browser session; a tap, a key or the clip's end closes it
+let seen = true; try { seen = sessionStorage.getItem('intro'); sessionStorage.setItem('intro', 1); } catch (e) { /* storage blocked: skip it */ }
+if (!seen && !RM && !navigator.webdriver) {
+  const d = document.createElement('div'); d.className = 'intro'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = '<video src="assets/kiki-intro.mp4" muted playsinline autoplay></video>';
+  const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 300); removeEventListener('keydown', close); };
+  d.onclick = close; addEventListener('keydown', close);
+  const v = d.firstChild; v.muted = true; // the property, not just the attribute, is what lets phones autoplay
+  v.onended = v.onerror = () => setTimeout(close, 400);
+  document.body.append(d);
+  const pl = v.play(); if (pl) pl.catch(close); // autoplay refused (e.g. battery saver): skip rather than leave a blank screen
+}
 booted = true;
 }
