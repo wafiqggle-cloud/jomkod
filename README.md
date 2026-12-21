@@ -1,9 +1,9 @@
 # JomKod
 
-Duolingo-style coding prep for post-SPM Computer Science students (Matriculation, Foundation, Diploma, Degree year 1, including UniKL). Bilingual BM/EN, with Kiki, an original pixel-keycap mascot animated in HyperFrames.
+Duolingo-style coding prep for post-SPM Computer Science students (Matriculation, Foundation, Diploma, Degree year 1, including UniKL). Bilingual BM/EN, with Cil, an original kancil (mouse-deer) mascot drawn as inline SVG and animated in CSS.
 
 - `src/` English content (lessons, practice, glossary, courses); `src2/` JomKod app, Malay content and UI words
-- `kiki/` mascot generator (`gen.py`) and reaction clips (`clips/`)
+- `src2/assets/` app icons; regenerate them from the mascot with `NODE_PATH=$(npm root -g) node tools/icons.js`
 - `build2.py` builds `dist2/` (one `index.html` + `assets/`); add `--test` for the test build
 - `test/` content checks (Node) and Playwright UI tests
 
