@@ -195,8 +195,8 @@ const ROUTES = {mat: {lang: 'java', core: [1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 1
 const RK = ['mat', 'fdn', 'dip', 'deg'];
 const LV = () => Math.max(1, Math.floor((S.xp || 0) / 100)), ROUTE_LV = 5; // 100 XP a level
 const routeLocked = () => SEQ && !!(S.profile && S.profile.route) && (S.xp || 0) < ROUTE_LV * 100; // off in the test build with SEQ
-// unit colours: navy, teal, terracotta, ochre (face, edge, lighter text colour for the dark theme)
-const UC = [['#26358f', '#1a2565', '#9fb4ff'], ['#0e6f66', '#0a4f49', '#5fd6c8'], ['#b4440e', '#8a3309', '#ff9a6b'], ['#8a5a00', '#5f3e00', '#f2c14e']];
+// unit colours: leaf, sky, purple, orange, teal, pink (face, lip, lighter text colour for the dark theme); white text passes 4.5:1 on every face
+const UC = [['#2d870f', '#1f5e0a', '#8be36a'], ['#0a7bc2', '#086096', '#7cc8f5'], ['#9a44d6', '#7429ab', '#d3a8ff'], ['#ba5d00', '#8c4600', '#ffad5c'], ['#0f857b', '#0a5c55', '#5fd6c8'], ['#d61f69', '#a8164f', '#ff8fbb']];
 const MOD = id => MODULES.find(m => m.id === id);
 const lid = (m, i) => m + '-' + i;
 const doneIn = m => m.lessons.filter((l, i) => S.done[lid(m.id, i + 1)]).length;
@@ -223,12 +223,12 @@ const mQuiz = m => { const b = BMM(m.id); return m.quiz.map((q, k) => mergeQ(q, 
 const pText = p => (S.ui === 'bm' && BM_P[p.id]) || p;
 const cBM = (map, s) => (S.ui === 'bm' && BM_COURSE[map][s]) || s;
 
-/* ---------- Kiki ---------- */
-const kiki = (name, loop) => RM ? '<img class="kiki" src="assets/kiki.png" alt="">'
-  : `<video class="kiki" src="assets/kiki-${name}.mp4" poster="assets/kiki.png" muted playsinline preload="${loop ? 'auto' : 'none'}"${loop ? ' loop autoplay' : ''} aria-hidden="true"></video>`;
-// reaction clips load once the first screen is up, so they do not slow it down
-addEventListener('load', () => setTimeout(() => $$('video.kiki[preload=none]').forEach(v => { v.preload = 'auto'; }), 1200));
-const playK = v => { if (!v || RM || v.tagName !== 'VIDEO') return; try { v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); } catch (e) { /* ignore */ } };
+/* ---------- Cil the kancil (mouse-deer): one flat drawing; CSS gives it breath, blinks and moods ---------- */
+const CIL = '<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse class="c-sh" cx="60" cy="115" rx="24" ry="3.5" fill="#000" opacity=".12"/><g class="c-all"><g class="c-bd"><path d="M84 88q9-4 9 3-1 5-8 4z" fill="#a85f2a"/><ellipse cx="60" cy="94" rx="25" ry="18" fill="#c97b3f"/><path d="M51 83.5l9 4.5 9-4.5M53 89l7 3.5 7-3.5" fill="none" stroke="#fbe9cf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="60" cy="101" rx="13" ry="9" fill="#fbe9cf"/><rect x="46" y="99" width="8" height="16" rx="4" fill="#a85f2a"/><rect x="66" y="99" width="8" height="16" rx="4" fill="#a85f2a"/><path d="M46 111h8v1.6a2.4 2.4 0 0 1-2.4 2.4h-3.2a2.4 2.4 0 0 1-2.4-2.4zM66 111h8v1.6a2.4 2.4 0 0 1-2.4 2.4h-3.2a2.4 2.4 0 0 1-2.4-2.4z" fill="#3a2416"/></g><g class="c-hb"><g class="c-hd"><g class="c-el"><ellipse cx="35" cy="34" rx="9.5" ry="15.5" transform="rotate(-32 35 34)" fill="#b86c33"/><ellipse cx="35.8" cy="35" rx="5" ry="10" transform="rotate(-32 35.8 35)" fill="#f2b39b"/></g><g class="c-er"><ellipse cx="85" cy="34" rx="9.5" ry="15.5" transform="rotate(32 85 34)" fill="#b86c33"/><ellipse cx="84.2" cy="35" rx="5" ry="10" transform="rotate(32 84.2 35)" fill="#f2b39b"/></g><ellipse cx="60" cy="55" rx="30" ry="26.5" fill="#c97b3f"/><path d="M52 30.5q8-4 16 0-3 7-8 9-5-2-8-9z" fill="#a85f2a"/><ellipse cx="60" cy="68.5" rx="16.5" ry="11.5" fill="#fbe9cf"/><g class="c-eo"><g class="c-pu"><ellipse cx="47" cy="52" rx="5.2" ry="6.6" fill="#2b1d14"/><ellipse cx="73" cy="52" rx="5.2" ry="6.6" fill="#2b1d14"/><circle cx="48.8" cy="49.4" r="2" fill="#fff"/><circle cx="74.8" cy="49.4" r="2" fill="#fff"/></g></g><path class="c-eh" display="none" d="M41.5 53.5q5.5-6.5 11 0M67.5 53.5q5.5-6.5 11 0" fill="none" stroke="#2b1d14" stroke-width="3.2" stroke-linecap="round"/><path class="c-br" display="none" d="M41 43.5l9-3M79 43.5l-9-3" fill="none" stroke="#6e3d1c" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="38.5" cy="62" rx="5" ry="3" fill="#f2917f" opacity=".75"/><ellipse cx="81.5" cy="62" rx="5" ry="3" fill="#f2917f" opacity=".75"/><path d="M55.3 61.6q4.7-3 9.4 0-.9 4.2-4.7 5-3.8-.8-4.7-5z" fill="#2b1d14"/><path class="c-m1" d="M55 70.5q5 4.5 10 0" fill="none" stroke="#2b1d14" stroke-width="2.4" stroke-linecap="round"/><path class="c-m2" display="none" d="M54.2 69.5q5.8 9.5 11.6 0z" fill="#2b1d14"/><path class="c-m3" display="none" d="M55.5 73.5q4.5-4 9 0" fill="none" stroke="#2b1d14" stroke-width="2.4" stroke-linecap="round"/></g></g></g><g class="c-sp" display="none" fill="#ffb020"><path d="M99 8q1.5 8.5 10 10-8.5 1.5-10 10-1.5-8.5-10-10 8.5-1.5 10-10z"/><path d="M110 33q.9 5.1 6 6-5.1.9-6 6-.9-5.1-6-6 5.1-.9 6-6z"/><path d="M14 18q.9 5.1 6 6-5.1.9-6 6-.9-5.1-6-6 5.1-.9 6-6z"/></g></svg>';
+// moods: idle, hai (ear wave), think (sparkles), ok (hop), bad (head shake), sad, raikan (jumps), still (no motion)
+const mascot = mood => `<span class="mz mz-${mood}">${CIL}</span>`;
+// Cil talks like an AI chat: a shimmering "thinking" line, then the words stream in. CSS only, so the whole text is in the page for screen readers
+const stream = (s, think = 700) => { const w = esc(s).split(' '); return `<span class="strm" style="--d0:${think}ms;--n:${w.length}"><span class="thk" aria-hidden="true"><i class="spk"></i><span class="shim">${esc(t('think'))}</span></span>${w.map((x, i) => `<span class="tk" style="--i:${i}">${x}</span>`).join(' ')}<i class="cur" aria-hidden="true"></i></span>`; };
 const ICON = {
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.6 4.9 12l-2 2 6.6 6.6L21.1 9l-2-2z"/></svg>',
@@ -238,6 +238,8 @@ const ICON = {
   bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 10h-6.5z" fill="#ffc83d" stroke="#e0a400" stroke-width="1.2" stroke-linejoin="round"/></svg>',
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg>',
   heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3.1 4.5 6.9 4.5c2.1 0 3.7 1.2 5.1 3 1.4-1.8 3-3 5.1-3 3.8 0 6 3.8 4.5 7.2C19.5 16.4 12 21 12 21z" fill="#e5383b"/></svg>',
+  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5A2.5 2.5 0 0 1 7.5 1H20v17H7.5a1 1 0 0 0 0 2H20v3H7.5A2.5 2.5 0 0 1 5 20.5z"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5z" fill="#ffc21a"/><path d="M5 19.5h14V22H5z" fill="#e0a100"/></svg>',
 };
 
 /* ---------- syntax highlighting, one line at a time ---------- */
@@ -306,7 +308,7 @@ function table(head, rows) {
   const long = head.length > 2 && rows.some(r => r.some(c => strip(c).length > 28));
   return `<div class="tw"><table${long ? ' class="stack"' : ''}><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td data-l="${esc(strip(head[i]))}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
-const say = (label, html, cls) => `<div class="ktip ${cls || ''}"><img src="assets/kiki.png" alt=""><div class="bubble"><small>${label}</small>${html}</div></div>`;
+const say = (label, html, cls) => `<div class="ktip ${cls || ''}"><span class="kt">${mascot('still')}</span><div class="bubble"><small>${label}</small>${html}</div></div>`;
 function blocks(body) {
   return body.map(([k, a, c]) => {
     if (k === 'p') return `<p>${a}</p>`;
@@ -796,11 +798,6 @@ function mixSteps(kind) {
 /* ---------- the lesson session ---------- */
 let SES = null;
 const ses = $('#session'), sBody = $('#s-body'), sFoot = $('#s-foot'), sBtn = $('#s-btn'), sAlt = $('#s-alt');
-const kv = name => kiki(name).replace(/^<(video|img) /, `<$1 data-k="${name}" `);
-$('#s-fb .kb').innerHTML = kv('betul') + kv('salah');
-$('#s-end .kbig').innerHTML = kiki('raikan');
-$('#s-fail .kbig').innerHTML = $('#dlg .kbig').innerHTML = kiki('salah');
-const wake = root => $$('video[autoplay]', root).forEach(v => { const p = v.play(); if (p) p.catch(() => {}); });
 function openSession(kind, mi, li) {
   const m = MOD(mi), mix = kind === 'daily' || kind === 'review';
   if (!mix && (!m || (kind === 'lesson' && !m.lessons[li - 1]))) return;
@@ -822,7 +819,6 @@ function hideSession() {
   ses.hidden = $('#dlg').hidden = true;
   ses.inert = $('.side').inert = $('.shell').inert = false;
   document.body.classList.remove('in-ses');
-  $$('#session video, #dlg video').forEach(v => v.pause());
 }
 function closeSession() {
   if (!SES) return;
@@ -850,7 +846,7 @@ function renderStep() {
   const title = SES.kind === 'lesson' ? `${SES.m.id}.${SES.li} ${lTitle(SES.m, SES.li - 1)}` : SES.kind === 'quiz' ? `${t('unit_quiz')} ${SES.m.id}` : t(SES.kind === 'daily' ? 'daily' : 'review');
   let html = '';
   if (st.k === 'learn') {
-    html = (SES.i === 0 ? `<div class="kline"><div class="kb">${kiki('hai', true)}</div><div class="bubble">${esc(t('lets_learn', {x: title}))}</div></div>` : '') + `<div class="lc">${blocks(st.blocks)}</div>`;
+    html = (SES.i === 0 ? `<div class="kline"><div class="kb">${mascot('hai')}</div><div class="bubble">${stream(t('lets_learn', {x: title}))}</div></div>` : '') + `<div class="lc">${blocks(st.blocks)}</div>`;
   } else if (st.k === 'mcq') {
     html = `<p class="ex-k">${t('ex_mcq')}</p><h2 class="ex-q">${esc(st.q.q)}</h2>${st.q.qc ? `<pre class="qc">${esc(st.q.qc)}</pre>` : ''}<div class="opts" role="group">${st.order.map((oi, n) => `<button class="opt${st.q.m ? ' mono' : ''}" data-o="${oi}" aria-pressed="false"><kbd>${n + 1}</kbd><span>${esc(st.q.o[oi])}</span></button>`).join('')}</div>`;
   } else if (st.k === 'order') {
@@ -863,7 +859,6 @@ function renderStep() {
   put(sBody, `<p class="s-title">${esc(title)}</p>${html}`, 'ses');
   sBody.classList.remove('step-in'); void sBody.offsetWidth; sBody.classList.add('step-in');
   if (st.k === 'order') drawOrder();
-  wake(sBody);
   setFoot('', st.k === 'learn' ? t('cont') : t('check'));
   if (st.k !== 'learn') sBtn.disabled = true;
   $('.s-main').scrollTop = 0;
@@ -916,8 +911,7 @@ function grade() {
   const answer = st.k === 'mcq' ? st.q.o[st.q.a] : st.k === 'blank' ? st.w : st.lines.join('\n');
   $('#s-fb-t').textContent = ok ? praise[Math.floor(Math.random() * praise.length)] : t('wrong');
   $('#s-fb-d').innerHTML = ok ? (st.k === 'mcq' ? esc(st.q.why) : '') : `${t('answer_was')} <b class="${st.k === 'mcq' ? '' : 'mono'}">${esc(answer)}</b>${st.k === 'mcq' ? '<br>' + esc(st.q.why) : ''}`;
-  $$('#s-fb video, #s-fb img').forEach(v => { v.hidden = v.dataset.k !== (ok ? 'betul' : 'salah'); });
-  playK($(`#s-fb [data-k="${ok ? 'betul' : 'salah'}"]`));
+  $('#s-fb .kb').innerHTML = mascot(ok ? 'ok' : 'bad'); // a new element each time, so the reaction plays again
   setFoot(ok ? 'ok' : 'bad', t('cont'));
 }
 function next() {
@@ -936,7 +930,7 @@ function fail() {
   sfx('fail');
   sBody.innerHTML = '';
   $('#s-fail').hidden = false;
-  playK($('#s-fail video'));
+  $('#s-fail .kbig').innerHTML = mascot('sad');
   setFoot('', t('close'));
 }
 function finish() {
@@ -957,7 +951,7 @@ function finish() {
   $('#s-stats').innerHTML = [['gold', t('st_xp'), '+' + xp], ['green', t('st_acc'), acc + '%'], ['blue', t('st_time'), `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`]].map(([c, k, v], i) => `<div class="stile ${c}" style="animation-delay:${0.15 + i * 0.12}s"><span>${k}</span><b>${v}</b></div>`).join('');
   const xb = $('#s-stats b'); // XP counts up
   if (!RM && xp > 0) { const t0 = performance.now(), tick = now => { const k = Math.min(1, (now - t0) / 700); xb.textContent = '+' + Math.round(xp * k); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
-  playK($('#s-end video'));
+  $('#s-end .kbig').innerHTML = mascot('raikan');
   setFoot('', t('cont'));
 }
 function primary() {
@@ -970,7 +964,7 @@ function primary() {
 }
 sBtn.addEventListener('click', primary);
 sAlt.addEventListener('click', closeSession);
-const dlg = open => { $('#dlg').hidden = !open; ses.inert = open; if (open) { playK($('#dlg video')); $('#dlg-keep').focus(); } else ses.focus(); };
+const dlg = open => { $('#dlg').hidden = !open; ses.inert = open; if (open) $('#dlg-keep').focus(); else ses.focus(); };
 $('#s-x').addEventListener('click', () => (!SES || SES.state === 'end' || SES.i === 0 ? closeSession() : dlg(true)));
 $('#dlg-keep').addEventListener('click', () => dlg(false));
 $('#dlg-quit').addEventListener('click', closeSession);
@@ -1001,11 +995,14 @@ const isOpen = (kind, mi, li) => {
   const up = nextUp();
   return !up || (up.kind === kind && up.m === mi && (kind === 'quiz' || up.i === li));
 };
+let saidLast = ''; // Cil streams a line only when it is new, not on every redraw of the page
 function renderLearn() {
   const up = nextUp(), core = S.route ? ROUTES[S.route].core : null;
   const upName = up ? (up.kind === 'lesson' ? `${up.m}.${up.i} ${lTitle(MOD(up.m), up.i - 1)}` : `${t('unit_quiz')} ${up.m}`) : '';
   const nDone = MODULES.reduce((s, m) => s + doneIn(m), 0);
-  $('#rail').innerHTML = `<div class="kcard"><div class="kbub">${kiki('hai', true)}</div><div class="say"><p>${S.profile && S.profile.name ? `<b>${esc(t('hi', {n: S.profile.name.split(' ')[0]}))}</b> ` : ''}${esc(!nDone && !Object.keys(S.quiz).length ? t('k_new') : up ? t('k_back', {x: upName}) : t('k_all'))}</p>${up ? `<a class="btn" href="#${up.kind === 'lesson' ? `lesson-${up.m}-${up.i}` : `quiz-${up.m}`}">${nDone ? t('cont') : t('start')}</a>` : '<a class="btn" href="#practice">' + t('nav_practice') + '</a>'}</div></div>
+  const msg = !nDone && !Object.keys(S.quiz).length ? t('k_new') : up ? t('k_back', {x: upName}) : t('k_all'), fresh = msg !== saidLast;
+  saidLast = msg;
+  $('#rail').innerHTML = `<div class="kcard"><div class="kbub">${mascot(fresh ? 'hai' : 'idle')}</div><div class="say"><p>${S.profile && S.profile.name ? `<b>${esc(t('hi', {n: S.profile.name.split(' ')[0]}))}</b> ` : ''}${fresh ? stream(msg) : esc(msg)}</p>${up ? `<a class="btn" href="#${up.kind === 'lesson' ? `lesson-${up.m}-${up.i}` : `quiz-${up.m}`}">${nDone ? t('cont') : t('start')}</a>` : '<a class="btn" href="#practice">' + t('nav_practice') + '</a>'}</div></div>
 ${dqTiles()}
 <div class="card set"><h3>${t('code_lang')}</h3><div class="seg full" role="group" aria-label="${t('code_lang')}">${['cpp', 'java', 'py'].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${LANG[l]}</button>`).join('')}</div>
 <h3>${t('route')}</h3><p class="rnote"><b>${t(S.route ? 'r_' + S.route : 'r_all')}</b> · ${routeLocked() ? t('route_lock', {n: ROUTE_LV, x: S.xp || 0, need: ROUTE_LV * 100}) : `<a href="#profile">${t('route_prof')}</a>`}</p><p class="rnote">${S.route ? `${t('route_n', {n: core.length})} ${(n => n ? t('route_q', {n}) + ' ' : '')(Object.values(RQ[S.route] || {}).reduce((k, v) => k + v.length, 0))}${t('why_' + S.route)} ` : ''}${S.route && S.lang !== ROUTES[S.route].lang ? `<button class="linkbtn" data-lang="${ROUTES[S.route].lang}">${t('use_lang', {l: LANG[ROUTES[S.route].lang]})}</button>` : t('shown_in', {l: LANG[S.lang]})}</p></div>
@@ -1014,15 +1011,14 @@ ${dqTiles()}
     if (core && !core.includes(m.id)) return ''; // a route shows only its own units
     const [c, cd, cl] = UC[u % UC.length], isCore = core && core.includes(m.id);
     const items = [...m.lessons.map((l, i) => ({kind: 'lesson', i: i + 1})), {kind: 'quiz', i: 0}];
-    return `<section class="unit${core && !isCore ? ' dim' : ''}" id="unit-${m.id}" style="--u:${c};--ud:${cd};--ut:light-dark(${c},${cl})"><header class="ub"><span class="ub-num" aria-hidden="true">${String(m.id).padStart(2, '0')}</span><p class="ub-n">${t('unit', {n: m.id})}${isCore ? ` · ${t('core')}` : ''} · ${doneIn(m)}/${m.lessons.length}</p><h2>${esc(mTitle(m))}</h2><p class="ub-d">${esc(mBlurb(m))}</p><p class="ub-r">${m.refs.map(esc).join(' · ')}</p></header><div class="nodes">${items.map((it, k) => {
+    return `<section class="unit${core && !isCore ? ' dim' : ''}" id="unit-${m.id}" style="--u:${c};--ud:${cd};--ut:light-dark(${c},${cl})"><header class="ub"><div><p class="ub-n">${t('unit', {n: m.id})}${isCore ? ` · ${t('core')}` : ''} · ${doneIn(m)}/${m.lessons.length}</p><h2>${esc(mTitle(m))}</h2></div><button class="ub-g" type="button" data-guide="${m.id}" aria-expanded="false" aria-controls="ug-${m.id}">${ICON.book}<span>${t('guide')}</span></button></header><div class="ub-x" id="ug-${m.id}" hidden><p class="ub-d">${esc(mBlurb(m))}</p><p class="ub-r">${m.refs.map(esc).join(' · ')}</p></div><div class="nodes">${up && up.m === m.id ? `<div class="pm" aria-hidden="true">${mascot('think')}</div>` : ''}${items.map((it, k) => {
       const done = it.kind === 'lesson' ? S.done[lid(m.id, it.i)] : passed(m.id);
       const cur = up && up.m === m.id && up.kind === it.kind && up.i === it.i, x = OFFS[k % OFFS.length];
       const name = it.kind === 'lesson' ? `${m.id}.${it.i} ${lTitle(m, it.i - 1)}` : `${t('unit_quiz')} ${m.id}`;
       const shut = !done && !cur && !isOpen(it.kind, m.id, it.i);
-      return `<div class="nrow" style="--x:${x}px">${cur ? `<span class="tip-start">${t('start')}</span>` : ''}<button class="node ${done ? 'done' : cur ? 'cur' : 'todo'}${it.kind === 'quiz' ? ' quiz' : ''}${shut ? ' shut' : ''}" data-pop="${it.kind}:${m.id}:${it.i}" aria-label="${esc(name)}${shut ? ` (${t('locked')})` : ''}" aria-expanded="false">${shut ? ICON.lock : it.kind === 'quiz' ? ICON.trophy : done ? ICON.check : `<b>${it.i}</b>`}</button></div>`;
+      return `<div class="nrow" style="--x:${x}px">${cur ? `<span class="tip-start">${t('start')}</span>` : ''}<button class="node ${done ? 'done' : cur ? 'cur' : 'todo'}${it.kind === 'quiz' ? ' quiz' : ''}${shut ? ' shut' : ''}" data-pop="${it.kind}:${m.id}:${it.i}" aria-label="${esc(name)}${shut ? ` (${t('locked')})` : ''}" aria-expanded="false">${shut ? ICON.lock : it.kind === 'quiz' ? ICON.trophy : done ? ICON.check : ICON.star}</button></div>`;
     }).join('')}</div></section>`;
   }).join('');
-  wake($('#v-learn'));
   fitRail();
 }
 const fitRail = () => { const r = $('#rail'); r.style.top = Math.min(88, innerHeight - r.offsetHeight - 16) + 'px'; };
@@ -1030,7 +1026,7 @@ addEventListener('resize', fitRail);
 function dqTiles() {
   const {all, seen} = mixPool(), nMiss = all.filter(s => S.miss[s.key]).length, n = Math.min(5, seen.length), did = S.daily === today();
   const tile = (href, cls, icon, name, sub) => `<a class="dq-t" href="#${href}"><span class="dq-i ${cls}">${icon}</span><b>${name}</b><small>${sub}</small></a>`;
-  return `<div class="dq">${tile('daily', did ? 'ok' : '', did ? ICON.check : ICON.fire, t('daily'), did ? t('daily_done') : t('daily_sub', {n, x: 10 + n * 2}))}${tile('review', 'lp', ICON.loop, t('review'), nMiss ? t('review_miss', {n: Math.min(10, nMiss)}) : t('review_sub', {n: Math.min(10, seen.length)}))}</div>`;
+  return `<section class="card dq"><h3>${t('dq_h')}</h3>${tile('daily', did ? 'ok' : '', did ? ICON.check : ICON.fire, t('daily'), did ? t('daily_done') : t('daily_sub', {n, x: 10 + n * 2}))}${tile('review', 'lp', ICON.loop, t('review'), nMiss ? t('review_miss', {n: Math.min(10, nMiss)}) : t('review_sub', {n: Math.min(10, seen.length)}))}</section>`;
 }
 function closePop() {
   $$('.pop').forEach(p => p.remove());
@@ -1045,8 +1041,7 @@ function togglePop(btn) {
   const title = kind === 'lesson' ? `${m.id}.${li} ${lTitle(m, +li - 1)}` : `${t('unit_quiz')} ${m.id}`;
   const qn = kind === 'quiz' ? quizLen(m) : 0, sub = kind === 'lesson' ? t('lesson_of', {n: li, t: m.lessons.length}) : t('quiz_sub', {n: qn});
   const pop = document.createElement('div');
-  pop.className = 'pop';
-  pop.style.setProperty('--u', btn.closest('.unit').style.getPropertyValue('--u'));
+  pop.className = isOpen(kind, +mi, +li) ? 'pop' : 'pop shut';
   pop.innerHTML = !isOpen(kind, +mi, +li) ? `<b>${esc(title)}</b><span>${sub}</span><span>${t('locked_msg')}</span>` : `<b>${esc(title)}</b><span>${sub}</span><a class="btn light" href="#${kind === 'lesson' ? `lesson-${mi}-${li}` : `quiz-${mi}`}">${t('start')} <span class="num">+${kind === 'lesson' ? 10 : qn * 3} XP</span></a>`;
   btn.parentElement.append(pop);
   btn.parentElement.classList.add('popped');
@@ -1122,10 +1117,10 @@ async function renderAdmin() {
 function renderProfile() {
   const P = S.profile || {}, name = P.name || t('pr_guest'), nDone = MODULES.reduce((s, m) => s + doneIn(m), 0);
   const ini = name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
-  const tile = (n, k) => `<div><b class="num">${n}</b><span>${t(k)}</span></div>`;
+  const tile = (n, k, ic, c) => `<div><span class="ti" style="color:${c}">${ic}</span><b class="num">${n}</b><span>${t(k)}</span></div>`;
   $('#pr').innerHTML = `<section class="card"><div class="pr-head"><span class="pr-av" aria-hidden="true">${esc(ini)}</span><div><h2>${esc(name)}</h2>${P.age ? `<p>${t('pr_age', {n: esc(P.age)})}</p>` : ''}${AUTH && AUTH.email ? `<p>${esc(AUTH.email)}</p>` : ''}<p>${t('route')}: <b>${t(S.route ? 'r_' + S.route : 'r_all')}</b></p><p>${t('code_lang')}: <b>${LANG[S.lang]}</b></p></div></div>
 <div class="pr-row">${AUTH ? `<button class="btn ghost" id="pr-edit" type="button">${t('pr_edit')}</button><button class="btn ghost" id="pr-out" type="button">${t('acc_out')}</button>` : `<p class="small">${t('saved_local')}</p>`}</div></section>
-<div class="pr-st">${tile(LV(), 'st_lv')}${tile(S.xp, 'st_xp')}${tile(streakNow(), 'st_streak')}${tile(`${nDone}/${TOTAL}`, 'st_lessons')}${tile(`${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}`, 'st_quiz')}${tile(`${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}`, 'st_solved')}</div>
+<h2>${t('pr_stats')}</h2><div class="pr-st">${tile(LV(), 'st_lv', ICON.crown, '')}${tile(S.xp, 'st_xp', ICON.bolt, '')}${tile(streakNow(), 'st_streak', ICON.fire, '')}${tile(`${nDone}/${TOTAL}`, 'st_lessons', ICON.book, 'var(--sky)')}${tile(`${MODULES.filter(m => passed(m.id)).length}/${MODULES.length}`, 'st_quiz', ICON.trophy, 'var(--gold)')}${tile(`${PRACTICE.filter(p => S.solved[p.id]).length}/${PRACTICE.length}`, 'st_solved', ICON.check, 'var(--green-b)')}</div>
 <section class="card"><h2>${t('pr_units')}</h2><ul class="pr-u">${routeMods().map(m => `<li><a href="#unit-${m.id}">${m.id} · ${esc(mTitle(m))}</a><span class="small">${doneIn(m)}/${m.lessons.length}${passed(m.id) ? ` · ${t('pr_quiz_ok')}` : ''}</span><span class="bar" aria-hidden="true"><i style="width:${Math.round(doneIn(m) / m.lessons.length * 100)}%"></i></span></li>`).join('')}</ul></section>`;
   if (AUTH) { $('#pr-edit').addEventListener('click', () => { profEdit = true; accUI(); }); $('#pr-out').addEventListener('click', logout); }
 }
@@ -1134,6 +1129,7 @@ function renderProfile() {
 function stats() {
   $('#st-fire').innerHTML = `${ICON.fire}<b>${streakNow()}</b><span class="vh">${t('streak')}</span>`;
   $('#st-xp').innerHTML = `<span class="lvl-t">Lv ${LV()}</span>${ICON.bolt}<b>${S.xp}</b><span class="vh">XP</span>`;
+  $('#st-hp').innerHTML = `${ICON.heart}<b>${S.lock > Date.now() ? 0 : 5}</b><span class="vh">${t('hearts')}</span>`; // a lesson starts with 5, or 0 while the 5-hour lock runs
 }
 function applyT() {
   document.documentElement.lang = S.ui === 'bm' ? 'ms' : 'en';
@@ -1161,6 +1157,7 @@ function show(name) {
 }
 let booted = false;
 function route() {
+  stats(); // the hearts count can change when the lock runs out
   const h = location.hash.slice(1) || 'learn';
   let m, target = null, view = 'learn';
   if (h === 'daily' || h === 'review') { show('learn'); renderLearn(); openSession(h); return; }
@@ -1189,6 +1186,7 @@ document.addEventListener('click', e => {
   else if (b.dataset.act === 'copy') copyCode(cb, b);
   else if (b.dataset.act === 'run') runBlock(cb, b);
   else if (b.dataset.act === 'open') { const d = CBM.get(+cb.dataset.cb); S.py = {code: d.code.py, in: stdinOf(runOf(d.opt, 'py'))}; save(); toolsOn = ''; closeSession(); location.hash = 'tool-python'; }
+  else if (b.dataset.guide) { const x = $('#ug-' + b.dataset.guide); x.hidden = !x.hidden; b.setAttribute('aria-expanded', !x.hidden); }
   else if (b.dataset.pop) togglePop(b);
   else if (b.dataset.pf) { S.pf = b.dataset.pf; save(); renderPractice(); }
   else if (b.matches('.opt, .wchip, .chipc')) pick(b);
@@ -1211,19 +1209,19 @@ const needProf = () => profEdit || (GATE && AUTH && pulled && !(S.profile && S.p
 const accUI = () => {
   $('#b-acc span').textContent = t(AUTH ? 'acc_out' : 'acc_in');
   const g = $('#gate'), on = GATE && !AUTH, pf = needProf(), ib = on && !introSeen;
-  $('#intro').hidden = !ib; g.inert = ib; if (ib) introUI(); // first visit: Kiki's intro comes before the sign-in screen
+  $('#intro').hidden = !ib; g.inert = ib; if (ib) introUI(); // first visit: Cil's intro comes before the sign-in screen
   const pw = $('#prof').hidden; $('#prof').hidden = !pf; if (pf && pw) { const P = S.profile || {}; if (P.age) profAge = +P.age; requestAnimationFrame(() => ageSet(profAge, 'jump')); $('#prof-n').value = P.name || ((AUTH && AUTH.email) || '').split('@')[0].replace(/[^A-Za-z]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); $('#prof-h').textContent = profEdit ? 'Edit your profile' : 'Set up your account'; $('#prof-go').textContent = profEdit ? 'Save' : 'Start learning'; $('#prof-x').textContent = profEdit ? 'Cancel' : 'Use another account'; profRoute = P.route || ''; $('#prof-r').innerHTML = ['all', ...RK].map(k => `<button type="button" class="chip" data-pr="${k}" aria-pressed="${profRoute === k}"${routeLocked() && k !== P.route ? ' disabled' : ''}>${t(k === 'all' ? 'r_all' : 'r_' + k)}</button>`).join(''); $('#prof-n').focus(); }
   if (on) { $('#gate-h').textContent = tEn('gate_h'); $('#gate-p').textContent = tEn('gate_p'); $('#gate-g span').textContent = tEn('gate_g'); $('#gate-e').textContent = tEn('gate_e'); }
   g.hidden = !on; $('.shell').inert = $('.side').inert = on || pf;
 };
 // intro: three short screens, shown once per device before sign-in
-const INTRO = ['in1', 'in2', 'in3'], INTRO_CLIP = ['hai', 'betul', 'raikan'];
+const INTRO = ['in1', 'in2', 'in3'], INTRO_MOOD = ['hai', 'think', 'raikan'];
 let introI = 0, introSeen = false;
 try { introSeen = localStorage.getItem('jomkod-intro') === '1'; } catch (e) { /* storage blocked: the intro shows each visit */ }
 function introUI() {
   const k = INTRO[introI], last = introI === INTRO.length - 1;
-  $('#in-k').innerHTML = kiki(INTRO_CLIP[introI], true); wake($('#in-k'));
-  $('#in-h').textContent = t(k + '_h'); $('#in-p').textContent = t(k + '_p');
+  $('#in-k').innerHTML = mascot(INTRO_MOOD[introI]);
+  $('#in-h').textContent = t(k + '_h'); $('#in-p').innerHTML = stream(t(k + '_p'), 500);
   $('#in-d').innerHTML = INTRO.map((_, i) => `<i${i === introI ? ' class="on"' : ''}></i>`).join('');
   $('#in-go').textContent = t(last ? 'in_go' : 'in_next'); $('#in-skip').textContent = t('in_skip'); $('#in-skip').hidden = last;
 }
@@ -1280,20 +1278,18 @@ $('#acc-f').addEventListener('submit', async e => {
     m.textContent = tEn('acc_sent');
   } catch (err) { m.textContent = tEn('acc_err'); }
 });
+$$('[data-mz]').forEach(el => { el.innerHTML = mascot(el.dataset.mz); }); // Cil in the logo, sign-in, setup and quit screens
 applyT();
 route();
 if (AUTH) (async () => { if (!AUTH.uid) { try { const u = await sbf('/auth/v1/user', {}, AUTH.at); AUTH.uid = u.id; AUTH.email = u.email; setAuth(AUTH); } catch (e) { setAuth(null); accUI(); return; } } await pull(); pulled = true; accUI(); await loadAdmin(); route(); stats(); })();
-// app-open intro: once per browser session; a tap, a key or the clip's end closes it
+// app-open splash: once per browser session, Cil pops up and types the name; it closes itself, or sooner on a tap or a key
 let seen = true; try { seen = sessionStorage.getItem('intro'); sessionStorage.setItem('intro', 1); } catch (e) { /* storage blocked: skip it */ }
 if (!seen && !RM && !navigator.webdriver) {
   const d = document.createElement('div'); d.className = 'intro'; d.setAttribute('aria-hidden', 'true');
-  d.innerHTML = '<video src="assets/kiki-intro.mp4" muted playsinline autoplay></video>';
+  d.innerHTML = mascot('hai') + `<p class="intro-w">${[...'JomKod'].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}<i></i></p>`;
   const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 300); removeEventListener('keydown', close); };
-  d.onclick = close; addEventListener('keydown', close);
-  const v = d.firstChild; v.muted = true; // the property, not just the attribute, is what lets phones autoplay
-  v.onended = v.onerror = () => setTimeout(close, 400);
+  d.onclick = close; addEventListener('keydown', close); setTimeout(close, 1900);
   document.body.append(d);
-  const pl = v.play(); if (pl) pl.catch(close); // autoplay refused (e.g. battery saver): skip rather than leave a blank screen
 }
 booted = true;
 }

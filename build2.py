@@ -1,4 +1,4 @@
-"""JomKod: inline data + words + BM + app into dist2/index.html and copy Kiki's clips to dist2/assets.
+"""JomKod: inline data + words + BM + app into dist2/index.html and copy the icons in src2/assets to dist2/assets.
 --pyodide URL swaps the CDN, --test adds a hook the UI test reads, --out DIR picks the folder."""
 import sys, shutil, pathlib
 root = pathlib.Path(__file__).parent
@@ -18,15 +18,14 @@ if "--localfonts" in sys.argv:  # test builds: same fonts, served from node_modu
     import re as _re
     nm = pathlib.Path("/tmp/fonts/node_modules")
     (out / "fonts").mkdir(parents=True, exist_ok=True)
-    for src, dst in [("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2", "bric.woff2"), ("@fontsource/pixelify-sans/files/pixelify-sans-latin-500-normal.woff2", "px5.woff2"), ("@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2", "px7.woff2")]:
-        shutil.copy(nm / src, out / "fonts" / dst)
-    css = '<style>@font-face{font-family:"Bricolage Grotesque";src:url(fonts/bric.woff2);font-weight:200 800}@font-face{font-family:"Pixelify Sans";src:url(fonts/px5.woff2);font-weight:500}@font-face{font-family:"Pixelify Sans";src:url(fonts/px7.woff2);font-weight:700}</style>'
+    shutil.copy(nm / "@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2", out / "fonts" / "nunito.woff2")
+    css = '<style>@font-face{font-family:"Nunito";src:url(fonts/nunito.woff2);font-weight:200 1000}</style>'
     html = _re.sub(r'<link rel="stylesheet" href="https://fonts.googleapis.com[^>]*>', css, html)
 assert "</script" not in data + app, "a closing script tag would end the inline script early"
 html = html.replace("/*DATA*/", data).replace("/*APP*/", app)
 (out / "assets").mkdir(parents=True, exist_ok=True)
 (out / "index.html").write_text(html)
-for f in (root / "kiki" / "clips").iterdir():
+for f in (root / "src2" / "assets").iterdir():
     shutil.copy(f, out / "assets" / f.name)
-(out / "manifest.webmanifest").write_text('{"name":"JomKod","short_name":"JomKod","start_url":"./","display":"browser","background_color":"#fff8e8","theme_color":"#26358f","icons":[{"src":"assets/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/icon-512.png","sizes":"512x512","type":"image/png"}]}')
+(out / "manifest.webmanifest").write_text('{"name":"JomKod","short_name":"JomKod","start_url":"./","display":"browser","background_color":"#ffffff","theme_color":"#58c41f","icons":[{"src":"assets/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/icon-512.png","sizes":"512x512","type":"image/png"}]}')
 print(out / "index.html", f"{len(html.encode())/1024:.0f} KB")
